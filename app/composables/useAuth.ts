@@ -73,7 +73,7 @@ export function useAuth() {
   }
   async function logout() {
     try { await api('/auth/logout', { method: 'POST', body: {} }) }
-    finally { currentUser.value = null; await navigateTo('/login') }
+    finally { currentUser.value = null; await navigateTo('/') }
   }
   async function updateProfile(data: Record<string, any>) { currentUser.value = await api<User>('/auth/me', { method: 'PATCH', body: data }) }
   async function changePassword(current_password: string, new_password: string) {

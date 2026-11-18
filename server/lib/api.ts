@@ -51,7 +51,7 @@ export function createBackend(db: Database, config: BackendConfig) {
     route({ method:'GET',path:'/auth/demo-roles',public:true,handle: async () => {
       const activeRoles = (await db.query("SELECT DISTINCT role FROM users WHERE status='ACTIVE' AND role IN ('admin','karyawan','pengecer')")).rows.map(r => r.role)
       const roles = (['admin','karyawan','pengecer'] as const).filter(r => activeRoles.includes(r))
-      return { roles }
+      return { roles: roles.length ? roles : (['admin','karyawan','pengecer'] as const) }
     } })
     route({ method:'POST',path:'/auth/demo-login',public:true,schema:z.object({ role:z.enum(['admin','karyawan','pengecer']) }).strict(),handle: async c => {
       await auth.rateLimit(db,'demo-login-ip:'+getRequestIP(c.event),30)

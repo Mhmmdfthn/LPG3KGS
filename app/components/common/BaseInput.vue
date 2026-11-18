@@ -24,7 +24,8 @@ const emit = defineEmits<{
   (e: 'update:modelValue', value: string | number): void
 }>()
 
-const inputId = computed(() => props.id || `input-${Math.random().toString(36).substring(2, 9)}`)
+const generatedId = useId()
+const inputId = computed(() => props.id || `input-${generatedId}`)
 
 function handleInput(event: Event) {
   const target = event.target as HTMLInputElement

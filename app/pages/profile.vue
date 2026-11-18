@@ -110,7 +110,7 @@ function handleLogout() {
   logout()
   isLogoutModalOpen.value = false
   showSuccess('Sesi akun berhasil diakhiri.', 'Sampai Jumpa')
-  navigateTo('/login')
+  navigateTo('/')
 }
 </script>
 

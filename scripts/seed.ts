@@ -17,6 +17,21 @@ try {
       await tx.query(`INSERT INTO users (id,username,password_hash,name,contact,role,status) VALUES ($1,$2,$3,$4,$5,'admin','ACTIVE')`, [adminId, adminUsername, passwordHash, process.env.SEED_ADMIN_NAME || 'Pemilik Pangkalan', '000000'])
       await audit(tx, { id: adminId, role: 'admin' }, 'ADMIN_SEEDED', 'user', adminId)
     }
+    // Akun demo untuk pengujian role: Admin, Karyawan, dan Pengecer
+    const demoAccounts = [
+      { username: 'siti_karyawan', name: 'Siti Rahmawati', businessName: null, contact: '081200000001', role: 'karyawan' },
+      { username: 'warung_sumber', name: 'Ahmad Fauzi', businessName: 'Toko Sumber Rejeki', contact: '081233445566', role: 'pengecer' },
+    ] as const
+    for (const acc of demoAccounts) {
+      const accExists = (await tx.query('SELECT id FROM users WHERE username=$1', [acc.username])).rows[0]
+      if (!accExists) {
+        const accId = id()
+        await tx.query(`INSERT INTO users (id,username,password_hash,name,business_name,contact,role,status)
+          VALUES ($1,$2,$3,$4,$5,$6,$7,'ACTIVE')`,
+          [accId, acc.username, passwordHash, acc.name, acc.businessName, acc.contact, acc.role])
+        await audit(tx, { id: adminId, role: 'admin' }, 'DEMO_ACCOUNT_SEEDED', 'user', accId)
+      }
+    }
     // Product prices are deliberately zero until configured by the owner.
     if (!(await tx.query('SELECT id FROM products LIMIT 1')).rows.length) {
       for (const [name, size] of [['LPG 3 kg', 3], ['Bright Gas 5,5 kg', 5.5], ['Bright Gas 12 kg', 12]] as const) {

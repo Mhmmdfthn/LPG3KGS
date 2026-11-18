@@ -44,7 +44,25 @@ export async function login(db: Database, identity: string, password: string, ho
   return createSession(db, user, hours, 'LOGIN')
 }
 export async function demoLogin(db: Database, role: 'admin' | 'karyawan' | 'pengecer', hours: number) {
-  const user = (await db.query(`SELECT * FROM users WHERE role=$1 AND status='ACTIVE' ORDER BY created_at ASC LIMIT 1`, [role])).rows[0]
+  let user = (await db.query(`SELECT * FROM users WHERE role=$1 AND status='ACTIVE' ORDER BY created_at ASC LIMIT 1`, [role])).rows[0]
+  if (!user) {
+    const demoId = id()
+    const demoPass = await bcrypt.hash('password-uji-123', 10)
+    const demoData: Record<string, { username: string; name: string; business: string | null; contact: string }> = {
+      admin: { username: 'demo_admin', name: 'Admin Demo', business: null, contact: '000000' },
+      karyawan: { username: 'siti_karyawan', name: 'Siti Rahmawati', business: null, contact: '081200000001' },
+      pengecer: { username: 'warung_sumber', name: 'Ahmad Fauzi', business: 'Toko Sumber Rejeki', contact: '081233445566' }
+    }
+    const d = demoData[role]
+    if (d) {
+      await db.query(`
+        INSERT INTO users (id, username, password_hash, name, business_name, contact, role, status)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, 'ACTIVE')
+        ON CONFLICT (username) DO UPDATE SET status = 'ACTIVE'
+      `, [demoId, d.username, demoPass, d.name, d.business, d.contact, role])
+      user = (await db.query(`SELECT * FROM users WHERE role=$1 AND status='ACTIVE' ORDER BY created_at ASC LIMIT 1`, [role])).rows[0]
+    }
+  }
   if (!user) fail(404, 'Akun aktif untuk peran tersebut tidak ditemukan.')
   return createSession(db, user, hours, 'DEMO_LOGIN')
 }
