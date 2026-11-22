@@ -73,15 +73,15 @@ const today = computed(() => formatDate(new Date().toISOString()))
     <!-- Page Header -->
     <div class="page-header">
       <div class="page-header-content">
-        <h1 class="page-title">📦 Ringkasan Stok</h1>
+        <h1 class="page-title"><AppIcon name="package" size="22" /> Ringkasan Stok</h1>
         <p class="page-desc">Saldo stok real-time per produk. Data per {{ today }}.</p>
       </div>
       <div class="page-actions">
         <NuxtLink to="/admin/inventory/receipts">
-          <BaseButton variant="primary">🚚 Catat Pasokan</BaseButton>
+          <BaseButton variant="primary"><AppIcon name="truck" /> Catat Pasokan</BaseButton>
         </NuxtLink>
         <NuxtLink to="/admin/inventory/adjustments">
-          <BaseButton variant="secondary">⚙️ Koreksi Stok</BaseButton>
+          <BaseButton variant="secondary"><AppIcon name="settings" /> Koreksi Stok</BaseButton>
         </NuxtLink>
       </div>
     </div>
@@ -89,7 +89,7 @@ const today = computed(() => formatDate(new Date().toISOString()))
     <!-- Summary Cards -->
     <div class="summary-grid">
       <div class="summary-card summary-full">
-        <div class="summary-icon">🟢</div>
+        <div class="summary-icon"><AppIcon name="circle" size="12" style="color:#059669" /></div>
         <div class="summary-body">
           <p class="summary-label">Total Stok Penuh</p>
           <p class="summary-value">{{ formatQuantity(totalFull) }}</p>
@@ -97,7 +97,7 @@ const today = computed(() => formatDate(new Date().toISOString()))
         </div>
       </div>
       <div class="summary-card summary-empty">
-        <div class="summary-icon">⚪</div>
+        <div class="summary-icon"><AppIcon name="circle" size="12" style="color:#A1A1AA" /></div>
         <div class="summary-body">
           <p class="summary-label">Total Stok Kosong</p>
           <p class="summary-value">{{ formatQuantity(totalEmpty) }}</p>
@@ -105,7 +105,7 @@ const today = computed(() => formatDate(new Date().toISOString()))
         </div>
       </div>
       <div class="summary-card summary-available">
-        <div class="summary-icon">✅</div>
+        <div class="summary-icon"><AppIcon name="check-circle" size="20" /></div>
         <div class="summary-body">
           <p class="summary-label">Tersedia untuk Dipesan</p>
           <p class="summary-value">{{ formatQuantity(totalAvailable) }}</p>
@@ -113,7 +113,7 @@ const today = computed(() => formatDate(new Date().toISOString()))
         </div>
       </div>
       <div :class="['summary-card', lowStockCount > 0 ? 'summary-warning' : 'summary-ok']">
-        <div class="summary-icon">{{ lowStockCount > 0 ? '⚠️' : '👍' }}</div>
+        <div class="summary-icon"><AppIcon :name="lowStockCount > 0 ? 'alert-triangle' : 'check-circle'" size="20" /></div>
         <div class="summary-body">
           <p class="summary-label">Produk Stok Rendah</p>
           <p class="summary-value">{{ lowStockCount }} produk</p>
@@ -124,7 +124,7 @@ const today = computed(() => formatDate(new Date().toISOString()))
 
     <!-- Low Stock Alert -->
     <div v-if="lowStockCount > 0" class="alert-low-stock">
-      ⚠️ <strong>{{ lowStockCount }} produk</strong> berada di bawah ambang stok minimum. Pertimbangkan segera mencatat pasokan dari agen.
+      <AppIcon name="alert-triangle" /> <strong>{{ lowStockCount }} produk</strong> berada di bawah ambang stok minimum. Pertimbangkan segera mencatat pasokan dari agen.
     </div>
 
     <!-- PRD Rule Note -->
@@ -149,13 +149,13 @@ const today = computed(() => formatDate(new Date().toISOString()))
             { val: 'ALL', label: 'Semua' },
             { val: 'ACTIVE', label: 'Aktif' },
             { val: 'INACTIVE', label: 'Nonaktif' },
-            { val: 'LOW_STOCK', label: '⚠️ Stok Rendah' }
+            { val: 'LOW_STOCK', label: 'Stok Rendah' }
           ]"
           :key="opt.val"
           :class="['filter-btn', { active: statusFilter === opt.val }]"
           type="button"
           @click="statusFilter = opt.val as typeof statusFilter"
-        >{{ opt.label }}</button>
+        ><template v-if="opt.val === 'LOW_STOCK'"><AppIcon name="alert-triangle" /> </template>{{ opt.label }}</button>
       </div>
     </div>
 
@@ -199,7 +199,7 @@ const today = computed(() => formatDate(new Date().toISOString()))
             <td class="text-right">
               <span :class="['qty-available', { 'qty-low': row.low_stock && row.active }]">
                 {{ formatQuantity(row.available_qty) }}
-                <span v-if="row.low_stock && row.active" class="low-badge">⚠️</span>
+                <span v-if="row.low_stock && row.active" class="low-badge"><AppIcon name="alert-triangle" /></span>
               </span>
             </td>
             <td class="text-right qty-min">{{ formatQuantity(row.minimum_stock) }}</td>
@@ -248,7 +248,7 @@ const today = computed(() => formatDate(new Date().toISOString()))
             <span class="inv-label">Tersedia</span>
             <span :class="['inv-val', 'qty-available', { 'qty-low': row.low_stock && row.active }]">
               {{ formatQuantity(row.available_qty) }}
-              <span v-if="row.low_stock && row.active"> ⚠️</span>
+              <span v-if="row.low_stock && row.active"> <AppIcon name="alert-triangle" /></span>
             </span>
           </div>
           <div class="inv-card-row">
@@ -257,7 +257,7 @@ const today = computed(() => formatDate(new Date().toISOString()))
           </div>
         </div>
         <div v-if="row.low_stock && row.active" class="inv-card-alert">
-          ⚠️ Stok tersedia di bawah minimum. Segera catat pasokan.
+          <AppIcon name="alert-triangle" /> Stok tersedia di bawah minimum. Segera catat pasokan.
         </div>
       </div>
     </div>
@@ -265,13 +265,13 @@ const today = computed(() => formatDate(new Date().toISOString()))
     <!-- Quick Links -->
     <div class="quick-links">
       <NuxtLink to="/admin/inventory/movements" class="quick-link">
-        📜 Riwayat Pergerakan Stok
+        <AppIcon name="history" /> Riwayat Pergerakan Stok
       </NuxtLink>
       <NuxtLink to="/admin/inventory/receipts" class="quick-link">
-        🚚 Catat Pasokan Agen
+        <AppIcon name="truck" /> Catat Pasokan Agen
       </NuxtLink>
       <NuxtLink to="/admin/inventory/adjustments" class="quick-link">
-        ⚙️ Koreksi Stok Fisik
+        <AppIcon name="settings" /> Koreksi Stok Fisik
       </NuxtLink>
     </div>
   </div>
@@ -285,7 +285,7 @@ const today = computed(() => formatDate(new Date().toISOString()))
   flex-direction: column;
   gap: var(--space-3);
 }
-.page-title { font-size: var(--font-size-xl); font-weight: 700; color: var(--color-text); margin: 0; }
+.page-title { font-size: var(--font-size-2xl); font-weight: 800; color: #09090B; letter-spacing: -0.02em; margin: 0; }
 .page-desc { font-size: var(--font-size-sm); color: var(--color-text-muted); margin: 0; }
 .page-actions { display: flex; gap: var(--space-2); flex-wrap: wrap; }
 
@@ -311,12 +311,13 @@ const today = computed(() => formatDate(new Date().toISOString()))
   display: flex;
   align-items: flex-start;
   gap: var(--space-3);
+  box-shadow: var(--shadow-xs);
 }
-.summary-full { border-left: 3px solid var(--color-success); }
+.summary-full { border-left: 3px solid #059669; }
 .summary-empty { border-left: 3px solid var(--color-text-subtle); }
-.summary-available { border-left: 3px solid var(--color-primary-700); }
-.summary-warning { border-left: 3px solid var(--color-warning); background: #fffbeb; }
-.summary-ok { border-left: 3px solid var(--color-success); }
+.summary-available { border-left: 3px solid #059669; }
+.summary-warning { border-left: 3px solid #D97706; background: #fffbeb; }
+.summary-ok { border-left: 3px solid #059669; }
 
 .summary-icon { font-size: 20px; }
 .summary-label { font-size: var(--font-size-xs); color: var(--color-text-muted); font-weight: 600; margin: 0 0 2px; }
@@ -325,8 +326,8 @@ const today = computed(() => formatDate(new Date().toISOString()))
 
 /* Alerts & Notes */
 .alert-low-stock {
-  background: #fffbeb;
-  border: 1px solid var(--color-warning);
+  background: #FEF3C7;
+  border: 1px solid #FDE68A;
   border-radius: var(--radius-md);
   padding: var(--space-3) var(--space-4);
   font-size: var(--font-size-sm);
@@ -349,25 +350,27 @@ const today = computed(() => formatDate(new Date().toISOString()))
   width: 100%;
   padding: 8px 12px;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-full);
   font-size: var(--font-size-sm);
   outline: none;
   background: var(--color-surface);
+  transition: all var(--transition-fast);
 }
-.search-input:focus { border-color: var(--color-primary-700); }
+.search-input:focus { border-color: #059669; box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15); }
 .filter-group { display: flex; gap: var(--space-1); flex-wrap: wrap; }
 .filter-btn {
-  padding: 6px 12px;
+  padding: 6px 14px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-full);
   font-size: var(--font-size-xs);
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
   background: var(--color-surface);
   color: var(--color-text-muted);
   transition: all var(--transition-fast);
 }
-.filter-btn.active { background: var(--color-primary-900); color: #fff; border-color: var(--color-primary-900); }
+.filter-btn:hover { border-color: #059669; color: #059669; }
+.filter-btn.active { background: #059669; color: #fff; border-color: #059669; box-shadow: 0 1px 3px rgba(5, 150, 105, 0.25); }
 
 /* Desktop Table */
 .table-wrap {
@@ -404,10 +407,10 @@ const today = computed(() => formatDate(new Date().toISOString()))
 .product-size { font-size: var(--font-size-xs); color: var(--color-text-muted); }
 .inactive-note { font-size: var(--font-size-xs); color: var(--color-text-muted); margin-left: 4px; }
 
-.qty-full { color: var(--color-success); font-weight: 600; }
+.qty-full { color: #059669; font-weight: 600; }
 .qty-empty { color: var(--color-text-subtle); }
-.qty-reserved { color: var(--color-warning); }
-.qty-available { font-weight: 700; color: var(--color-primary-700); }
+.qty-reserved { color: #D97706; }
+.qty-available { font-weight: 700; color: #059669; }
 .qty-low { color: var(--color-danger) !important; }
 .qty-min { color: var(--color-text-muted); }
 .low-badge { margin-left: 4px; }
@@ -421,7 +424,7 @@ const today = computed(() => formatDate(new Date().toISOString()))
   border-radius: var(--radius-lg);
   overflow: hidden;
 }
-.card-low-stock { border-left: 3px solid var(--color-warning); }
+.card-low-stock { border-left: 3px solid #D97706; }
 .inv-card-header {
   display: flex;
   justify-content: space-between;
@@ -437,7 +440,7 @@ const today = computed(() => formatDate(new Date().toISOString()))
 .inv-label { font-size: var(--font-size-xs); color: var(--color-text-muted); font-weight: 500; }
 .inv-val { font-size: var(--font-size-sm); font-weight: 600; color: var(--color-text); }
 .inv-card-alert {
-  background: #fffbeb;
+  background: #FEF3C7;
   padding: var(--space-2) var(--space-4);
   font-size: var(--font-size-xs);
   color: #92400e;
@@ -456,10 +459,10 @@ const today = computed(() => formatDate(new Date().toISOString()))
 .quick-links { display: flex; gap: var(--space-3); flex-wrap: wrap; padding-top: var(--space-2); border-top: 1px solid var(--color-border); }
 .quick-link {
   font-size: var(--font-size-sm);
-  color: var(--color-primary-700);
+  color: #059669;
   text-decoration: none;
-  font-weight: 500;
+  font-weight: 600;
 }
-.quick-link:hover { text-decoration: underline; }
+.quick-link:hover { color: #047857; text-decoration: underline; }
 </style>
 

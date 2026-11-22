@@ -9,7 +9,7 @@ interface Props {
 withDefaults(defineProps<Props>(), {
   title: 'Belum Ada Data',
   description: 'Tidak ada informasi untuk ditampilkan pada daftar ini.',
-  icon: '📭'
+  icon: 'inbox'
 })
 
 defineEmits<{
@@ -19,14 +19,16 @@ defineEmits<{
 
 <template>
   <div class="empty-state">
-    <div class="empty-icon" aria-hidden="true">{{ icon }}</div>
+    <div class="empty-icon" aria-hidden="true"><AppIcon :name="icon" size="40" /></div>
     <h3 class="empty-title">{{ title }}</h3>
     <p class="empty-description">{{ description }}</p>
-    <div v-if="$slots.action || actionLabel" class="empty-action">
+    <div v-if="$slots.action || $slots.actions || actionLabel" class="empty-action">
       <slot name="action">
-        <BaseButton v-if="actionLabel" variant="primary" @click="$emit('action')">
-          {{ actionLabel }}
-        </BaseButton>
+        <slot name="actions">
+          <BaseButton v-if="actionLabel" variant="primary" @click="$emit('action')">
+            {{ actionLabel }}
+          </BaseButton>
+        </slot>
       </slot>
     </div>
   </div>
@@ -47,9 +49,15 @@ defineEmits<{
 }
 
 .empty-icon {
-  font-size: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface-subtle);
+  color: var(--color-text-subtle);
   margin-bottom: var(--space-3);
-  opacity: 0.8;
 }
 
 .empty-title {

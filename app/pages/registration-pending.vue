@@ -29,7 +29,7 @@ function tryLoginPending() {
 <template>
   <div class="pending-wrapper container">
     <div class="pending-card">
-      <div class="pending-icon" aria-hidden="true">⏳</div>
+      <div class="pending-icon" aria-hidden="true"><AppIcon name="clock" /></div>
 
       <div class="status-badge-wrap">
         <StatusBadge status="PENDING" label="STATUS: MENUNGGU PERSETUJUAN" size="md" />
@@ -124,8 +124,15 @@ function tryLoginPending() {
 }
 
 .pending-icon {
-  font-size: 48px;
-  margin-bottom: var(--space-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface-subtle);
+  color: var(--color-text-subtle);
+  margin-bottom: var(--space-3);
 }
 
 .status-badge-wrap {
@@ -135,7 +142,8 @@ function tryLoginPending() {
 .pending-title {
   font-size: var(--font-size-2xl);
   font-weight: 800;
-  color: var(--color-primary-900);
+  color: var(--color-text);
+  letter-spacing: -0.02em;
   margin-bottom: var(--space-2);
 }
 
@@ -160,7 +168,7 @@ function tryLoginPending() {
 .summary-card-title {
   font-size: var(--font-size-sm);
   font-weight: 700;
-  color: var(--color-primary-900);
+  color: var(--color-text);
   margin-bottom: var(--space-3);
   padding-bottom: var(--space-2);
   border-bottom: 1px solid var(--color-border);
@@ -191,8 +199,8 @@ function tryLoginPending() {
 
 /* Info box */
 .info-box {
-  background-color: var(--color-surface-subtle);
-  border: 1px solid var(--color-border);
+  background-color: var(--color-primary-50);
+  border: 1px solid var(--color-primary-200);
   border-radius: var(--radius-lg);
   padding: var(--space-4);
   text-align: left;
@@ -202,13 +210,13 @@ function tryLoginPending() {
 .info-box-title {
   font-size: var(--font-size-sm);
   font-weight: 700;
-  color: var(--color-text);
+  color: var(--color-primary-700);
   margin-bottom: var(--space-2);
 }
 
 .info-list {
   font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
+  color: var(--color-primary-800);
   padding-left: var(--space-4);
   line-height: var(--line-height-normal);
   display: flex;

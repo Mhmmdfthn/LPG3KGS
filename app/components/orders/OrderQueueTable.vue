@@ -140,7 +140,7 @@ async function handleConfirmSubmit() {
     <!-- Header -->
     <div class="queue-header">
       <div>
-        <h1 class="page-title">📥 Pesanan Masuk (Antrean Operasional)</h1>
+        <h1 class="page-title"><AppIcon name="inbox" /> Pesanan Masuk (Antrean Operasional)</h1>
         <p class="page-desc">
           Kelola pesanan dari seluruh pengecer resmi. Konfirmasi ketersediaan stok fisik dan lakukan serah-terima.
         </p>
@@ -149,14 +149,14 @@ async function handleConfirmSubmit() {
       <!-- Counter Badges -->
       <div class="header-badges">
         <div v-if="pendingCount > 0" class="counter-badge badge-pending">
-          <span class="badge-icon">⏳</span>
+          <span class="badge-icon"><AppIcon name="clock" /></span>
           <div>
             <span class="badge-num">{{ pendingCount }}</span>
             <span class="badge-lbl">Menunggu Konfirmasi</span>
           </div>
         </div>
         <div v-if="confirmedCount > 0" class="counter-badge badge-confirmed">
-          <span class="badge-icon">📦</span>
+          <span class="badge-icon"><AppIcon name="package" /></span>
           <div>
             <span class="badge-num">{{ confirmedCount }}</span>
             <span class="badge-lbl">Siap Serah-Terima</span>
@@ -170,7 +170,7 @@ async function handleConfirmSubmit() {
       <!-- Search & Status Tabs -->
       <div class="filter-top-row">
         <div class="search-wrap">
-          <span class="search-icon">🔍</span>
+          <span class="search-icon"><AppIcon name="search" /></span>
           <input
             v-model="searchQuery"
             type="search"
@@ -183,7 +183,7 @@ async function handleConfirmSubmit() {
             class="clear-btn"
             @click="searchQuery = ''"
           >
-            ✕
+            <AppIcon name="x" />
           </button>
         </div>
 
@@ -299,12 +299,12 @@ async function handleConfirmSubmit() {
                   title="Konfirmasi Pesanan"
                   @click="openConfirmModal(order)"
                 >
-                  ✓ Konfirmasi
+                  <AppIcon name="check" /> Konfirmasi
                 </BaseButton>
 
                 <NuxtLink :to="`${basePath}/${order.id}`">
                   <BaseButton variant="secondary" size="sm">
-                    Detail →
+                    Detail <AppIcon name="arrow-right" size="14" />
                   </BaseButton>
                 </NuxtLink>
               </div>
@@ -331,7 +331,7 @@ async function handleConfirmSubmit() {
 
         <div class="card-body">
           <div class="m-retailer-info">
-            <span class="m-icon">👤</span>
+            <span class="m-icon"><AppIcon name="user" /></span>
             <div>
               <strong>{{ order.retailer_name }}</strong>
               <small v-if="order.business_name"> ({{ order.business_name }})</small>
@@ -339,7 +339,7 @@ async function handleConfirmSubmit() {
           </div>
 
           <div class="m-items-info">
-            <span class="m-icon">🏷️</span>
+            <span class="m-icon"><AppIcon name="tag" /></span>
             <div>
               <span class="m-type-count">{{ order.items.length }} jenis:</span>
               <span class="m-summary-text">{{ formatProductSummary(order.items) }}</span>
@@ -363,12 +363,12 @@ async function handleConfirmSubmit() {
               size="sm"
               @click="openConfirmModal(order)"
             >
-              ✓ Konfirmasi
+              <AppIcon name="check" /> Konfirmasi
             </BaseButton>
 
             <NuxtLink :to="`${basePath}/${order.id}`">
               <BaseButton variant="secondary" size="sm">
-                Detail →
+                Detail <AppIcon name="arrow-right" size="14" />
               </BaseButton>
             </NuxtLink>
           </div>
@@ -417,7 +417,7 @@ async function handleConfirmSubmit() {
           </div>
 
           <div class="rule-reminder">
-            ⚠️ <strong>Dampak Operasional:</strong> Konfirmasi ini akan menambah kuantitas tabung ke
+            <AppIcon name="alert-triangle" /> <strong>Dampak Operasional:</strong> Konfirmasi ini akan menambah kuantitas tabung ke
             saldo <em>reserved_qty</em> (dialokasikan). Stok fisik belum dipotong sampai serah-terima
             selesai dilakukan.
           </div>
@@ -437,7 +437,7 @@ async function handleConfirmSubmit() {
           :loading="isSubmittingConfirm"
           @click="handleConfirmSubmit"
         >
-          ✓ Ya, Konfirmasi Pesanan
+          <AppIcon name="check" /> Ya, Konfirmasi Pesanan
         </BaseButton>
       </template>
     </BaseModal>
@@ -466,9 +466,10 @@ async function handleConfirmSubmit() {
 }
 
 .page-title {
-  font-size: var(--font-size-xl);
+  font-size: var(--font-size-2xl);
   font-weight: 800;
-  color: var(--color-text);
+  color: #09090B;
+  letter-spacing: -0.02em;
   margin: 0;
 }
 
@@ -494,13 +495,13 @@ async function handleConfirmSubmit() {
 }
 
 .badge-pending {
-  background-color: #fffbeb;
-  border-color: #fde68a;
+  background-color: var(--color-warning-bg);
+  border-color: var(--color-warning-border);
 }
 
 .badge-confirmed {
-  background-color: #eff6ff;
-  border-color: #bfdbfe;
+  background-color: var(--color-info-bg);
+  border-color: var(--color-info-border);
 }
 
 .badge-icon {
@@ -518,7 +519,7 @@ async function handleConfirmSubmit() {
   color: #92400e;
 }
 .badge-confirmed .badge-num {
-  color: #1e40af;
+  color: var(--color-info);
 }
 
 .badge-lbl {
@@ -531,7 +532,7 @@ async function handleConfirmSubmit() {
 .filter-panel {
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   padding: var(--space-4) var(--space-5);
   display: flex;
   flex-direction: column;
@@ -576,11 +577,12 @@ async function handleConfirmSubmit() {
   border-radius: var(--radius-full);
   font-size: var(--font-size-sm);
   outline: none;
-  transition: border-color var(--transition-fast);
+  transition: all var(--transition-fast);
 }
 
 .search-input:focus {
-  border-color: var(--color-primary-700);
+  border-color: #059669;
+  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15);
 }
 
 .clear-btn {
@@ -607,7 +609,7 @@ async function handleConfirmSubmit() {
 }
 
 .status-tab {
-  padding: 6px 14px;
+  padding: 7px 16px;
   background-color: var(--color-surface-subtle);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-full);
@@ -623,14 +625,15 @@ async function handleConfirmSubmit() {
 }
 
 .status-tab:hover {
-  border-color: var(--color-primary-600);
-  color: var(--color-primary-800);
+  border-color: #059669;
+  color: #059669;
 }
 
 .status-tab.active {
-  background-color: var(--color-primary-900);
-  border-color: var(--color-primary-900);
+  background-color: #059669;
+  border-color: #059669;
   color: #ffffff;
+  box-shadow: 0 1px 3px rgba(5, 150, 105, 0.25);
 }
 
 .tab-badge {

@@ -125,14 +125,14 @@ async function handleSubmitOrder() {
     <!-- Header -->
     <div class="cart-header">
       <div>
-        <h1 class="page-title">🛍️ Keranjang Pesanan</h1>
+        <h1 class="page-title"><AppIcon name="shopping-bag" /> Keranjang Pesanan</h1>
         <p class="page-desc">
           Periksa kembali rincian tabung gas sebelum mengajukan pesanan ke pangkalan.
         </p>
       </div>
 
       <NuxtLink to="/retailer/catalog">
-        <BaseButton variant="ghost" size="sm">← Tambah Produk Lain</BaseButton>
+        <BaseButton variant="ghost" size="sm"><AppIcon name="arrow-left" /> Tambah Produk Lain</BaseButton>
       </NuxtLink>
     </div>
 
@@ -156,7 +156,7 @@ async function handleSubmitOrder() {
       <div class="cart-items-section">
         <!-- Stock Conflict Warning Banner -->
         <div v-if="hasStockConflict" class="conflict-alert">
-          <span class="alert-icon">⚠️</span>
+          <span class="alert-icon"><AppIcon name="alert-triangle" /></span>
           <div>
             <strong>Peringatan Ketersediaan Stok:</strong> Beberapa item di keranjang melebihi stok
             tersedia di pangkalan. Harap kurangi kuantitas agar dapat mengajukan pesanan.
@@ -197,10 +197,10 @@ async function handleSubmitOrder() {
                   </strong>
                 </div>
                 <div v-if="item.is_exceeded" class="item-error-msg">
-                  ⚠️ Kuantitas dipesan ({{ item.quantity }}) melebihi stok tersedia ({{ item.available_qty }}).
+                  <AppIcon name="alert-triangle" /> Kuantitas dipesan ({{ item.quantity }}) melebihi stok tersedia ({{ item.available_qty }}).
                 </div>
                 <div v-else-if="item.is_missing" class="item-error-msg">
-                  ⚠️ Produk ini sudah tidak tersedia di katalog. Hapus dari keranjang untuk melanjutkan.
+                  <AppIcon name="alert-triangle" /> Produk ini sudah tidak tersedia di katalog. Hapus dari keranjang untuk melanjutkan.
                 </div>
               </div>
 
@@ -237,7 +237,7 @@ async function handleSubmitOrder() {
                   title="Hapus item"
                   @click="handleRemoveItem(item.product_id, item.product_name)"
                 >
-                  🗑️
+                  <AppIcon name="trash" size="16" />
                 </button>
               </div>
             </div>
@@ -274,7 +274,7 @@ async function handleSubmitOrder() {
 
           <!-- PRD Business Rules Note -->
           <div class="rule-box">
-            <p class="rule-title">ℹ️ Aturan Pemesanan:</p>
+            <p class="rule-title"><AppIcon name="info" /> Aturan Pemesanan:</p>
             <ul class="rule-list">
               <li>Pesanan yang diajukan berstatus <strong>MENUNGGU KONFIRMASI</strong>.</li>
               <li>Stok fisik tabung baru dialokasikan setelah disetujui Admin/Petugas pangkalan.</li>
@@ -293,7 +293,7 @@ async function handleSubmitOrder() {
           </BaseButton>
 
           <NuxtLink to="/retailer/catalog" class="back-link">
-            ← Tambah Tabung Lain
+            <AppIcon name="arrow-left" /> Tambah Tabung Lain
           </NuxtLink>
         </div>
       </div>
@@ -348,7 +348,7 @@ async function handleSubmitOrder() {
           :loading="isSubmittingOrder"
           @click="handleSubmitOrder"
         >
-          ✅ Ya, Ajukan Pesanan
+          <AppIcon name="check-circle" /> Ya, Ajukan Pesanan
         </BaseButton>
       </template>
     </BaseModal>
@@ -440,11 +440,11 @@ async function handleSubmitOrder() {
   align-items: flex-start;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
-  background-color: #fee2e2;
-  border: 1px solid var(--color-danger);
+  background-color: var(--color-danger-bg);
+  border: 1px solid var(--color-danger-border);
   border-radius: var(--radius-md);
   font-size: var(--font-size-sm);
-  color: #991b1b;
+  color: var(--color-danger);
 }
 
 .items-card {
@@ -513,8 +513,8 @@ async function handleSubmitOrder() {
 }
 
 .cart-item-row.has-error {
-  border-color: var(--color-danger);
-  background-color: #fffaf0;
+  border-color: var(--color-danger-border);
+  background-color: var(--color-danger-bg);
 }
 
 .item-info {
@@ -546,8 +546,8 @@ async function handleSubmitOrder() {
 
 .item-price-unit {
   font-size: var(--font-size-sm);
-  color: var(--color-primary-700);
-  font-weight: 600;
+  color: #059669;
+  font-weight: 700;
   margin-bottom: 2px;
 }
 
@@ -601,7 +601,8 @@ async function handleSubmitOrder() {
 }
 
 .qty-btn:hover:not(:disabled) {
-  background-color: var(--color-primary-100);
+  background-color: #ECFDF5;
+  color: #059669;
 }
 
 .qty-btn:disabled {
@@ -632,7 +633,7 @@ async function handleSubmitOrder() {
 .subtotal-value {
   font-size: var(--font-size-sm);
   font-weight: 800;
-  color: var(--color-primary-900);
+  color: #09090B;
 }
 
 .delete-btn {
@@ -668,9 +669,9 @@ async function handleSubmitOrder() {
 .summary-card {
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   padding: var(--space-5);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-xs);
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -724,24 +725,24 @@ async function handleSubmitOrder() {
 }
 
 .total-value {
-  font-size: var(--font-size-xl);
+  font-size: 24px;
   font-weight: 800;
-  color: var(--color-primary-700);
+  color: #059669;
 }
 
 .rule-box {
-  background-color: var(--color-surface-subtle);
-  border: 1px solid var(--color-border);
+  background-color: #ECFDF5;
+  border: 1px solid #A7F3D0;
   border-radius: var(--radius-md);
   padding: var(--space-3);
   font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
+  color: #065F46;
 }
 
 .rule-title {
   font-weight: 700;
   margin: 0 0 4px;
-  color: var(--color-text);
+  color: #047857;
 }
 
 .rule-list {

@@ -8,10 +8,10 @@ function closeDrawer() {
 
 // Navigasi khusus Pengecer sesuai PG-22 s.d PG-27
 const retailerNavItems = [
-  { label: 'Katalog Produk', to: '/retailer/catalog', icon: '🛒' },
-  { label: 'Keranjang Pesanan', to: '/retailer/cart', icon: '🛍️' },
-  { label: 'Pesanan Saya', to: '/retailer/orders', icon: '📦' },
-  { label: 'Profil Saya', to: '/profile', icon: '👤' }
+  { label: 'Katalog Produk', to: '/retailer/catalog', icon: 'cart' },
+  { label: 'Keranjang Pesanan', to: '/retailer/cart', icon: 'shopping-bag' },
+  { label: 'Pesanan Saya', to: '/retailer/orders', icon: 'package' },
+  { label: 'Profil Saya', to: '/profile', icon: 'user' }
 ]
 </script>
 
@@ -37,7 +37,7 @@ const retailerNavItems = [
             active-class="is-active"
             exact-active-class="is-exact-active"
           >
-            <span class="nav-item-icon">{{ item.icon }}</span>
+            <span class="nav-item-icon"><AppIcon :name="item.icon" size="18" /></span>
             <span class="nav-item-label">{{ item.label }}</span>
           </NuxtLink>
         </nav>
@@ -61,7 +61,7 @@ const retailerNavItems = [
             <span class="brand-badge">PENGECER</span>
             <span class="drawer-title">Menu Utama</span>
           </div>
-          <button type="button" class="drawer-close-btn" @click="closeDrawer">✕</button>
+          <button type="button" class="drawer-close-btn" @click="closeDrawer"><AppIcon name="x" size="18" /></button>
         </div>
 
         <nav class="drawer-nav">
@@ -74,7 +74,7 @@ const retailerNavItems = [
             exact-active-class="is-exact-active"
             @click="closeDrawer"
           >
-            <span class="nav-item-icon">{{ item.icon }}</span>
+            <span class="nav-item-icon"><AppIcon :name="item.icon" size="18" /></span>
             <span class="nav-item-label">{{ item.label }}</span>
           </NuxtLink>
         </nav>
@@ -91,22 +91,22 @@ const retailerNavItems = [
     <!-- Mobile Bottom Navigation Bar -->
     <nav class="bottom-nav-bar hide-desktop" aria-label="Navigasi bawah mobile">
       <NuxtLink to="/retailer/catalog" class="bottom-nav-item" exact-active-class="is-active">
-        <span class="bottom-nav-icon">🛒</span>
+        <span class="bottom-nav-icon"><AppIcon name="cart" size="18" /></span>
         <span class="bottom-nav-label">Katalog</span>
       </NuxtLink>
       <NuxtLink to="/retailer/cart" class="bottom-nav-item" exact-active-class="is-active">
         <span class="bottom-nav-icon nav-icon-wrap">
-          🛍️
+          <AppIcon name="shopping-bag" size="18" />
           <span v-if="cartCount > 0" class="cart-pill">{{ cartCount > 99 ? '99+' : cartCount }}</span>
         </span>
         <span class="bottom-nav-label">Keranjang</span>
       </NuxtLink>
       <NuxtLink to="/retailer/orders" class="bottom-nav-item" exact-active-class="is-active">
-        <span class="bottom-nav-icon">📦</span>
+        <span class="bottom-nav-icon"><AppIcon name="package" size="18" /></span>
         <span class="bottom-nav-label">Pesanan</span>
       </NuxtLink>
       <NuxtLink to="/profile" class="bottom-nav-item" exact-active-class="is-active">
-        <span class="bottom-nav-icon">👤</span>
+        <span class="bottom-nav-icon"><AppIcon name="user" size="18" /></span>
         <span class="bottom-nav-label">Profil</span>
       </NuxtLink>
     </nav>
@@ -171,14 +171,15 @@ const retailerNavItems = [
 
 .nav-item:hover {
   background-color: var(--color-surface-subtle);
-  color: var(--color-primary-700);
+  color: var(--color-primary-600);
 }
 
 .nav-item.is-exact-active,
 .nav-item.is-active {
-  background-color: var(--color-primary-100);
-  color: var(--color-primary-900);
+  background-color: var(--color-primary-50);
+  color: var(--color-primary-700);
   font-weight: 700;
+  box-shadow: inset 2px 0 0 var(--color-primary-600);
 }
 
 .nav-item-icon {
@@ -188,7 +189,9 @@ const retailerNavItems = [
 .drawer-backdrop {
   position: fixed;
   inset: 0;
-  background-color: rgba(18, 48, 71, 0.45);
+  background-color: rgba(9, 9, 11, 0.45);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   z-index: 100;
 }
 
@@ -228,12 +231,12 @@ const retailerNavItems = [
 }
 
 .brand-badge {
-  background-color: var(--color-primary-700);
+  background-color: #059669;
   color: #ffffff;
   font-size: var(--font-size-xs);
   font-weight: 700;
-  padding: 2px 6px;
-  border-radius: var(--radius-xs);
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
 }
 
 .drawer-title {
@@ -277,7 +280,7 @@ const retailerNavItems = [
 }
 
 .container-content {
-  max-width: 1080px;
+  max-width: 1140px;
   margin: 0 auto;
 }
 
@@ -288,13 +291,15 @@ const retailerNavItems = [
   left: 0;
   right: 0;
   height: var(--bottom-nav-height);
-  background-color: var(--color-surface);
+  background-color: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-top: 1px solid var(--color-border);
   display: flex;
   align-items: center;
   justify-content: space-around;
   z-index: 50;
-  box-shadow: 0 -2px 10px rgba(18, 48, 71, 0.06);
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
 }
 
 .bottom-nav-item {
@@ -313,11 +318,11 @@ const retailerNavItems = [
 }
 
 .bottom-nav-item:hover {
-  color: var(--color-primary-700);
+  color: var(--color-primary-600);
 }
 
 .bottom-nav-item.is-active {
-  color: var(--color-primary-700);
+  color: var(--color-primary-600);
 }
 
 .bottom-nav-icon {

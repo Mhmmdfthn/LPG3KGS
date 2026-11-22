@@ -134,11 +134,11 @@ function parsePosInt(e: Event): number {
     <!-- Header -->
     <div class="page-header">
       <div>
-        <h1 class="page-title">🚚 Catat Penerimaan Pasokan Agen</h1>
+        <h1 class="page-title"><AppIcon name="truck" size="22" /> Catat Penerimaan Pasokan Agen</h1>
         <p class="page-desc">Catat tabung penuh yang diterima dan tabung kosong yang dikirim kembali ke agen.</p>
       </div>
       <NuxtLink to="/admin/inventory">
-        <BaseButton variant="ghost">← Ringkasan Stok</BaseButton>
+        <BaseButton variant="ghost"><AppIcon name="arrow-left" /> Ringkasan Stok</BaseButton>
       </NuxtLink>
     </div>
 
@@ -289,7 +289,7 @@ function parsePosInt(e: Event): number {
           <div class="preview-row preview-highlight">
             <span class="preview-item-label">Tersedia</span>
             <span>{{ formatQuantity(selectedBalance.available_qty) }}</span>
-            <span>→</span>
+            <AppIcon name="arrow-right" size="16" />
             <span class="preview-after qty-available">{{ formatQuantity(previewAvailable ?? 0) }}</span>
           </div>
         </div>
@@ -300,7 +300,7 @@ function parsePosInt(e: Event): number {
 
         <!-- Peringatan saldo negatif -->
         <div v-if="(previewEmpty ?? 0) < 0" class="preview-warning">
-          ⚠️ Jumlah tabung kosong yang dikirim melebihi saldo kosong saat ini. Kurangi jumlah pengiriman.
+          <AppIcon name="alert-triangle" /> Jumlah tabung kosong yang dikirim melebihi saldo kosong saat ini. Kurangi jumlah pengiriman.
         </div>
       </div>
     </div>
@@ -356,7 +356,7 @@ function parsePosInt(e: Event): number {
           Batal
         </BaseButton>
         <BaseButton variant="primary" :loading="isSubmitting" @click="handleConfirm">
-          ✅ Konfirmasi & Simpan
+          <AppIcon name="check-circle" /> Konfirmasi & Simpan
         </BaseButton>
       </template>
     </BaseModal>
@@ -367,7 +367,7 @@ function parsePosInt(e: Event): number {
 .page-receipts { display: flex; flex-direction: column; gap: var(--space-5); }
 .page-header { display: flex; flex-direction: column; gap: var(--space-3); }
 @media (min-width: 640px) { .page-header { flex-direction: row; justify-content: space-between; align-items: flex-start; } }
-.page-title { font-size: var(--font-size-xl); font-weight: 700; color: var(--color-text); margin: 0; }
+.page-title { font-size: var(--font-size-2xl); font-weight: 800; color: #09090B; letter-spacing: -0.02em; margin: 0; }
 .page-desc { font-size: var(--font-size-sm); color: var(--color-text-muted); margin: 0; }
 
 .form-layout { display: flex; flex-direction: column; gap: var(--space-5); }
@@ -379,9 +379,10 @@ function parsePosInt(e: Event): number {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   padding: var(--space-5);
+  box-shadow: var(--shadow-xs);
   flex: 1 1 0;
 }
-.panel-title { font-size: var(--font-size-md); font-weight: 700; color: var(--color-text); margin: 0 0 var(--space-4); }
+.panel-title { font-size: var(--font-size-md); font-weight: 700; color: #09090B; margin: 0 0 var(--space-4); }
 
 .field-group { display: flex; flex-direction: column; gap: var(--space-1); margin-bottom: var(--space-4); }
 .field-label { font-size: var(--font-size-sm); font-weight: 600; color: var(--color-text); }
@@ -394,8 +395,13 @@ function parsePosInt(e: Event): number {
   background: var(--color-surface);
   width: 100%;
   box-sizing: border-box;
+  transition: all var(--transition-fast);
 }
-.field-select:focus, .field-input:focus, .field-textarea:focus { border-color: var(--color-primary-700); outline: none; }
+.field-select:focus, .field-input:focus, .field-textarea:focus {
+  border-color: #059669;
+  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15);
+  outline: none;
+}
 .has-error { border-color: var(--color-danger) !important; }
 .field-hint { font-size: var(--font-size-xs); color: var(--color-text-muted); margin: 0; }
 .error-msg { font-size: var(--font-size-xs); color: var(--color-danger); font-weight: 600; margin: 0; }
@@ -414,10 +420,10 @@ function parsePosInt(e: Event): number {
 .balance-item { display: flex; flex-direction: column; gap: 2px; }
 .bal-label { font-size: var(--font-size-xs); color: var(--color-text-muted); }
 .bal-val { font-size: var(--font-size-sm); font-weight: 700; }
-.qty-full { color: var(--color-success); }
+.qty-full { color: #059669; }
 .qty-empty { color: var(--color-text-subtle); }
-.qty-reserved { color: var(--color-warning); }
-.qty-available { color: var(--color-primary-700); }
+.qty-reserved { color: #D97706; }
+.qty-available { color: #059669; }
 .qty-low { color: var(--color-danger) !important; }
 
 .form-actions { display: flex; gap: var(--space-2); justify-content: flex-end; padding-top: var(--space-2); border-top: 1px solid var(--color-border); }

@@ -65,7 +65,7 @@ function formatProductSummary(items: Order['items']): string {
     <!-- Header -->
     <div class="page-header">
       <div>
-        <h1 class="page-title">📦 Riwayat Pesanan Saya</h1>
+        <h1 class="page-title"><AppIcon name="package" /> Riwayat Pesanan Saya</h1>
         <p class="page-desc">
           Pantau status pengajuan pesanan tabung gas LPG Anda ke pangkalan secara real-time.
         </p>
@@ -79,7 +79,7 @@ function formatProductSummary(items: Order['items']): string {
     <!-- Filter Bar & Search -->
     <div class="filter-bar">
       <div class="search-box">
-        <span class="search-icon">🔍</span>
+        <span class="search-icon"><AppIcon name="search" /></span>
         <input
           v-model="searchQuery"
           type="search"
@@ -92,7 +92,7 @@ function formatProductSummary(items: Order['items']): string {
           class="clear-search-btn"
           @click="searchQuery = ''"
         >
-          ✕
+          <AppIcon name="x" />
         </button>
       </div>
 
@@ -159,7 +159,7 @@ function formatProductSummary(items: Order['items']): string {
 
         <div class="order-card-body">
           <div class="order-items-preview">
-            <span class="items-icon">🏷️</span>
+            <span class="items-icon"><AppIcon name="tag" /></span>
             <div class="items-text">
               <span class="items-title">{{ formatProductSummary(order.items) }}</span>
               <span class="items-total-qty">
@@ -181,7 +181,7 @@ function formatProductSummary(items: Order['items']): string {
 
           <NuxtLink :to="`/retailer/orders/${order.id}`">
             <BaseButton variant="secondary" size="sm">
-              Lihat Rincian →
+              Lihat Rincian <AppIcon name="arrow-right" size="14" />
             </BaseButton>
           </NuxtLink>
         </div>
@@ -193,7 +193,9 @@ function formatProductSummary(items: Order['items']): string {
       v-if="totalPages > 1"
       :current-page="currentPage"
       :total-pages="totalPages"
-      @page-change="(p: number) => currentPage = p"
+      :total-items="filteredOrders.length"
+      :page-size="pageSize"
+      @update:page="(p: number) => currentPage = p"
     />
   </div>
 </template>
@@ -220,9 +222,10 @@ function formatProductSummary(items: Order['items']): string {
 }
 
 .page-title {
-  font-size: var(--font-size-xl);
+  font-size: var(--font-size-2xl);
   font-weight: 800;
-  color: var(--color-text);
+  color: #09090B;
+  letter-spacing: -0.02em;
   margin: 0;
 }
 
@@ -271,11 +274,12 @@ function formatProductSummary(items: Order['items']): string {
   border-radius: var(--radius-full);
   font-size: var(--font-size-sm);
   outline: none;
-  transition: border-color var(--transition-fast);
+  transition: all var(--transition-fast);
 }
 
 .search-input:focus {
-  border-color: var(--color-primary-700);
+  border-color: #059669;
+  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15);
 }
 
 .clear-search-btn {
@@ -302,7 +306,7 @@ function formatProductSummary(items: Order['items']): string {
 }
 
 .status-chip {
-  padding: 6px 14px;
+  padding: 7px 16px;
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-full);
@@ -315,14 +319,15 @@ function formatProductSummary(items: Order['items']): string {
 }
 
 .status-chip:hover {
-  border-color: var(--color-primary-600);
-  color: var(--color-primary-800);
+  border-color: #059669;
+  color: #059669;
 }
 
 .status-chip.active {
-  background-color: var(--color-primary-900);
-  border-color: var(--color-primary-900);
+  background-color: #059669;
+  border-color: #059669;
   color: #ffffff;
+  box-shadow: 0 1px 3px rgba(5, 150, 105, 0.25);
 }
 
 /* Empty State Card */
@@ -343,7 +348,7 @@ function formatProductSummary(items: Order['items']): string {
 .order-card {
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   padding: var(--space-4) var(--space-5);
   box-shadow: var(--shadow-xs);
   display: flex;
@@ -353,7 +358,7 @@ function formatProductSummary(items: Order['items']): string {
 }
 
 .order-card:hover {
-  border-color: var(--color-primary-600);
+  border-color: var(--color-primary-200);
   box-shadow: var(--shadow-sm);
 }
 
@@ -374,7 +379,8 @@ function formatProductSummary(items: Order['items']): string {
 .order-number {
   font-size: var(--font-size-sm);
   font-weight: 700;
-  color: var(--color-primary-900);
+  font-family: var(--font-mono);
+  color: #059669;
 }
 
 .order-date {
@@ -416,8 +422,8 @@ function formatProductSummary(items: Order['items']): string {
 
 .rejection-note {
   font-size: var(--font-size-xs);
-  color: #991b1b;
-  background-color: #fee2e2;
+  color: var(--color-danger);
+  background-color: var(--color-danger-bg);
   padding: 6px 12px;
   border-radius: var(--radius-md);
   margin-top: 2px;
@@ -440,11 +446,12 @@ function formatProductSummary(items: Order['items']): string {
   font-size: 11px;
   color: var(--color-text-subtle);
   text-transform: uppercase;
+  letter-spacing: 0.03em;
 }
 
 .total-amount {
   font-size: var(--font-size-md);
   font-weight: 800;
-  color: var(--color-primary-700);
+  color: #09090B;
 }
 </style>

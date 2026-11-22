@@ -33,6 +33,13 @@ const paginatedProducts = computed(() => {
 
 watch([searchQuery, statusFilter], () => { currentPage.value = 1 })
 
+// Warna penanda ukuran tabung mengikuti warna produk di katalog.
+function sizeDotColor(sizeKg: number): string {
+  if (sizeKg <= 5) return '#059669'
+  if (sizeKg <= 12) return '#DB2777'
+  return '#E11D48'
+}
+
 // ─── Counter Summary ─────────────────────────────────────────────
 const activeCount = computed(() => products.value.filter(p => p.active).length)
 const inactiveCount = computed(() => products.value.filter(p => !p.active).length)
@@ -212,7 +219,7 @@ function parsePriceInput(val: string): number {
       </div>
       <div class="header-actions">
         <BaseButton variant="primary" size="md" @click="openAddModal">
-          ➕ Tambah Produk
+          <AppIcon name="plus" /> Tambah Produk
         </BaseButton>
       </div>
     </div>
@@ -220,7 +227,7 @@ function parsePriceInput(val: string): number {
     <!-- ── Kartu Summary ──────────────────────────────────────── -->
     <div class="summary-grid mb-6">
       <div class="summary-card" :class="{ 'filter-active': statusFilter === 'ALL' }" @click="statusFilter = 'ALL'">
-        <span class="summary-icon">📦</span>
+        <span class="summary-icon"><AppIcon name="package" size="24" /></span>
         <div>
           <div class="summary-value">{{ products.length }}</div>
           <div class="summary-label">Total Produk</div>
@@ -228,7 +235,7 @@ function parsePriceInput(val: string): number {
       </div>
 
       <div class="summary-card" :class="{ 'filter-active': statusFilter === 'ACTIVE' }" @click="statusFilter = 'ACTIVE'">
-        <span class="summary-icon">✅</span>
+        <span class="summary-icon"><AppIcon name="check-circle" size="24" /></span>
         <div>
           <div class="summary-value text-success">{{ activeCount }}</div>
           <div class="summary-label">Produk Aktif</div>
@@ -236,7 +243,7 @@ function parsePriceInput(val: string): number {
       </div>
 
       <div class="summary-card" :class="{ 'filter-active': statusFilter === 'INACTIVE' }" @click="statusFilter = 'INACTIVE'">
-        <span class="summary-icon">⛔</span>
+        <span class="summary-icon"><AppIcon name="ban" size="24" /></span>
         <div>
           <div class="summary-value text-muted">{{ inactiveCount }}</div>
           <div class="summary-label">Produk Nonaktif</div>
@@ -244,7 +251,7 @@ function parsePriceInput(val: string): number {
       </div>
 
       <div class="summary-card">
-        <span class="summary-icon">⚠️</span>
+        <span class="summary-icon"><AppIcon name="alert-triangle" size="24" /></span>
         <div>
           <div class="summary-value text-warning">{{ lowStockCount }}</div>
           <div class="summary-label">Stok Menipis</div>
@@ -298,7 +305,7 @@ function parsePriceInput(val: string): number {
                 <td>
                   <div class="product-name-cell">
                     <span class="product-icon">
-                      {{ product.size_kg <= 5 ? '🔵' : product.size_kg <= 12 ? '🟡' : '🔴' }}
+                      <AppIcon name="circle" :size="18" :style="{ color: sizeDotColor(product.size_kg) }" />
                     </span>
                     <div>
                       <span class="product-name">{{ product.name }}</span>
@@ -320,10 +327,10 @@ function parsePriceInput(val: string): number {
                 </td>
                 <td class="text-center">
                   <span v-if="product.active && product.low_stock" class="low-stock-badge">
-                    ⚠️ Stok Menipis
+                    <AppIcon name="alert-triangle" /> Stok Menipis
                   </span>
                   <span v-else-if="!product.active" class="text-muted text-xs">—</span>
-                  <span v-else class="stock-ok-badge">✓ Aman</span>
+                  <span v-else class="stock-ok-badge"><AppIcon name="check" /> Aman</span>
                 </td>
                 <td class="text-right">
                   <div class="action-buttons">
@@ -361,7 +368,7 @@ function parsePriceInput(val: string): number {
             <div class="m-card-header">
               <div class="m-card-title-row">
                 <span class="product-icon-lg">
-                  {{ product.size_kg <= 5 ? '🔵' : product.size_kg <= 12 ? '🟡' : '🔴' }}
+                  <AppIcon name="circle" :size="24" :style="{ color: sizeDotColor(product.size_kg) }" />
                 </span>
                 <div>
                   <h3 class="m-product-name">{{ product.name }}</h3>
@@ -382,9 +389,8 @@ function parsePriceInput(val: string): number {
               </div>
               <div v-if="product.active" class="m-row">
                 <span class="m-label">Peringatan Stok:</span>
-                <span :class="product.low_stock ? 'text-warning' : 'text-success'">
-                  {{ product.low_stock ? '⚠️ Stok Menipis' : '✓ Aman' }}
-                </span>
+                <span v-if="product.low_stock" class="text-warning"><AppIcon name="alert-triangle" /> Stok Menipis</span>
+                <span v-else class="text-success"><AppIcon name="check" /> Aman</span>
               </div>
             </div>
 
@@ -434,15 +440,20 @@ function parsePriceInput(val: string): number {
           v-else
           title="Belum Ada Produk"
           description="Tambahkan produk LPG pertama untuk memulai operasional pemesanan pangkalan."
-          action-label="➕ Tambah Produk Pertama"
           @action="openAddModal"
-        />
+        >
+          <template #action>
+            <BaseButton variant="primary" @click="openAddModal">
+              <AppIcon name="plus" /> Tambah Produk Pertama
+            </BaseButton>
+          </template>
+        </EmptyState>
       </div>
     </div>
 
     <!-- Catatan Aturan Bisnis -->
     <div class="footnote-card mt-4">
-      <span class="footnote-icon">ℹ️</span>
+      <span class="footnote-icon"><AppIcon name="info" /></span>
       <p class="footnote-text">
         <strong>Catatan:</strong> Harga historis transaksi tidak berubah saat harga katalog diedit.
         Produk yang dinonaktifkan tetap tersimpan dan tidak dihapus — riwayat transaksi tetap aman.
@@ -517,11 +528,11 @@ function parsePriceInput(val: string): number {
             <div class="toggle-pill-group">
               <label class="toggle-pill" :class="{ 'pill-active': addForm.active }">
                 <input v-model="addForm.active" type="radio" :value="true" class="sr-only">
-                <span>✅ Aktif</span>
+                <span><AppIcon name="check-circle" /> Aktif</span>
               </label>
               <label class="toggle-pill" :class="{ 'pill-inactive': !addForm.active }">
                 <input v-model="addForm.active" type="radio" :value="false" class="sr-only">
-                <span>⛔ Nonaktif</span>
+                <span><AppIcon name="ban" /> Nonaktif</span>
               </label>
             </div>
             <span class="field-helper-msg">
@@ -531,7 +542,7 @@ function parsePriceInput(val: string): number {
         </div>
 
         <div class="form-note mt-4">
-          <span>🔒</span>
+          <span><AppIcon name="lock" /></span>
           <span>Produk baru mulai dengan stok nol. Penambahan stok fisik dilakukan melalui modul <strong>Catat Pasokan Agen</strong>.</span>
         </div>
       </form>
@@ -614,18 +625,18 @@ function parsePriceInput(val: string): number {
             <div class="toggle-pill-group">
               <label class="toggle-pill" :class="{ 'pill-active': editForm.active }">
                 <input v-model="editForm.active" type="radio" :value="true" class="sr-only">
-                <span>✅ Aktif</span>
+                <span><AppIcon name="check-circle" /> Aktif</span>
               </label>
               <label class="toggle-pill" :class="{ 'pill-inactive': !editForm.active }">
                 <input v-model="editForm.active" type="radio" :value="false" class="sr-only">
-                <span>⛔ Nonaktif</span>
+                <span><AppIcon name="ban" /> Nonaktif</span>
               </label>
             </div>
           </div>
         </div>
 
         <div class="form-note mt-4">
-          <span>ℹ️</span>
+          <span><AppIcon name="info" /></span>
           <span>Mengedit harga <strong>tidak</strong> mengubah harga pada transaksi yang telah selesai. Data inventaris stok tidak terpengaruh oleh perubahan di halaman ini.</span>
         </div>
       </form>
@@ -657,7 +668,7 @@ function parsePriceInput(val: string): number {
           class="confirm-icon-box"
           :class="productToToggle.active ? 'danger-icon-box' : 'success-icon-box'"
         >
-          {{ productToToggle.active ? '⛔' : '✅' }}
+          <AppIcon :name="productToToggle.active ? 'ban' : 'check-circle'" :size="26" />
         </div>
 
         <h4 class="confirm-title">
@@ -666,7 +677,7 @@ function parsePriceInput(val: string): number {
 
         <div class="product-confirm-summary">
           <div class="confirm-product-icon">
-            {{ productToToggle.size_kg <= 5 ? '🔵' : productToToggle.size_kg <= 12 ? '🟡' : '🔴' }}
+            <AppIcon name="circle" :size="28" :style="{ color: sizeDotColor(productToToggle.size_kg) }" />
           </div>
           <div>
             <strong class="confirm-product-name">{{ productToToggle.name }}</strong>
@@ -676,10 +687,10 @@ function parsePriceInput(val: string): number {
 
         <div class="status-change-note text-sm" :class="productToToggle.active ? 'note-warning' : 'note-info'">
           <template v-if="productToToggle.active">
-            ⚠️ <strong>Efek nonaktifkan:</strong> Produk ini tidak akan ditampilkan di katalog pengecer dan tidak dapat dipesan. Riwayat transaksi dan data stok fisik tidak akan berubah.
+            <AppIcon name="alert-triangle" /> <strong>Efek nonaktifkan:</strong> Produk ini tidak akan ditampilkan di katalog pengecer dan tidak dapat dipesan. Riwayat transaksi dan data stok fisik tidak akan berubah.
           </template>
           <template v-else>
-            ✅ <strong>Efek mengaktifkan:</strong> Produk ini akan kembali muncul di katalog pengecer dan dapat dipesan sesuai ketersediaan stok.
+            <AppIcon name="check-circle" /> <strong>Efek mengaktifkan:</strong> Produk ini akan kembali muncul di katalog pengecer dan dapat dipesan sesuai ketersediaan stok.
           </template>
         </div>
       </div>
@@ -730,14 +741,15 @@ function parsePriceInput(val: string): number {
 
 .page-title {
   font-size: var(--font-size-2xl);
-  font-weight: 700;
-  color: var(--color-navy);
+  font-weight: 800;
+  color: #09090B;
+  letter-spacing: -0.02em;
   margin: 0;
 }
 
 .page-subtitle {
   font-size: var(--font-size-sm);
-  color: var(--color-muted);
+  color: var(--color-text-muted);
   margin-top: var(--space-1);
 }
 
@@ -756,24 +768,25 @@ function parsePriceInput(val: string): number {
 
 .summary-card {
   background-color: var(--color-surface);
-  border: 2px solid var(--color-border);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   padding: var(--space-4);
   display: flex;
   align-items: center;
   gap: var(--space-3);
   cursor: pointer;
-  transition: all var(--transition-base);
+  box-shadow: var(--shadow-xs);
+  transition: all var(--transition-fast);
 }
 
 .summary-card:hover {
-  border-color: var(--color-primary);
-  box-shadow: var(--shadow-sm);
+  border-color: #A7F3D0;
+  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.08);
 }
 
 .summary-card.filter-active {
-  border-color: var(--color-primary);
-  background-color: #e0f2fe;
+  border-color: #059669;
+  background-color: #ECFDF5;
 }
 
 .summary-icon {
@@ -782,20 +795,20 @@ function parsePriceInput(val: string): number {
 
 .summary-value {
   font-size: var(--font-size-2xl);
-  font-weight: 700;
-  color: var(--color-navy);
+  font-weight: 800;
+  color: #09090B;
   line-height: 1;
 }
 
 .summary-label {
   font-size: var(--font-size-xs);
-  color: var(--color-muted);
+  color: var(--color-text-muted);
   margin-top: 2px;
 }
 
-.text-success { color: #15803d; }
-.text-warning { color: #b45309; }
-.text-muted { color: var(--color-muted); }
+.text-success { color: #059669; }
+.text-warning { color: #D97706; }
+.text-muted { color: var(--color-text-muted); }
 
 /* Toolbar */
 .toolbar-card {

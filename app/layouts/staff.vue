@@ -10,16 +10,16 @@ const navGroups = [
   {
     title: 'Operasional Harian',
     items: [
-      { label: 'Dashboard Tugas', to: '/staff', icon: '📊' },
-      { label: 'Pesanan Masuk', to: '/staff/orders', icon: '📥' },
+      { label: 'Dashboard Tugas', to: '/staff', icon: 'bar-chart' },
+      { label: 'Pesanan Masuk', to: '/staff/orders', icon: 'inbox' },
     ]
   },
   {
     title: 'Inventaris & Pasokan',
     items: [
-      { label: 'Stok Terkini (Baca-Saja)', to: '/staff/inventory', icon: '📦' },
-      { label: 'Catat Pasokan Agen', to: '/staff/inventory/receipts', icon: '🚚' },
-      { label: 'Riwayat Pergerakan Stok', to: '/staff/inventory/movements', icon: '📜' }
+      { label: 'Stok Terkini (Baca-Saja)', to: '/staff/inventory', icon: 'package' },
+      { label: 'Catat Pasokan Agen', to: '/staff/inventory/receipts', icon: 'truck' },
+      { label: 'Riwayat Pergerakan Stok', to: '/staff/inventory/movements', icon: 'history' }
     ]
   }
 ]
@@ -48,7 +48,7 @@ const navGroups = [
                   active-class="is-active"
                   exact-active-class="is-exact-active"
                 >
-                  <span class="nav-item-icon">{{ item.icon }}</span>
+                  <span class="nav-item-icon"><AppIcon :name="item.icon" size="18" /></span>
                   <span class="nav-item-label">{{ item.label }}</span>
                 </NuxtLink>
               </li>
@@ -75,7 +75,7 @@ const navGroups = [
             <span class="brand-badge">KARYAWAN</span>
             <span class="drawer-title">Operasional</span>
           </div>
-          <button type="button" class="drawer-close-btn" @click="closeDrawer">✕</button>
+          <button type="button" class="drawer-close-btn" @click="closeDrawer"><AppIcon name="x" size="18" /></button>
         </div>
 
         <nav class="drawer-nav">
@@ -90,7 +90,7 @@ const navGroups = [
                   exact-active-class="is-exact-active"
                   @click="closeDrawer"
                 >
-                  <span class="nav-item-icon">{{ item.icon }}</span>
+                  <span class="nav-item-icon"><AppIcon :name="item.icon" size="18" /></span>
                   <span class="nav-item-label">{{ item.label }}</span>
                 </NuxtLink>
               </li>
@@ -172,14 +172,15 @@ const navGroups = [
 
 .nav-item:hover {
   background-color: var(--color-surface-subtle);
-  color: var(--color-primary-700);
+  color: var(--color-primary-600);
 }
 
 .nav-item.is-exact-active,
 .nav-item.is-active {
-  background-color: var(--color-primary-100);
-  color: var(--color-primary-900);
+  background-color: var(--color-primary-50);
+  color: var(--color-primary-700);
   font-weight: 700;
+  box-shadow: inset 2px 0 0 var(--color-primary-600);
 }
 
 .nav-item-icon {
@@ -196,7 +197,9 @@ const navGroups = [
 .drawer-backdrop {
   position: fixed;
   inset: 0;
-  background-color: rgba(18, 48, 71, 0.45);
+  background-color: rgba(9, 9, 11, 0.45);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   z-index: 100;
 }
 
@@ -236,12 +239,12 @@ const navGroups = [
 }
 
 .brand-badge {
-  background-color: var(--color-info);
+  background-color: var(--color-primary-600);
   color: #ffffff;
   font-size: var(--font-size-xs);
   font-weight: 700;
-  padding: 2px 6px;
-  border-radius: var(--radius-xs);
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
 }
 
 .drawer-title {
@@ -280,7 +283,7 @@ const navGroups = [
 }
 
 .container-content {
-  max-width: 1100px;
+  max-width: 1140px;
   margin: 0 auto;
 }
 

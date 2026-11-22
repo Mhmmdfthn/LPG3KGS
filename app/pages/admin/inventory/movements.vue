@@ -110,12 +110,12 @@ function resetFilters() {
     <!-- Header -->
     <div class="page-header">
       <div>
-        <h1 class="page-title">📜 Riwayat Pergerakan Stok</h1>
+        <h1 class="page-title"><AppIcon name="history" size="22" /> Riwayat Pergerakan Stok</h1>
         <p class="page-desc">Catatan seluruh perubahan saldo inventaris. Baca-saja.</p>
       </div>
       <div class="page-actions">
         <NuxtLink to="/admin/inventory">
-          <BaseButton variant="ghost">← Ringkasan Stok</BaseButton>
+          <BaseButton variant="ghost"><AppIcon name="arrow-left" /> Ringkasan Stok</BaseButton>
         </NuxtLink>
       </div>
     </div>
@@ -210,7 +210,7 @@ function resetFilters() {
             </td>
             <td class="text-right td-balance">
               <span class="bal-before">{{ formatQuantity(m.full_before) }}</span>
-              <span class="bal-arrow"> → </span>
+              <AppIcon name="arrow-right" size="14" class="bal-arrow" />
               <span class="bal-after">{{ formatQuantity(m.full_after) }}</span>
             </td>
             <td class="td-reason">{{ m.reason }}</td>
@@ -335,19 +335,20 @@ function resetFilters() {
 .page-movements { display: flex; flex-direction: column; gap: var(--space-4); }
 .page-header { display: flex; flex-direction: column; gap: var(--space-3); }
 @media (min-width: 640px) { .page-header { flex-direction: row; justify-content: space-between; align-items: flex-start; } }
-.page-title { font-size: var(--font-size-xl); font-weight: 700; color: var(--color-text); margin: 0; }
+.page-title { font-size: var(--font-size-2xl); font-weight: 800; color: #09090B; letter-spacing: -0.02em; margin: 0; }
 .page-desc { font-size: var(--font-size-sm); color: var(--color-text-muted); margin: 0; }
 .page-actions { display: flex; gap: var(--space-2); }
 
 /* Filter */
-.filter-panel { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); }
+.filter-panel { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); box-shadow: var(--shadow-xs); }
 .filter-row { display: flex; gap: var(--space-2); flex-wrap: wrap; align-items: flex-end; }
 .search-wrap { flex: 1 1 220px; }
-.search-input { width: 100%; padding: 8px 12px; border: 1px solid var(--color-border); border-radius: var(--radius-md); font-size: var(--font-size-sm); background: var(--color-surface); }
-.search-input:focus { border-color: var(--color-primary-700); outline: none; }
+.search-input { width: 100%; padding: 8px 12px; border: 1px solid var(--color-border); border-radius: var(--radius-full); font-size: var(--font-size-sm); background: var(--color-surface); outline: none; transition: all var(--transition-fast); }
+.search-input:focus { border-color: #059669; box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15); }
 .filter-field { display: flex; flex-direction: column; gap: 4px; flex: 1 1 150px; }
 .filter-label { font-size: var(--font-size-xs); font-weight: 600; color: var(--color-text-muted); }
-.filter-select { padding: 7px 10px; border: 1px solid var(--color-border); border-radius: var(--radius-md); font-size: var(--font-size-sm); background: var(--color-surface); }
+.filter-select { padding: 7px 10px; border: 1px solid var(--color-border); border-radius: var(--radius-md); font-size: var(--font-size-sm); background: var(--color-surface); transition: all var(--transition-fast); }
+.filter-select:focus { border-color: #059669; outline: none; }
 
 .result-count { font-size: var(--font-size-sm); color: var(--color-text-muted); margin: 0; }
 
@@ -374,9 +375,9 @@ function resetFilters() {
 .type-badge { display: inline-block; padding: 2px 8px; border-radius: var(--radius-full); font-size: var(--font-size-xs); font-weight: 600; white-space: nowrap; }
 .badge-success { background: #d1fae5; color: #065f46; }
 .badge-warning { background: #fef3c7; color: #92400e; }
-.badge-info { background: #dbeafe; color: #1e40af; }
-.badge-secondary { background: #f3f4f6; color: #374151; }
-.badge-primary { background: #ede9fe; color: #5b21b6; }
+.badge-info { background: var(--color-info-bg); color: var(--color-info); }
+.badge-secondary { background: var(--color-surface-subtle); color: var(--color-text-muted); }
+.badge-primary { background: var(--color-primary-100); color: var(--color-primary-700); }
 .badge-danger { background: #fee2e2; color: #991b1b; }
 
 /* Delta */

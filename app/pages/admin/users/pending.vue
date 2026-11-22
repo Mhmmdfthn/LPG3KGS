@@ -153,7 +153,7 @@ async function handleConfirmReject() {
     <div class="page-header">
       <div class="header-left">
         <div class="breadcrumb-nav mb-1">
-          <NuxtLink to="/admin/users" class="breadcrumb-link">← Kembali ke Manajemen Pengguna</NuxtLink>
+          <NuxtLink to="/admin/users" class="breadcrumb-link"><AppIcon name="arrow-left" /> Kembali ke Manajemen Pengguna</NuxtLink>
         </div>
         <h1 class="page-title">Persetujuan Pengecer (PG-07)</h1>
         <p class="page-subtitle">
@@ -173,7 +173,7 @@ async function handleConfirmReject() {
 
     <!-- Alert Edukasi PRD -->
     <div class="info-callout mb-6">
-      <div class="callout-icon">💡</div>
+      <div class="callout-icon"><AppIcon name="lightbulb" :size="18" /></div>
       <div class="callout-text">
         <strong>Aturan Bisnis PRD:</strong> Akun pengecer baru mandiri berstatus <code>PENDING</code> dan belum dapat melakukan pemesanan sampai diverifikasi dan disetujui Admin. Sesuai regulasi, sistem <em>tidak meminta atau menyimpan NIK/KTP</em>.
       </div>
@@ -228,8 +228,8 @@ async function handleConfirmReject() {
                 </td>
                 <td>
                   <div class="contact-cell">
-                    <span class="contact-phone">📞 {{ user.contact }}</span>
-                    <span v-if="user.email" class="contact-email">✉️ {{ user.email }}</span>
+                    <span class="contact-phone"><AppIcon name="phone" /> {{ user.contact }}</span>
+                    <span v-if="user.email" class="contact-email"><AppIcon name="mail" /> {{ user.email }}</span>
                     <span v-else class="text-muted text-xs">-</span>
                   </div>
                 </td>
@@ -289,11 +289,11 @@ async function handleConfirmReject() {
             <div class="card-body-row">
               <div class="m-info-item">
                 <span class="m-info-label">Kontak:</span>
-                <span class="m-info-value">📞 {{ user.contact }}</span>
+                <span class="m-info-value"><AppIcon name="phone" /> {{ user.contact }}</span>
               </div>
               <div v-if="user.email" class="m-info-item">
                 <span class="m-info-label">Email:</span>
-                <span class="m-info-value">✉️ {{ user.email }}</span>
+                <span class="m-info-value"><AppIcon name="mail" /> {{ user.email }}</span>
               </div>
               <div class="m-info-item">
                 <span class="m-info-label">Terdaftar:</span>
@@ -376,7 +376,7 @@ async function handleConfirmReject() {
     >
       <div v-if="selectedUser" class="detail-body">
         <div class="detail-header-card">
-          <div class="detail-avatar">🏪</div>
+          <div class="detail-avatar"><AppIcon name="store" :size="28" /></div>
           <div>
             <h3 class="detail-business-name">{{ selectedUser.business_name || 'Tanpa Nama Usaha' }}</h3>
             <p class="detail-owner-name">Penanggung Jawab: {{ selectedUser.name }}</p>
@@ -399,12 +399,15 @@ async function handleConfirmReject() {
 
           <div class="detail-item">
             <span class="detail-label">Nomor WhatsApp / HP</span>
-            <span class="detail-val">📞 {{ selectedUser.contact }}</span>
+            <span class="detail-val"><AppIcon name="phone" /> {{ selectedUser.contact }}</span>
           </div>
 
           <div class="detail-item">
             <span class="detail-label">Alamat Email</span>
-            <span class="detail-val">{{ selectedUser.email ? '✉️ ' + selectedUser.email : 'Tidak dicantumkan' }}</span>
+            <span class="detail-val">
+              <template v-if="selectedUser.email"><AppIcon name="mail" /> {{ selectedUser.email }}</template>
+              <template v-else>Tidak dicantumkan</template>
+            </span>
           </div>
 
           <div class="detail-item">
@@ -457,7 +460,7 @@ async function handleConfirmReject() {
       @close="isApproveModalOpen = false"
     >
       <div v-if="userToApprove" class="confirm-content">
-        <div class="confirm-icon-box success-icon-box">✓</div>
+        <div class="confirm-icon-box success-icon-box"><AppIcon name="check" :size="24" /></div>
         <h4 class="confirm-title">Setujui Pendaftaran Akun Pengecer?</h4>
         <p class="confirm-desc">
           Anda akan menyetujui akun pengecer berikut:
@@ -511,7 +514,7 @@ async function handleConfirmReject() {
       @close="isRejectModalOpen = false"
     >
       <div v-if="userToReject" class="confirm-content">
-        <div class="confirm-icon-box danger-icon-box">⚠️</div>
+        <div class="confirm-icon-box danger-icon-box"><AppIcon name="alert-triangle" :size="24" /></div>
         <h4 class="confirm-title">Tolak Pendaftaran Pengecer?</h4>
         <p class="confirm-desc">
           Akun <strong>{{ userToReject.business_name || userToReject.name }}</strong> (<code>@{{ userToReject.username }}</code>) akan ditolak dan tidak diizinkan masuk ke sistem pemesanan.
@@ -570,25 +573,27 @@ async function handleConfirmReject() {
 
 .breadcrumb-link {
   font-size: var(--font-size-xs);
-  color: var(--color-primary);
-  font-weight: 500;
+  color: #059669;
+  font-weight: 600;
   text-decoration: none;
 }
 
 .breadcrumb-link:hover {
+  color: #047857;
   text-decoration: underline;
 }
 
 .page-title {
   font-size: var(--font-size-2xl);
-  font-weight: 700;
-  color: var(--color-navy);
+  font-weight: 800;
+  color: #09090B;
+  letter-spacing: -0.02em;
   margin: 0;
 }
 
 .page-subtitle {
   font-size: var(--font-size-sm);
-  color: var(--color-muted);
+  color: var(--color-text-muted);
   margin-top: var(--space-1);
 }
 
@@ -601,13 +606,13 @@ async function handleConfirmReject() {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-full);
   font-size: var(--font-size-sm);
-  color: var(--color-muted);
+  color: var(--color-text-muted);
 }
 
 .counter-badge.has-pending {
-  border-color: #f59e0b;
-  background-color: #fffbeb;
-  color: #b45309;
+  border-color: #FDE68A;
+  background-color: #FEF3C7;
+  color: #92400E;
 }
 
 .counter-dot {
@@ -618,19 +623,19 @@ async function handleConfirmReject() {
 }
 
 .counter-badge.has-pending .counter-dot {
-  background-color: #f59e0b;
-  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+  background-color: #D97706;
+  box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.2);
 }
 
 .info-callout {
   display: flex;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
-  background-color: #eff6ff;
-  border: 1px solid #bfdbfe;
+  background-color: #ECFDF5;
+  border: 1px solid #A7F3D0;
   border-radius: var(--radius-md);
   font-size: var(--font-size-sm);
-  color: #1e40af;
+  color: #065F46;
 }
 
 .callout-icon {

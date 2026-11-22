@@ -41,7 +41,9 @@ function handleInput(event: Event) {
     </label>
 
     <div class="input-wrapper">
-      <span v-if="prefix" class="input-affix prefix">{{ prefix }}</span>
+      <span v-if="prefix || $slots.prefix" class="input-affix prefix">
+        <slot name="prefix">{{ prefix }}</slot>
+      </span>
       <input
         :id="inputId"
         :type="type"
@@ -50,10 +52,12 @@ function handleInput(event: Event) {
         :disabled="disabled"
         :required="required"
         class="form-input"
-        :class="{ 'has-prefix': !!prefix, 'has-suffix': !!suffix }"
+        :class="{ 'has-prefix': !!(prefix || $slots.prefix), 'has-suffix': !!(suffix || $slots.suffix) }"
         @input="handleInput"
       />
-      <span v-if="suffix" class="input-affix suffix">{{ suffix }}</span>
+      <span v-if="suffix || $slots.suffix" class="input-affix suffix">
+        <slot name="suffix">{{ suffix }}</slot>
+      </span>
     </div>
 
     <p v-if="errorText" class="form-feedback error">{{ errorText }}</p>

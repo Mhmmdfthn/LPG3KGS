@@ -227,9 +227,9 @@ async function handleCompleteSubmit() {
 
 // Stepper Visual State Helper
 const statusSteps = [
-  { key: 'MENUNGGU_KONFIRMASI', label: 'Pengajuan', icon: '📝' },
-  { key: 'DIKONFIRMASI', label: 'Dikonfirmasi', icon: '👍' },
-  { key: 'SELESAI', label: 'Selesai (Serah-Terima)', icon: '🎉' }
+  { key: 'MENUNGGU_KONFIRMASI', label: 'Pengajuan', icon: 'clipboard' },
+  { key: 'DIKONFIRMASI', label: 'Dikonfirmasi', icon: 'check-circle' },
+  { key: 'SELESAI', label: 'Selesai (Serah-Terima)', icon: 'check-double' }
 ]
 
 function getStepState(stepKey: string, currentStatus: string) {
@@ -251,7 +251,7 @@ function getStepState(stepKey: string, currentStatus: string) {
     <!-- Back Navigation -->
     <div class="nav-back-row">
       <NuxtLink :to="basePath" class="back-link">
-        ← Kembali ke Antrean Pesanan
+        <AppIcon name="arrow-left" /> Kembali ke Antrean Pesanan
       </NuxtLink>
     </div>
 
@@ -289,7 +289,7 @@ function getStepState(stepKey: string, currentStatus: string) {
 
           <!-- Alert Khusus Ditolak / Dibatalkan -->
           <div v-if="order.status === 'DITOLAK'" class="status-alert alert-rejected">
-            <span class="alert-icon">❌</span>
+            <span class="alert-icon"><AppIcon name="x-circle" /></span>
             <div>
               <strong>Pesanan Ditolak:</strong>
               <p class="alert-reason">{{ order.rejection_reason || 'Tidak ada alasan yang dicantumkan.' }}</p>
@@ -297,7 +297,7 @@ function getStepState(stepKey: string, currentStatus: string) {
           </div>
 
           <div v-if="order.status === 'DIBATALKAN'" class="status-alert alert-cancelled">
-            <span class="alert-icon">⚠️</span>
+            <span class="alert-icon"><AppIcon name="alert-triangle" /></span>
             <div>
               <strong>Pesanan Dibatalkan:</strong>
               <p class="alert-reason">{{ order.cancellation_reason || 'Pesanan dibatalkan oleh pihak pangkalan.' }}</p>
@@ -312,8 +312,8 @@ function getStepState(stepKey: string, currentStatus: string) {
               :class="['stepper-item', getStepState(step.key, order.status)]"
             >
               <div class="step-circle">
-                <span v-if="getStepState(step.key, order.status) === 'completed'">✓</span>
-                <span v-else>{{ step.icon }}</span>
+                <span v-if="getStepState(step.key, order.status) === 'completed'"><AppIcon name="check" size="18" /></span>
+                <span v-else><AppIcon :name="step.icon" size="18" /></span>
               </div>
               <span class="step-label">{{ step.label }}</span>
             </div>
@@ -353,10 +353,10 @@ function getStepState(stepKey: string, currentStatus: string) {
                   </td>
                   <td v-if="order.status === 'MENUNGGU_KONFIRMASI'" class="text-center">
                     <span v-if="item.isSufficient" class="stock-ok-badge">
-                      ✓ Cukup (Tersedia: {{ item.available }})
+                      <AppIcon name="check" /> Cukup (Tersedia: {{ item.available }})
                     </span>
                     <span v-else class="stock-warn-badge">
-                      ⚠️ Kurang (Tersedia: {{ item.available }})
+                      <AppIcon name="alert-triangle" /> Kurang (Tersedia: {{ item.available }})
                     </span>
                   </td>
                 </tr>
@@ -390,10 +390,10 @@ function getStepState(stepKey: string, currentStatus: string) {
                 </div>
                 <div v-if="order.status === 'MENUNGGU_KONFIRMASI'" class="m-stock-check">
                   <span v-if="item.isSufficient" class="stock-ok-badge">
-                    ✓ Stok Cukup (Tersedia: {{ item.available }})
+                    <AppIcon name="check" /> Stok Cukup (Tersedia: {{ item.available }})
                   </span>
                   <span v-else class="stock-warn-badge">
-                    ⚠️ Stok Kurang (Tersedia: {{ item.available }})
+                    <AppIcon name="alert-triangle" /> Stok Kurang (Tersedia: {{ item.available }})
                   </span>
                 </div>
               </div>
@@ -492,11 +492,11 @@ function getStepState(stepKey: string, currentStatus: string) {
               :disabled="!stockCheckResult.canConfirm"
               @click="isConfirmModalOpen = true"
             >
-              ✓ Setujui & Konfirmasi
+              <AppIcon name="check" /> Setujui & Konfirmasi
             </BaseButton>
 
             <p v-if="!stockCheckResult.canConfirm" class="stock-block-warn">
-              ⛔ Stok tabung fisik tidak mencukupi untuk memenuhi seluruh item pesanan ini.
+              <AppIcon name="ban" /> Stok tabung fisik tidak mencukupi untuk memenuhi seluruh item pesanan ini.
             </p>
 
             <BaseButton
@@ -505,7 +505,7 @@ function getStepState(stepKey: string, currentStatus: string) {
               class="w-full"
               @click="isRejectModalOpen = true"
             >
-              ✕ Tolak Pesanan
+              <AppIcon name="x" /> Tolak Pesanan
             </BaseButton>
           </div>
 
@@ -521,7 +521,7 @@ function getStepState(stepKey: string, currentStatus: string) {
               class="w-full"
               @click="openCompleteModal"
             >
-              🎉 Selesaikan Serah-Terima
+              <AppIcon name="check-double" /> Selesaikan Serah-Terima
             </BaseButton>
 
             <BaseButton
@@ -530,13 +530,13 @@ function getStepState(stepKey: string, currentStatus: string) {
               class="w-full text-danger"
               @click="isCancelModalOpen = true"
             >
-              ⚠️ Batalkan Pesanan
+              <AppIcon name="alert-triangle" /> Batalkan Pesanan
             </BaseButton>
           </div>
 
           <!-- Status: SELESAI -->
           <div v-else-if="order.status === 'SELESAI'" class="action-done-box text-success">
-            <span>✅</span>
+            <span><AppIcon name="check-circle" /></span>
             <div>
               <strong>Pesanan Selesai</strong>
               <p class="done-desc">Serah-terima telah rampung dan tercatat dalam buku penjualan.</p>
@@ -545,7 +545,7 @@ function getStepState(stepKey: string, currentStatus: string) {
 
           <!-- Status: DITOLAK / DIBATALKAN -->
           <div v-else class="action-done-box text-muted">
-            <span>⛔</span>
+            <span><AppIcon name="ban" /></span>
             <div>
               <strong>Pesanan Tidak Aktif</strong>
               <p class="done-desc">Tidak ada tindakan operasional lebih lanjut.</p>
@@ -619,7 +619,7 @@ function getStepState(stepKey: string, currentStatus: string) {
             </div>
           </div>
           <p class="modal-notice-box">
-            ℹ️ Konfirmasi akan mengalokasikan stok penuh tabung ke <em>reserved_qty</em>.
+            <AppIcon name="info" /> Konfirmasi akan mengalokasikan stok penuh tabung ke <em>reserved_qty</em>.
             Stok fisik baru berkurang saat serah-terima dilakukan.
           </p>
         </div>
@@ -637,7 +637,7 @@ function getStepState(stepKey: string, currentStatus: string) {
           :loading="isSubmittingConfirm"
           @click="handleConfirmSubmit"
         >
-          ✓ Ya, Setujui Pesanan
+          <AppIcon name="check" /> Ya, Setujui Pesanan
         </BaseButton>
       </template>
     </BaseModal>
@@ -679,7 +679,7 @@ function getStepState(stepKey: string, currentStatus: string) {
           :loading="isSubmittingReject"
           @click="handleRejectSubmit"
         >
-          ✕ Tolak Pesanan
+          <AppIcon name="x" /> Tolak Pesanan
         </BaseButton>
       </template>
     </BaseModal>
@@ -697,7 +697,7 @@ function getStepState(stepKey: string, currentStatus: string) {
             Apakah Anda yakin ingin membatalkan pesanan <strong>{{ order?.number }}</strong>?
           </p>
           <p v-if="order?.status === 'DIKONFIRMASI'" class="modal-warn-box">
-            ⚠️ <strong>Perhatian:</strong> Pesanan ini telah berstatus DIKONFIRMASI.
+            <AppIcon name="alert-triangle" /> <strong>Perhatian:</strong> Pesanan ini telah berstatus DIKONFIRMASI.
             Membatalkan pesanan akan secara otomatis <strong>melepaskan alokasi stok reserved</strong>
             kembali menjadi stok siap dipesan.
           </p>
@@ -872,7 +872,7 @@ function getStepState(stepKey: string, currentStatus: string) {
             <div class="review-card">
               <!-- Rincian Tabung -->
               <div class="review-block">
-                <span class="review-block-title">📦 Rincian Fisik Tabung:</span>
+                <span class="review-block-title"><AppIcon name="package" /> Rincian Fisik Tabung:</span>
                 <div class="review-table-mini">
                   <div
                     v-for="ret in handoverReturns"
@@ -881,7 +881,7 @@ function getStepState(stepKey: string, currentStatus: string) {
                   >
                     <span class="r-name">{{ ret.product_name }}:</span>
                     <span class="r-val">
-                      {{ ret.quantity }} tabung penuh diserahkan ➔
+                      {{ ret.quantity }} tabung penuh diserahkan <AppIcon name="arrow-right" size="14" />
                       <strong :class="ret.empty_returned > 0 ? 'text-success' : 'text-muted'">
                         {{ ret.empty_returned }} tabung kosong diterima
                       </strong>
@@ -892,7 +892,7 @@ function getStepState(stepKey: string, currentStatus: string) {
 
               <!-- Rincian Keuangan -->
               <div class="review-block">
-                <span class="review-block-title">💰 Rincian Pembayaran & Sisa Piutang:</span>
+                <span class="review-block-title"><AppIcon name="wallet" /> Rincian Pembayaran & Sisa Piutang:</span>
                 <div class="review-grid-two">
                   <div class="r-cell">
                     <span class="r-lbl">Total Transaksi:</span>
@@ -934,7 +934,7 @@ function getStepState(stepKey: string, currentStatus: string) {
           :loading="isSubmittingComplete"
           @click="handleCompleteSubmit"
         >
-          ✅ Konfirmasi & Simpan Serah-Terima
+          <AppIcon name="check-circle" /> Konfirmasi & Simpan Serah-Terima
         </BaseButton>
       </template>
     </BaseModal>
@@ -954,12 +954,13 @@ function getStepState(stepKey: string, currentStatus: string) {
 
 .back-link {
   font-size: var(--font-size-sm);
-  color: var(--color-primary-700);
+  color: #059669;
   font-weight: 600;
   text-decoration: none;
 }
 
 .back-link:hover {
+  color: #047857;
   text-decoration: underline;
 }
 
@@ -1009,7 +1010,7 @@ function getStepState(stepKey: string, currentStatus: string) {
 .info-card {
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   padding: var(--space-5);
   box-shadow: var(--shadow-xs);
   display: flex;
@@ -1028,15 +1029,16 @@ function getStepState(stepKey: string, currentStatus: string) {
 .badge-tag {
   font-size: 10px;
   font-weight: 800;
-  color: var(--color-text-subtle);
+  color: #059669;
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 
 .order-title {
-  font-size: var(--font-size-xl);
+  font-size: var(--font-size-2xl);
   font-weight: 800;
-  color: var(--color-primary-900);
+  color: #09090B;
+  letter-spacing: -0.02em;
   margin: 2px 0 4px;
 }
 
@@ -1123,23 +1125,24 @@ function getStepState(stepKey: string, currentStatus: string) {
 }
 
 .stepper-item.completed .step-circle {
-  background-color: var(--color-success);
-  border-color: var(--color-success);
+  background-color: #059669;
+  border-color: #059669;
   color: #ffffff;
 }
 
 .stepper-item.completed .step-label {
-  color: var(--color-success);
+  color: #047857;
 }
 
 .stepper-item.current .step-circle {
-  background-color: var(--color-primary-700);
-  border-color: var(--color-primary-700);
+  background-color: #059669;
+  border-color: #059669;
   color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.2);
 }
 
 .stepper-item.current .step-label {
-  color: var(--color-primary-900);
+  color: #059669;
   font-weight: 800;
 }
 
@@ -1501,18 +1504,18 @@ function getStepState(stepKey: string, currentStatus: string) {
 }
 
 .modal-notice-box {
-  background-color: #eff6ff;
-  border: 1px solid #bfdbfe;
+  background-color: var(--color-info-bg);
+  border: 1px solid var(--color-info-border);
   border-radius: var(--radius-md);
   padding: var(--space-3);
   font-size: var(--font-size-xs);
-  color: #1e40af;
+  color: var(--color-info);
   margin: 0;
 }
 
 .modal-warn-box {
-  background-color: #fffbeb;
-  border: 1px solid #fde68a;
+  background-color: var(--color-warning-bg);
+  border: 1px solid var(--color-warning-border);
   border-radius: var(--radius-md);
   padding: var(--space-3);
   font-size: var(--font-size-xs);

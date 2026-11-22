@@ -4,7 +4,7 @@ definePageMeta({
   layout: 'staff'
 })
 
-const { showSuccess, showInfo } = useNotification()
+const { showInfo } = useNotification()
 const { api } = useApi()
 const allOrders = ref<any[]>([])
 onMounted(async () => { allOrders.value = (await api<{ items: any[] }>('/orders?limit=100')).items })
@@ -14,63 +14,56 @@ const pendingOrders = computed(() => allOrders.value.filter(o => o.status === 'M
 </script>
 
 <template>
-  <div class="staff-preview">
-    <!-- Page Header -->
-    <div class="page-top-bar">
-      <div>
-        <h1 class="page-heading">Dashboard Karyawan Operasional (Preview)</h1>
-        <p class="page-subheading">Menu tugas harian pencatatan pesanan, penerimaan pasokan, dan serah-terima fisik.</p>
+  <div class="staff-home">
+    <div class="page-header">
+      <div class="page-header-copy">
+        <span class="page-eyebrow">Operasional Pangkalan</span>
+        <h1 class="page-title">Dashboard Operasional Harian</h1>
+        <p class="page-description">Tugas harian pencatatan pesanan, penerimaan pasokan, dan serah-terima fisik.</p>
       </div>
-
-      <div class="top-actions">
+      <div class="page-actions">
         <BaseButton variant="secondary" size="sm" @click="navigateTo('/preview-components')">
-          🎨 Galeri Komponen
+          Galeri Komponen
         </BaseButton>
       </div>
     </div>
 
-    <!-- Role Scope Banner -->
-    <div class="info-scope-banner">
-      <div class="scope-icon">ℹ️</div>
-      <div class="scope-text">
-        <strong>Hak Akses Terbatas Karyawan:</strong>
-        Anda dapat memproses pesanan masuk, mencatat pasokan agen, dan membuat penjualan langsung. Pengaturan harga, akun, koreksi stok, dan laporan keuangan agregat hanya dapat diakses oleh Admin.
-      </div>
+    <div class="notice notice-info">
+      <AppIcon name="info" size="16" />
+      <p>
+        <strong>Hak akses karyawan.</strong>
+        Anda dapat memproses pesanan masuk, mencatat pasokan agen, dan membuat penjualan langsung.
+        Pengaturan harga, akun, koreksi stok, dan laporan keuangan agregat hanya dapat diakses Admin.
+      </p>
     </div>
 
-    <!-- Operational Task Cards -->
-    <div class="grid grid-cols-1 sm-grid-cols-2 lg-grid-cols-4 gap-4 mb-6">
-      <div class="action-card" @click="navigateTo('/staff/orders')">
-        <div class="action-icon">📥</div>
-        <h3 class="action-title">Pesanan Masuk</h3>
-        <p class="action-desc">Konfirmasi atau selesaikan serah terima barang pesanan pengecer.</p>
-        <span class="action-link">Buka Antrean →</span>
-      </div>
+    <div class="task-grid">
+      <button type="button" class="task-card" @click="navigateTo('/staff/orders')">
+        <span class="task-icon"><AppIcon name="inbox" size="18" /></span>
+        <span class="task-title">Pesanan Masuk</span>
+        <span class="task-desc">Konfirmasi atau selesaikan serah-terima pesanan pengecer.</span>
+        <span class="task-action">Buka antrean <AppIcon name="arrow-right" size="13" /></span>
+      </button>
 
-      <div v-if="false" class="action-card" @click="showInfo('Buka form penjualan langsung')">
-        <div class="action-icon">⚡</div>
-        <h3 class="action-title">Penjualan Langsung</h3>
-        <p class="action-desc">Catat pembelian tunai oleh masyarakat umum tanpa akun pengecer.</p>
-        <span class="action-link">Buka Form Kasir →</span>
-      </div>
+      <button type="button" class="task-card" @click="navigateTo('/staff/inventory/receipts')">
+        <span class="task-icon"><AppIcon name="truck" size="18" /></span>
+        <span class="task-title">Catat Pasokan Agen</span>
+        <span class="task-desc">Catat tabung isi masuk dan tabung kosong yang dikembalikan ke agen.</span>
+        <span class="task-action">Input pasokan <AppIcon name="arrow-right" size="13" /></span>
+      </button>
 
-      <div class="action-card" @click="navigateTo('/staff/inventory/receipts')">
-        <div class="action-icon">🚚</div>
-        <h3 class="action-title">Catat Pasokan Agen</h3>
-        <p class="action-desc">Catat tabung isi masuk dan tabung kosong yang dikembalikan ke truk agen.</p>
-        <span class="action-link">Input Pasokan →</span>
-      </div>
-
-      <div v-if="false" class="action-card" @click="showInfo('Buka pencarian tagihan bon')">
-        <div class="action-icon">💰</div>
-        <h3 class="action-title">Pencatatan Bon</h3>
-        <p class="action-desc">Cari nomor transaksi atau nama pengecer untuk mencatat cicilan/pelunasan.</p>
-        <span class="action-link">Cari Tagihan →</span>
-      </div>
+      <button type="button" class="task-card" @click="showInfo('Buka pencarian tagihan bon')">
+        <span class="task-icon"><AppIcon name="wallet" size="18" /></span>
+        <span class="task-title">Pencatatan Bon</span>
+        <span class="task-desc">Cari nomor transaksi atau nama pengecer untuk mencatat pelunasan.</span>
+        <span class="task-action">Cari tagihan <AppIcon name="arrow-right" size="13" /></span>
+      </button>
     </div>
 
-    <!-- Operational Queue: Active Orders -->
-    <BaseCard title="Antrean Pesanan Aktif Hari Ini" subtitle="Daftar order yang membutuhkan serah-terima fisik atau konfirmasi">
+    <BaseCard
+      title="Antrean Pesanan Aktif"
+      subtitle="Order yang membutuhkan konfirmasi atau serah-terima fisik"
+    >
       <BaseTable>
         <template #head>
           <tr>
@@ -79,7 +72,7 @@ const pendingOrders = computed(() => allOrders.value.filter(o => o.status === 'M
             <th>Waktu</th>
             <th class="text-right">Total</th>
             <th>Status</th>
-            <th class="text-right">Aksi Operasional</th>
+            <th class="text-right">Aksi</th>
           </tr>
         </template>
 
@@ -102,8 +95,8 @@ const pendingOrders = computed(() => allOrders.value.filter(o => o.status === 'M
               Konfirmasi
             </BaseButton>
             <BaseButton
-              v-else-if="ord.status === 'DIKONFIRMASI'"
-              variant="success"
+              v-else
+              variant="secondary"
               size="sm"
               @click="navigateTo(`/staff/orders/${ord.id}`)"
             >
@@ -117,101 +110,68 @@ const pendingOrders = computed(() => allOrders.value.filter(o => o.status === 'M
 </template>
 
 <style scoped>
-.page-top-bar {
+.task-grid {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: var(--space-5) 0;
+}
+
+@media (min-width: 768px) {
+  .task-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.task-card {
   display: flex;
+  flex-direction: column;
   align-items: flex-start;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  margin-bottom: var(--space-6);
-}
-
-.page-heading {
-  font-size: var(--font-size-2xl);
-  font-weight: 800;
-  color: var(--color-primary-900);
-}
-
-.page-subheading {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-}
-
-.top-actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-/* Info banner */
-.info-scope-banner {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  background-color: var(--color-info-bg);
-  border: 1px solid var(--color-info-border);
-  border-radius: var(--radius-lg);
-  margin-bottom: var(--space-6);
-  font-size: var(--font-size-sm);
-  color: #174275;
-  line-height: var(--line-height-normal);
-}
-
-.scope-icon {
-  font-size: 20px;
-  flex-shrink: 0;
-}
-
-/* Action Cards */
-.action-card {
+  gap: 6px;
+  text-align: left;
+  padding: var(--space-5);
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  padding: var(--space-5);
-  cursor: pointer;
-  transition: all var(--transition-fast);
-  display: flex;
-  flex-direction: column;
+  box-shadow: var(--shadow-xs);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
-.action-card:hover {
-  border-color: var(--color-primary-600);
-  box-shadow: var(--shadow-md);
-  transform: translateY(-2px);
+.task-card:hover {
+  border-color: var(--color-primary-200);
+  box-shadow: var(--shadow-sm);
 }
 
-.action-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-md);
-  background-color: var(--color-primary-100);
+.task-icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 20px;
-  margin-bottom: var(--space-3);
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-primary-50);
+  color: var(--color-primary-700);
+  margin-bottom: var(--space-2);
 }
 
-.action-title {
+.task-title {
   font-size: var(--font-size-md);
   font-weight: 700;
   color: var(--color-text);
-  margin-bottom: var(--space-1);
 }
 
-.action-desc {
+.task-desc {
   font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
   line-height: var(--line-height-normal);
+  color: var(--color-text-muted);
   flex: 1 1 auto;
-  margin-bottom: var(--space-4);
 }
 
-.action-link {
+.task-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: var(--space-2);
   font-size: var(--font-size-xs);
   font-weight: 700;
   color: var(--color-primary-700);
 }
 </style>
-

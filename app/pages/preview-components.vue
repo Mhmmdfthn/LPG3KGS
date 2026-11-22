@@ -31,7 +31,7 @@ const tableRows = [
 <template>
   <div class="components-preview container">
     <div class="preview-header">
-      <NuxtLink to="/" class="back-link">← Kembali ke Beranda</NuxtLink>
+      <NuxtLink to="/" class="back-link"><AppIcon name="arrow-left" /> Kembali ke Beranda</NuxtLink>
       <h1 class="page-title">Galeri Komponen Reusable UI</h1>
       <p class="page-subtitle">
         Kumpulan komponen desain sistem LPG3KGS yang dibuat modular, konsisten, dan siap digunakan pada seluruh halaman.
@@ -112,10 +112,11 @@ const tableRows = [
           v-model="numberInput"
           type="number"
           label="Jumlah Tabung Diambil"
-          prefix="📦"
           suffix="tabung"
           helper-text="Format integer bilangan bulat"
-        />
+        >
+          <template #prefix><AppIcon name="package" size="16" /></template>
+        </BaseInput>
 
         <BaseInput
           model-value=""
@@ -287,14 +288,22 @@ const tableRows = [
 .back-link {
   font-size: var(--font-size-sm);
   font-weight: 600;
+  color: #059669;
   display: inline-block;
   margin-bottom: var(--space-2);
+  text-decoration: none;
+}
+
+.back-link:hover {
+  color: #047857;
+  text-decoration: underline;
 }
 
 .page-title {
   font-size: var(--font-size-2xl);
   font-weight: 800;
-  color: var(--color-primary-900);
+  color: #09090B;
+  letter-spacing: -0.02em;
   margin-bottom: var(--space-1);
 }
 

@@ -94,11 +94,17 @@ defineEmits<{
 
 /* Variants */
 .btn-primary {
-  background-color: var(--color-primary-700);
+  background-color: var(--color-primary-600);
   color: #ffffff;
+  box-shadow: 0 1px 2px rgba(5, 150, 105, 0.15);
 }
 
 .btn-primary:hover:not(:disabled) {
+  background-color: var(--color-primary-700);
+  box-shadow: 0 2px 5px rgba(5, 150, 105, 0.25);
+}
+
+.btn-primary:active:not(:disabled) {
   background-color: var(--color-primary-800);
 }
 
@@ -106,38 +112,43 @@ defineEmits<{
   background-color: var(--color-surface);
   color: var(--color-text);
   border-color: var(--color-border);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
 }
 
 .btn-secondary:hover:not(:disabled) {
   background-color: var(--color-surface-subtle);
   border-color: var(--color-border-dark);
+  color: var(--color-text);
 }
 
 .btn-danger {
   background-color: var(--color-danger);
   color: #ffffff;
+  box-shadow: 0 1px 2px rgba(220, 38, 38, 0.15);
 }
 
 .btn-danger:hover:not(:disabled) {
-  background-color: #931c26;
+  background-color: #B91C1C;
 }
 
 .btn-success {
   background-color: var(--color-success);
   color: #ffffff;
+  box-shadow: 0 1px 2px rgba(5, 150, 105, 0.15);
 }
 
 .btn-success:hover:not(:disabled) {
-  background-color: #11683b;
+  background-color: #047857;
 }
 
 .btn-ghost {
   background-color: transparent;
-  color: var(--color-primary-700);
+  color: var(--color-primary-600);
 }
 
 .btn-ghost:hover:not(:disabled) {
   background-color: var(--color-primary-100);
+  color: var(--color-primary-700);
 }
 
 /* Loading Spinner */

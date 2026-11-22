@@ -10,30 +10,30 @@ const navGroups = [
   {
     title: 'Ringkasan Usaha',
     items: [
-      { label: 'Dashboard', to: '/admin', icon: '📊' }
+      { label: 'Dashboard', to: '/admin', icon: 'bar-chart' }
     ]
   },
   {
     title: 'Manajemen Pengguna',
     items: [
-      { label: 'Kelola Pengguna', to: '/admin/users', icon: '👥' },
-      { label: 'Persetujuan Pengecer', to: '/admin/users/pending', icon: '⏳' }
+      { label: 'Kelola Pengguna', to: '/admin/users', icon: 'users' },
+      { label: 'Persetujuan Pengecer', to: '/admin/users/pending', icon: 'clock' }
     ]
   },
   {
     title: 'Katalog & Inventaris',
     items: [
-      { label: 'Produk & Harga', to: '/admin/products', icon: '🏷️' },
-      { label: 'Ringkasan Stok', to: '/admin/inventory', icon: '📦' },
-      { label: 'Catat Pasokan Agen', to: '/admin/inventory/receipts', icon: '🚚' },
-      { label: 'Riwayat Pergerakan Stok', to: '/admin/inventory/movements', icon: '📜' },
-      { label: 'Koreksi Stok Fisik', to: '/admin/inventory/adjustments', icon: '⚙️' }
+      { label: 'Produk & Harga', to: '/admin/products', icon: 'tag' },
+      { label: 'Ringkasan Stok', to: '/admin/inventory', icon: 'package' },
+      { label: 'Catat Pasokan Agen', to: '/admin/inventory/receipts', icon: 'truck' },
+      { label: 'Riwayat Pergerakan Stok', to: '/admin/inventory/movements', icon: 'history' },
+      { label: 'Koreksi Stok Fisik', to: '/admin/inventory/adjustments', icon: 'settings' }
     ]
   },
   {
     title: 'Pesanan & Transaksi',
     items: [
-      { label: 'Pesanan Masuk', to: '/admin/orders', icon: '📥' },
+      { label: 'Pesanan Masuk', to: '/admin/orders', icon: 'inbox' },
     ]
   },
 ]
@@ -62,7 +62,7 @@ const navGroups = [
                   active-class="is-active"
                   exact-active-class="is-exact-active"
                 >
-                  <span class="nav-item-icon">{{ item.icon }}</span>
+                  <span class="nav-item-icon"><AppIcon :name="item.icon" size="18" /></span>
                   <span class="nav-item-label">{{ item.label }}</span>
                 </NuxtLink>
               </li>
@@ -89,7 +89,7 @@ const navGroups = [
             <span class="brand-badge">ADMIN</span>
             <span class="drawer-title">Menu Utama</span>
           </div>
-          <button type="button" class="drawer-close-btn" @click="closeDrawer">✕</button>
+          <button type="button" class="drawer-close-btn" @click="closeDrawer"><AppIcon name="x" size="18" /></button>
         </div>
 
         <nav class="drawer-nav">
@@ -104,7 +104,7 @@ const navGroups = [
                   exact-active-class="is-exact-active"
                   @click="closeDrawer"
                 >
-                  <span class="nav-item-icon">{{ item.icon }}</span>
+                  <span class="nav-item-icon"><AppIcon :name="item.icon" size="18" /></span>
                   <span class="nav-item-label">{{ item.label }}</span>
                 </NuxtLink>
               </li>
@@ -187,14 +187,15 @@ const navGroups = [
 
 .nav-item:hover {
   background-color: var(--color-surface-subtle);
-  color: var(--color-primary-700);
+  color: var(--color-primary-600);
 }
 
 .nav-item.is-exact-active,
 .nav-item.is-active {
-  background-color: var(--color-primary-100);
-  color: var(--color-primary-900);
+  background-color: var(--color-primary-50);
+  color: var(--color-primary-700);
   font-weight: 700;
+  box-shadow: inset 2px 0 0 var(--color-primary-600);
 }
 
 .nav-item-icon {
@@ -212,7 +213,9 @@ const navGroups = [
 .drawer-backdrop {
   position: fixed;
   inset: 0;
-  background-color: rgba(18, 48, 71, 0.45);
+  background-color: rgba(9, 9, 11, 0.45);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   z-index: 100;
 }
 
@@ -252,12 +255,12 @@ const navGroups = [
 }
 
 .brand-badge {
-  background-color: var(--color-primary-900);
+  background-color: #059669;
   color: #ffffff;
   font-size: var(--font-size-xs);
   font-weight: 700;
-  padding: 2px 6px;
-  border-radius: var(--radius-xs);
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
 }
 
 .drawer-title {
@@ -297,7 +300,7 @@ const navGroups = [
 }
 
 .container-content {
-  max-width: 1200px;
+  max-width: 1140px;
   margin: 0 auto;
 }
 

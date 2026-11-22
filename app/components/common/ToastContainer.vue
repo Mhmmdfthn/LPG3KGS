@@ -13,10 +13,10 @@ const { toasts, removeToast } = useNotification()
           role="alert"
         >
           <div class="toast-icon">
-            <span v-if="toast.type === 'success'">✓</span>
-            <span v-else-if="toast.type === 'error'">✕</span>
-            <span v-else-if="toast.type === 'warning'">⚠</span>
-            <span v-else>ℹ</span>
+            <AppIcon v-if="toast.type === 'success'" name="check" size="14" />
+            <AppIcon v-else-if="toast.type === 'error'" name="x" size="14" />
+            <AppIcon v-else-if="toast.type === 'warning'" name="alert-triangle" size="14" />
+            <AppIcon v-else name="info" size="14" />
           </div>
 
           <div class="toast-content">
@@ -30,7 +30,7 @@ const { toasts, removeToast } = useNotification()
             aria-label="Tutup notifikasi"
             @click="removeToast(toast.id)"
           >
-            ✕
+            <AppIcon name="x" size="14" />
           </button>
         </div>
       </TransitionGroup>

@@ -14,6 +14,83 @@ const { showSuccess, showError } = useNotification()
 const searchQuery = ref('')
 const sizeFilter = ref<'ALL' | '3' | '5.5' | '12'>('ALL')
 
+const sizeOptions = [
+  { key: 'ALL', label: 'Semua Produk' },
+  { key: '3', label: '3 kg (Melon)' },
+  { key: '5.5', label: '5,5 kg' },
+  { key: '12', label: '12 kg' }
+] as const
+
+// ─── Visual produk mengikuti katalog landing page ────────────────
+// Model Product belum punya field gambar/deskripsi, jadi visual
+// diturunkan dari ukuran tabung agar konsisten dengan landing page.
+interface ProductVisual {
+  shortLabel: string
+  category: string
+  image: string
+  fallback: string
+  badgeClass: string
+  iconBgClass: string
+  description: string
+}
+
+const fallbackSvgs: Record<string, string> = {
+  '3 KG': 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400"><rect width="600" height="400" fill="%23059669"/><text x="50%" y="45%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="28" fill="%23ffffff">LPG 3 kg (Melon)</text><text x="50%" y="60%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="16" fill="%23A7F3D0">Distribusi Resmi Subsidi</text></svg>',
+  '5,5 KG': 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400"><rect width="600" height="400" fill="%23DB2777"/><text x="50%" y="45%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="28" fill="%23ffffff">Bright Gas 5,5 kg</text><text x="50%" y="60%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="16" fill="%23FBCFE8">Non-Subsidi Katup Ganda</text></svg>',
+  '12 KG': 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400"><rect width="600" height="400" fill="%23E11D48"/><text x="50%" y="45%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="28" fill="%23ffffff">Bright Gas 12 kg</text><text x="50%" y="60%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="16" fill="%23FECDD3">Kapasitas Besar UMKM</text></svg>'
+}
+
+const productVisuals: Record<string, ProductVisual> = {
+  '3': {
+    shortLabel: '3 KG',
+    category: 'Subsidi',
+    image: '/images/gas-3kg.jpg',
+    fallback: fallbackSvgs['3 KG']!,
+    badgeClass: 'badge-emerald',
+    iconBgClass: 'badge-emerald-light',
+    description: 'Tabung gas bersubsidi untuk rumah tangga, usaha mikro, dan mitra pengecer resmi terdaftar.'
+  },
+  '5.5': {
+    shortLabel: '5,5 KG',
+    category: 'Non-Subsidi',
+    image: '/images/bright-gas-5-5kg.jpg',
+    fallback: fallbackSvgs['5,5 KG']!,
+    badgeClass: 'badge-pink',
+    iconBgClass: 'badge-pink-light',
+    description: 'Tabung gas praktis dengan teknologi katup ganda (Double Spindle Valve) yang lebih aman.'
+  },
+  '12': {
+    shortLabel: '12 KG',
+    category: 'Non-Subsidi',
+    image: '/images/bright-gas-12kg.jpg',
+    fallback: fallbackSvgs['12 KG']!,
+    badgeClass: 'badge-rose',
+    iconBgClass: 'badge-rose-light',
+    description: 'Kapasitas besar untuk kebutuhan rumah tangga intensif dan pelaku UMKM kuliner.'
+  }
+}
+
+const defaultVisual: ProductVisual = {
+  shortLabel: 'LPG',
+  category: 'Pangkalan',
+  image: '',
+  fallback: fallbackSvgs['3 KG']!,
+  badgeClass: 'badge-emerald',
+  iconBgClass: 'badge-emerald-light',
+  description: 'Tabung gas LPG resmi pangkalan untuk kebutuhan mitra pengecer.'
+}
+
+function getVisual(sizeKg: number): ProductVisual {
+  return productVisuals[String(sizeKg)] || defaultVisual
+}
+
+function handleImageError(event: Event, product: Product) {
+  const target = event.target as HTMLImageElement | null
+  if (!target || target.dataset.fallbackApplied) return
+  target.dataset.fallbackApplied = 'true'
+  target.src = getVisual(Number(product.size_kg)).fallback
+}
+
 // Hanya tampilkan produk aktif di katalog Pengecer (PRD Rule)
 const catalogProducts = computed(() => {
   return products.value
@@ -22,6 +99,7 @@ const catalogProducts = computed(() => {
       const available = getProductAvailableQty(p.id)
       return {
         ...p,
+        visual: getVisual(Number(p.size_kg)),
         available_qty: available,
         is_out_of_stock: available <= 0,
         is_low: available > 0 && available < p.minimum_stock
@@ -33,7 +111,11 @@ const catalogProducts = computed(() => {
       }
       if (searchQuery.value.trim()) {
         const q = searchQuery.value.trim().toLowerCase()
-        return p.name.toLowerCase().includes(q) || String(p.size_kg).includes(q)
+        return (
+          p.name.toLowerCase().includes(q) ||
+          String(p.size_kg).includes(q) ||
+          p.visual.category.toLowerCase().includes(q)
+        )
       }
       return true
     })
@@ -75,54 +157,82 @@ function handleAddToCart(product: Product & { available_qty: number }) {
 
 <template>
   <div class="retailer-catalog-page">
-    <!-- Header Hero Banner -->
-    <div class="catalog-hero">
-      <div class="hero-content">
-        <h1 class="hero-title">Katalog Pemesanan LPG</h1>
-        <p class="hero-subtitle">
-          Pesan tabung gas LPG resmi pangkalan. Stok yang ditampilkan adalah
-          <strong>stok penuh fisik yang siap dipesan</strong> saat ini.
-        </p>
+    <!-- 1. HERO KATALOG (selaras dengan landing page) -->
+    <section class="catalog-hero anim-enter">
+      <div class="hero-badge">
+        <span class="ping-wrap">
+          <span class="ping-circle"></span>
+          <span class="ping-dot"></span>
+        </span>
+        <span>Sistem Pemesanan Mitra Pengecer Resmi</span>
       </div>
 
-      <NuxtLink to="/retailer/cart" class="cart-pill-link">
-        <span class="cart-icon">🛍️</span>
-        <div class="cart-info">
-          <span class="cart-count-text">Keranjang ({{ cartCount }})</span>
-          <span class="cart-total-text">{{ formatRupiah(cartTotal) }}</span>
+      <div class="hero-main">
+        <div class="hero-content">
+          <h1 class="hero-title">
+            Katalog Pemesanan <span class="text-gradient">LPG</span>
+          </h1>
+          <p class="hero-subtitle">
+            Pesan tabung gas LPG resmi pangkalan. Stok yang ditampilkan adalah
+            <strong>stok penuh fisik yang siap dipesan</strong> saat ini, dengan harga grosir khusus mitra terdaftar.
+          </p>
         </div>
-        <span class="cart-arrow">→</span>
-      </NuxtLink>
-    </div>
 
-    <!-- Search & Filter Controls -->
-    <div class="catalog-controls">
+        <NuxtLink to="/retailer/cart" class="cart-cta">
+          <span class="cart-cta-icon"><AppIcon name="shopping-bag" size="20" /></span>
+          <span class="cart-cta-copy">
+            <span class="cart-cta-label">Keranjang ({{ cartCount }})</span>
+            <span class="cart-cta-total">{{ formatRupiah(cartTotal) }}</span>
+          </span>
+          <svg xmlns="http://www.w3.org/2000/svg" class="cart-cta-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+          </svg>
+        </NuxtLink>
+      </div>
+
+      <div class="hero-metrics">
+        <div class="metric-item">
+          <p class="metric-val">Rabu & Sabtu</p>
+          <p class="metric-lbl">Jadwal Pasokan Agen</p>
+        </div>
+        <div class="metric-item">
+          <p class="metric-val">3 Varian</p>
+          <p class="metric-lbl">3 kg, 5,5 kg & 12 kg</p>
+        </div>
+        <div class="metric-item">
+          <p class="metric-val">Transparan</p>
+          <p class="metric-lbl">Catatan Bon Digital</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. SEARCH & FILTER CONTROLS -->
+    <div class="catalog-controls anim-enter" style="--stagger-index: 1">
       <div class="search-box">
-        <span class="search-icon">🔍</span>
+        <svg xmlns="http://www.w3.org/2000/svg" class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+        </svg>
         <input
           v-model="searchQuery"
           type="search"
           placeholder="Cari tabung gas (3 kg, Bright Gas)..."
           class="search-input"
+          aria-label="Cari produk"
         />
         <button
           v-if="searchQuery"
           type="button"
           class="clear-search-btn"
+          aria-label="Hapus pencarian"
           @click="searchQuery = ''"
         >
-          ✕
+          <AppIcon name="x" size="14" />
         </button>
       </div>
 
       <div class="filter-chips">
         <button
-          v-for="opt in [
-            { key: 'ALL', label: 'Semua Produk' },
-            { key: '3', label: '3 kg (Melon)' },
-            { key: '5.5', label: '5.5 kg' },
-            { key: '12', label: '12 kg' }
-          ]"
+          v-for="opt in sizeOptions"
           :key="opt.key"
           :class="['filter-chip', { active: sizeFilter === opt.key }]"
           type="button"
@@ -133,7 +243,18 @@ function handleAddToCart(product: Product & { available_qty: number }) {
       </div>
     </div>
 
-    <!-- Empty State -->
+    <!-- 3. HEADER GRID PRODUK -->
+    <div class="katalog-header anim-enter" style="--stagger-index: 2">
+      <div>
+        <span class="section-subtag">Katalog Pangkalan</span>
+        <h2 class="section-heading">Varian Tabung Tersedia</h2>
+      </div>
+      <p class="katalog-notice">
+        Harga grosir dan sisa stok ditampilkan khusus untuk mitra pengecer yang sudah masuk ke akunnya.
+      </p>
+    </div>
+
+    <!-- 4. EMPTY STATE -->
     <div v-if="catalogProducts.length === 0" class="empty-state-wrapper">
       <EmptyState
         title="Produk Tidak Ditemukan"
@@ -151,57 +272,74 @@ function handleAddToCart(product: Product & { available_qty: number }) {
       </EmptyState>
     </div>
 
-    <!-- Product Grid -->
-    <div v-else class="product-grid">
-      <div
-        v-for="prod in catalogProducts"
+    <!-- 5. PRODUCT GRID -->
+    <div v-else class="products-grid">
+      <article
+        v-for="(prod, pIdx) in catalogProducts"
         :key="prod.id"
-        :class="['product-card', { 'is-out-of-stock': prod.is_out_of_stock }]"
+        :class="['product-card anim-enter', { 'is-out-of-stock': prod.is_out_of_stock }]"
+        :style="{ '--stagger-index': pIdx + 3 }"
       >
-        <!-- Card Top Bar: Size & Availability Badge -->
-        <div class="card-badge-row">
-          <span class="size-pill">{{ prod.size_kg }} kg</span>
-          <StatusBadge
-            v-if="prod.is_out_of_stock"
-            status="DITOLAK"
-            label="Stok Habis"
-            size="sm"
+        <!-- Gambar + badge -->
+        <div class="product-thumb-wrap">
+          <img
+            v-if="prod.visual.image"
+            :src="prod.visual.image"
+            :alt="prod.name"
+            class="product-img"
+            loading="lazy"
+            @error="handleImageError($event, prod)"
           />
-          <StatusBadge
-            v-else-if="prod.is_low"
-            status="LOW_STOCK"
-            label="Stok Terbatas"
-            size="sm"
-          />
-          <StatusBadge
-            v-else
-            status="ACTIVE"
-            label="Tersedia"
-            size="sm"
-          />
+          <div v-else class="product-img-placeholder" :class="prod.visual.iconBgClass">
+            {{ prod.visual.shortLabel }}
+          </div>
+
+          <span
+            :class="[
+              'stock-status-badge',
+              {
+                'status-empty': prod.is_out_of_stock,
+                'status-low': prod.is_low && !prod.is_out_of_stock,
+                'status-ready': !prod.is_out_of_stock && !prod.is_low
+              }
+            ]"
+          >
+            <span class="status-dot"></span>
+            {{ prod.is_out_of_stock ? 'Stok Habis' : prod.is_low ? 'Stok Terbatas' : 'Tersedia' }}
+          </span>
+
+          <span class="product-badge" :class="prod.visual.badgeClass">
+            {{ prod.visual.category }}
+          </span>
         </div>
 
-        <!-- Product Details -->
-        <div class="card-body">
-          <h2 class="product-name">{{ prod.name }}</h2>
-          <div class="product-price">
+        <!-- Informasi produk -->
+        <div class="product-info">
+          <div class="product-title-row">
+            <h3 class="product-title">{{ prod.name }}</h3>
+            <span class="product-short-pill" :class="prod.visual.iconBgClass">
+              {{ prod.visual.shortLabel }}
+            </span>
+          </div>
+
+          <p class="product-desc">{{ prod.visual.description }}</p>
+
+          <div class="product-price-row">
             <span class="price-val">{{ formatRupiah(prod.price) }}</span>
             <span class="price-unit">/ tabung</span>
           </div>
 
           <div class="stock-pill-row">
-            <span class="stock-label">Stok Tersedia:</span>
+            <span class="stock-label">Stok Tersedia</span>
             <strong :class="['stock-qty', { 'text-danger': prod.is_out_of_stock }]">
               {{ formatQuantity(prod.available_qty) }}
             </strong>
           </div>
-          <p class="stock-note">
-            *Stok penuh fisik yang belum dialokasikan untuk order lain.
-          </p>
+          <p class="stock-note">*Stok penuh fisik yang belum dialokasikan untuk order lain.</p>
         </div>
 
-        <!-- Card Footer: Quantity Counter & Add to Cart -->
-        <div class="card-footer">
+        <!-- Footer: kuantitas + keranjang -->
+        <div class="product-card-footer">
           <div v-if="!prod.is_out_of_stock" class="order-controls">
             <div class="qty-control">
               <button
@@ -209,6 +347,7 @@ function handleAddToCart(product: Product & { available_qty: number }) {
                 class="qty-btn"
                 :disabled="(quantities[prod.id] || 1) <= 1"
                 title="Kurangi"
+                aria-label="Kurangi jumlah"
                 @click="updateQty(prod.id, -1, prod.available_qty)"
               >
                 −
@@ -220,12 +359,14 @@ function handleAddToCart(product: Product & { available_qty: number }) {
                 min="1"
                 :max="prod.available_qty"
                 readonly
+                aria-label="Jumlah tabung"
               />
               <button
                 type="button"
                 class="qty-btn"
                 :disabled="(quantities[prod.id] || 1) >= prod.available_qty"
                 title="Tambah"
+                aria-label="Tambah jumlah"
                 @click="updateQty(prod.id, 1, prod.available_qty)"
               >
                 +
@@ -234,7 +375,7 @@ function handleAddToCart(product: Product & { available_qty: number }) {
 
             <BaseButton
               variant="primary"
-              size="md"
+              size="sm"
               class="add-to-cart-btn"
               @click="handleAddToCart(prod)"
             >
@@ -243,34 +384,111 @@ function handleAddToCart(product: Product & { available_qty: number }) {
           </div>
 
           <div v-else class="out-of-stock-alert">
-            <span class="alert-icon">⚠️</span>
+            <span class="alert-icon"><AppIcon name="alert-triangle" /></span>
             <span>Stok saat ini kosong. Harap tunggu pasokan agen berikutnya.</span>
           </div>
         </div>
-      </div>
+      </article>
     </div>
   </div>
 </template>
 
 <style scoped>
+/* ==========================================================================
+   KATALOG PENGECER -- Selaras dengan katalog landing page
+   ========================================================================== */
 .retailer-catalog-page {
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
+  font-family: var(--font-sans);
 }
 
-/* Hero Section */
+/* Entrance animation (stagger, mengikuti landing page) */
+@keyframes fadeUpSoft {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.anim-enter {
+  opacity: 0;
+  animation: fadeUpSoft 420ms ease-out forwards;
+  animation-delay: calc(var(--stagger-index, 0) * 65ms);
+}
+
+/* 1. HERO ---------------------------------------------------------- */
 .catalog-hero {
+  background: linear-gradient(135deg, #FFFFFF 0%, #ECFDF5 100%);
+  border: 1px solid #A7F3D0;
+  border-radius: var(--radius-xl);
+  padding: var(--space-5);
+  box-shadow: 0 1px 3px rgba(5, 150, 105, 0.08);
+}
+
+@media (min-width: 768px) {
+  .catalog-hero {
+    padding: var(--space-6);
+  }
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  background-color: #ffffff;
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-xs);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: #3F3F46;
+  margin-bottom: var(--space-3);
+}
+
+.ping-wrap {
+  position: relative;
+  display: flex;
+  width: 7px;
+  height: 7px;
+}
+
+.ping-circle {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-full);
+  background-color: #34D399;
+  opacity: 0.75;
+  animation: ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.ping-dot {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-full);
+  background-color: #10B981;
+}
+
+@keyframes ping {
+  75%, 100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+
+.hero-main {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: var(--space-4);
-  padding: var(--space-5);
-  background: linear-gradient(135deg, var(--color-surface) 0%, var(--color-primary-100) 100%);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-xs);
 }
 
 .hero-content {
@@ -278,72 +496,123 @@ function handleAddToCart(product: Product & { available_qty: number }) {
 }
 
 .hero-title {
-  font-size: var(--font-size-xl);
+  font-size: var(--font-size-2xl);
   font-weight: 800;
-  color: var(--color-primary-900);
-  margin: 0 0 var(--space-1);
+  color: #09090B;
+  letter-spacing: -0.025em;
+  line-height: 1.18;
+  margin: 0 0 var(--space-2);
 }
 
-@media (min-width: 640px) {
+@media (min-width: 1024px) {
   .hero-title {
-    font-size: var(--font-size-2xl);
+    font-size: 30px;
   }
+}
+
+.text-gradient {
+  background: linear-gradient(to right, #059669, #0D9488);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 .hero-subtitle {
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
   margin: 0;
-  max-width: 580px;
+  max-width: 620px;
+  line-height: 1.55;
 }
 
-.cart-pill-link {
-  display: flex;
+.hero-subtitle strong {
+  color: #047857;
+}
+
+.cart-cta {
+  display: inline-flex;
   align-items: center;
   gap: var(--space-3);
-  padding: 10px 18px;
-  background-color: var(--color-surface);
-  border: 1.5px solid var(--color-primary-700);
-  border-radius: var(--radius-full);
-  box-shadow: var(--shadow-sm);
+  padding: 11px 18px;
+  background-color: #059669;
+  border: 1px solid #047857;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 4px 12px -3px rgba(5, 150, 105, 0.4);
+  color: #ffffff;
   text-decoration: none;
   transition: all var(--transition-fast);
+  flex-shrink: 0;
 }
 
-.cart-pill-link:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
-  background-color: var(--color-primary-100);
+.cart-cta:hover {
+  background-color: #047857;
+  transform: translateY(-1px);
+  color: #ffffff;
 }
 
-.cart-icon {
+.cart-cta-icon {
   font-size: 20px;
+  line-height: 1;
 }
 
-.cart-info {
+.cart-cta-copy {
   display: flex;
   flex-direction: column;
 }
 
-.cart-count-text {
-  font-size: var(--font-size-xs);
+.cart-cta-label {
+  font-size: 10.5px;
   font-weight: 700;
-  color: var(--color-primary-900);
+  color: #A7F3D0;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
-.cart-total-text {
+.cart-cta-total {
   font-size: var(--font-size-sm);
   font-weight: 800;
-  color: var(--color-primary-700);
+  color: #ffffff;
 }
 
-.cart-arrow {
-  color: var(--color-primary-700);
-  font-weight: 700;
+.cart-cta-arrow {
+  width: 15px;
+  height: 15px;
+  color: #ffffff;
+}
+
+.hero-metrics {
+  margin-top: var(--space-5);
+  padding-top: var(--space-3);
+  border-top: 1px solid #D1FAE5;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.metric-item {
+  min-width: 0;
+}
+
+.metric-val {
   font-size: var(--font-size-sm);
+  font-weight: 800;
+  color: #09090B;
+  line-height: 1.2;
 }
 
-/* Controls: Search & Chips */
+@media (min-width: 1024px) {
+  .metric-val {
+    font-size: var(--font-size-md);
+  }
+}
+
+.metric-lbl {
+  font-size: 10px;
+  color: var(--color-text-subtle);
+  margin-top: 2px;
+  line-height: 1.3;
+}
+
+/* 2. CONTROLS ------------------------------------------------------ */
 .catalog-controls {
   display: flex;
   flex-direction: column;
@@ -369,25 +638,26 @@ function handleAddToCart(product: Product & { available_qty: number }) {
 .search-icon {
   position: absolute;
   left: 14px;
-  font-size: 14px;
+  width: 16px;
+  height: 16px;
   color: var(--color-text-subtle);
   pointer-events: none;
 }
 
 .search-input {
   width: 100%;
-  padding: 10px 38px 10px 38px;
+  padding: 10px 38px;
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-full);
   font-size: var(--font-size-sm);
   outline: none;
-  transition: border-color var(--transition-fast);
+  transition: all var(--transition-fast);
 }
 
 .search-input:focus {
-  border-color: var(--color-primary-700);
-  box-shadow: 0 0 0 3px rgba(18, 48, 71, 0.1);
+  border-color: #059669;
+  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15);
 }
 
 .clear-search-btn {
@@ -414,7 +684,7 @@ function handleAddToCart(product: Product & { available_qty: number }) {
 }
 
 .filter-chip {
-  padding: 6px 14px;
+  padding: 7px 16px;
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-full);
@@ -427,97 +697,269 @@ function handleAddToCart(product: Product & { available_qty: number }) {
 }
 
 .filter-chip:hover {
-  border-color: var(--color-primary-600);
-  color: var(--color-primary-800);
+  border-color: #059669;
+  color: #059669;
 }
 
 .filter-chip.active {
-  background-color: var(--color-primary-900);
-  border-color: var(--color-primary-900);
+  background-color: #059669;
+  border-color: #059669;
   color: #ffffff;
+  box-shadow: 0 1px 3px rgba(5, 150, 105, 0.25);
 }
 
-/* Product Grid */
-.product-grid {
+/* 3. HEADER GRID --------------------------------------------------- */
+.katalog-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+@media (min-width: 768px) {
+  .katalog-header {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+}
+
+.section-subtag {
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #059669;
+}
+
+.section-heading {
+  font-size: var(--font-size-xl);
+  font-weight: 800;
+  color: #09090B;
+  letter-spacing: -0.02em;
+  margin-top: 2px;
+}
+
+@media (min-width: 1024px) {
+  .section-heading {
+    font-size: var(--font-size-2xl);
+  }
+}
+
+.katalog-notice {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-subtle);
+  max-width: 420px;
+  line-height: 1.45;
+}
+
+/* 5. PRODUCT GRID -------------------------------------------------- */
+.products-grid {
   display: grid;
   grid-template-columns: 1fr;
   gap: var(--space-4);
 }
 
 @media (min-width: 640px) {
-  .product-grid {
+  .products-grid {
     grid-template-columns: repeat(2, 1fr);
   }
 }
 
 @media (min-width: 1024px) {
-  .product-grid {
+  .products-grid {
     grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-5);
   }
 }
 
 .product-card {
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
+  background-color: #ffffff;
+  border: 1px solid rgba(228, 228, 231, 0.9);
   border-radius: var(--radius-xl);
-  padding: var(--space-5);
+  overflow: hidden;
   box-shadow: var(--shadow-xs);
   display: flex;
   flex-direction: column;
-  transition: all var(--transition-fast);
+  justify-content: space-between;
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
 }
 
 .product-card:hover {
-  border-color: var(--color-primary-600);
-  box-shadow: var(--shadow-md);
   transform: translateY(-2px);
+  border-color: #A7F3D0;
+  box-shadow: 0 6px 18px -4px rgba(0, 0, 0, 0.08);
 }
 
 .product-card.is-out-of-stock {
-  opacity: 0.75;
-  background-color: #fafbfc;
+  opacity: 0.78;
+  background-color: #FAFAFA;
 }
 
-.card-badge-row {
+.product-card.is-out-of-stock .product-img {
+  filter: grayscale(0.7);
+}
+
+.product-thumb-wrap {
+  position: relative;
+  height: 150px;
+  width: 100%;
+  background-color: #F4F4F5;
+  overflow: hidden;
+}
+
+@media (min-width: 1024px) {
+  .product-thumb-wrap {
+    height: 165px;
+  }
+}
+
+.product-img,
+.product-img-placeholder {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: transform 250ms ease;
+}
+
+.product-card:hover .product-img {
+  transform: scale(1.04);
+}
+
+.product-img-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-size-xl);
+  font-weight: 800;
+}
+
+.product-badge {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: var(--radius-full);
+  backdrop-filter: blur(4px);
+}
+
+.badge-emerald {
+  background-color: rgba(5, 150, 105, 0.95);
+  color: #ffffff;
+}
+
+.badge-pink {
+  background-color: rgba(219, 39, 119, 0.95);
+  color: #ffffff;
+}
+
+.badge-rose {
+  background-color: rgba(225, 29, 72, 0.95);
+  color: #ffffff;
+}
+
+.stock-status-badge {
+  position: absolute;
+  top: 9px;
+  left: 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: var(--radius-full);
+  background-color: rgba(255, 255, 255, 0.94);
+  box-shadow: var(--shadow-xs);
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: currentColor;
+}
+
+.status-ready {
+  color: #047857;
+}
+
+.status-low {
+  color: #B45309;
+}
+
+.status-empty {
+  color: #B91C1C;
+}
+
+.product-info {
+  padding: var(--space-3) var(--space-4) 4px;
+}
+
+.product-title-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: var(--space-3);
+  gap: var(--space-2);
+  margin-bottom: 5px;
 }
 
-.size-pill {
-  background-color: var(--color-primary-100);
-  color: var(--color-primary-900);
-  font-size: var(--font-size-xs);
-  font-weight: 700;
-  padding: 3px 10px;
-  border-radius: var(--radius-sm);
-}
-
-.card-body {
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-}
-
-.product-name {
+.product-title {
   font-size: var(--font-size-md);
   font-weight: 700;
-  color: var(--color-text);
-  margin: 0 0 var(--space-1);
+  color: #09090B;
+  line-height: 1.3;
 }
 
-.product-price {
-  margin-bottom: var(--space-3);
+@media (min-width: 1024px) {
+  .product-title {
+    font-size: 17px;
+  }
+}
+
+.product-short-pill {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+  white-space: nowrap;
+}
+
+.badge-emerald-light {
+  background-color: #D1FAE5;
+  color: #047857;
+}
+
+.badge-pink-light {
+  background-color: #FCE7F3;
+  color: #BE185D;
+}
+
+.badge-rose-light {
+  background-color: #FFE4E6;
+  color: #BE123C;
+}
+
+.product-desc {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-subtle);
+  line-height: 1.45;
+  min-height: 32px;
+}
+
+.product-price-row {
   display: flex;
   align-items: baseline;
   gap: 4px;
+  margin: var(--space-3) 0 var(--space-2);
 }
 
 .price-val {
-  font-size: var(--font-size-xl);
+  font-size: 20px;
   font-weight: 800;
-  color: var(--color-primary-700);
+  color: #09090B;
+  letter-spacing: -0.02em;
 }
 
 .price-unit {
@@ -532,8 +974,6 @@ function handleAddToCart(product: Product & { available_qty: number }) {
   padding: 8px 12px;
   background-color: var(--color-surface-subtle);
   border-radius: var(--radius-md);
-  font-size: var(--font-size-sm);
-  margin-bottom: var(--space-1);
 }
 
 .stock-label {
@@ -542,21 +982,26 @@ function handleAddToCart(product: Product & { available_qty: number }) {
 }
 
 .stock-qty {
-  color: var(--color-text);
+  color: #09090B;
   font-size: var(--font-size-sm);
+  font-weight: 700;
+}
+
+.stock-qty.text-danger {
+  color: var(--color-danger);
 }
 
 .stock-note {
-  font-size: 11px;
+  font-size: 10.5px;
   color: var(--color-text-subtle);
-  margin: 0 0 var(--space-4);
+  margin: 6px 0 0;
   line-height: 1.3;
 }
 
-/* Card Footer Controls */
-.card-footer {
-  border-top: 1px solid var(--color-border);
-  padding-top: var(--space-4);
+.product-card-footer {
+  padding: var(--space-3) var(--space-4);
+  margin-top: var(--space-2);
+  border-top: 1px solid #F4F4F5;
 }
 
 .order-controls {
@@ -572,20 +1017,19 @@ function handleAddToCart(product: Product & { available_qty: number }) {
   border-radius: var(--radius-md);
   overflow: hidden;
   background-color: var(--color-surface);
+  flex-shrink: 0;
 }
 
 .qty-btn {
-  width: 38px;
-  height: 38px;
+  width: 34px;
+  height: 36px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 700;
   color: var(--color-text);
   background-color: var(--color-surface-subtle);
-  border: none;
-  cursor: pointer;
   transition: background-color var(--transition-fast);
 }
 
@@ -599,8 +1043,8 @@ function handleAddToCart(product: Product & { available_qty: number }) {
 }
 
 .qty-field {
-  width: 44px;
-  height: 38px;
+  width: 38px;
+  height: 36px;
   border: none;
   text-align: center;
   font-size: var(--font-size-sm);
@@ -612,19 +1056,24 @@ function handleAddToCart(product: Product & { available_qty: number }) {
 
 .add-to-cart-btn {
   flex: 1 1 0;
+  white-space: nowrap;
 }
 
 .out-of-stock-alert {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  padding: 10px 12px;
-  background-color: #fee2e2;
+  padding: 9px 11px;
+  background-color: var(--color-danger-bg);
   border-radius: var(--radius-md);
   font-size: var(--font-size-xs);
-  color: #991b1b;
+  color: #991B1B;
   font-weight: 600;
   line-height: 1.3;
+}
+
+.alert-icon {
+  flex-shrink: 0;
 }
 
 .empty-state-wrapper {
@@ -633,5 +1082,19 @@ function handleAddToCart(product: Product & { available_qty: number }) {
   border: 1px dashed var(--color-border);
   border-radius: var(--radius-xl);
 }
-</style>
 
+@media (prefers-reduced-motion: reduce) {
+  .anim-enter {
+    opacity: 1;
+    animation: none;
+  }
+  .ping-circle {
+    animation: none;
+  }
+  .product-card,
+  .product-img,
+  .cart-cta {
+    transition: none;
+  }
+}
+</style>

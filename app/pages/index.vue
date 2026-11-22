@@ -213,7 +213,7 @@ const products = [
     name: 'LPG 3 kg',
     shortLabel: '3 KG',
     category: 'Subsidi',
-    image: 'https://images.unsplash.com/photo-1611273426858-450d8e3c9fce?auto=format&fit=crop&w=800&q=80',
+    image: '/images/gas-3kg.jpg',
     iconBgClass: 'badge-emerald-light',
     badgeClass: 'badge-emerald',
     description: 'Tabung gas bersubsidi untuk rumah tangga, usaha mikro, dan mitra pengecer resmi terdaftar.'
@@ -223,7 +223,7 @@ const products = [
     name: 'Bright Gas 5,5 kg',
     shortLabel: '5,5 KG',
     category: 'Non-Subsidi',
-    image: 'https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=800&q=80',
+    image: '/images/bright-gas-5-5kg.jpg',
     iconBgClass: 'badge-pink-light',
     badgeClass: 'badge-pink',
     description: 'Tabung gas praktis dengan teknologi katup ganda (Double Spindle Valve) yang lebih aman.'
@@ -233,7 +233,7 @@ const products = [
     name: 'Bright Gas 12 kg',
     shortLabel: '12 KG',
     category: 'Non-Subsidi',
-    image: 'https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?auto=format&fit=crop&w=800&q=80',
+    image: '/images/bright-gas-12kg.jpg',
     iconBgClass: 'badge-rose-light',
     badgeClass: 'badge-rose',
     description: 'Kapasitas besar untuk kebutuhan rumah tangga intensif dan pelaku UMKM kuliner.'
@@ -354,15 +354,15 @@ const orderSteps = [
       <div v-show="mobileMenuOpen" class="mobile-dropdown-menu">
         <div class="mobile-menu-links">
           <a href="#katalog" class="mobile-nav-link" @click="mobileMenuOpen = false">
-            <span class="mobile-nav-icon">📦</span>
+            <span class="mobile-nav-icon"><AppIcon name="package" /></span>
             <span>Katalog Tabung</span>
           </a>
           <a href="#alur" class="mobile-nav-link" @click="mobileMenuOpen = false">
-            <span class="mobile-nav-icon">⚡</span>
+            <span class="mobile-nav-icon"><AppIcon name="zap" /></span>
             <span>Cara Pemesanan</span>
           </a>
           <a href="#operasional" class="mobile-nav-link" @click="mobileMenuOpen = false">
-            <span class="mobile-nav-icon">⏰</span>
+            <span class="mobile-nav-icon"><AppIcon name="clock" /></span>
             <span>Jadwal & Ketentuan Operasional</span>
           </a>
           <a
@@ -372,7 +372,7 @@ const orderSteps = [
             class="mobile-nav-link text-whatsapp"
             @click="mobileMenuOpen = false"
           >
-            <span class="mobile-nav-icon">💬</span>
+            <span class="mobile-nav-icon"><AppIcon name="chat" /></span>
             <span>Hubungi WhatsApp Pangkalan</span>
           </a>
         </div>
@@ -480,8 +480,8 @@ const orderSteps = [
           <div class="hero-visual anim-hero-image">
             <div class="hero-card-img">
               <img
-                src="https://images.unsplash.com/photo-1585771724684-38269d6639fd?auto=format&fit=crop&w=1000&q=80"
-                alt="Operasional Distribusi Tabung Gas LPG Pangkalan"
+                src="/images/hero-pangkalan.jpg"
+                alt="Pedagang dan tumpukan tabung gas LPG di pangkalan"
                 class="hero-img"
                 @error="handleHeroImageError"
               />
@@ -548,7 +548,7 @@ const orderSteps = [
                 @click="handleProductClick"
               >
                 <span>Cek Ketersediaan</span>
-                <span class="arrow-right">&rarr;</span>
+                <AppIcon name="arrow-right" class="arrow-right" size="15" />
               </button>
             </div>
           </div>
@@ -660,7 +660,7 @@ const orderSteps = [
               :disabled="isLoggingIn"
               @click="handleModalDemoLogin(role)"
             >
-              <span class="pill-role-icon">⚡</span>
+              <span class="pill-role-icon"><AppIcon name="zap" /></span>
               <span>Masuk Demo {{ roleLabels[role] || role }}</span>
             </button>
 
@@ -712,7 +712,7 @@ const orderSteps = [
             aria-label="Tutup modal"
             @click="closeLoginModal"
           >
-            &#10005;
+            <AppIcon name="x" size="16" />
           </button>
         </div>
 
@@ -722,7 +722,7 @@ const orderSteps = [
 
         <!-- Alert Error Banner -->
         <div v-if="loginError" class="modal-alert-error" role="alert">
-          <span class="alert-icon">⚠️</span>
+          <span class="alert-icon"><AppIcon name="alert-triangle" /></span>
           <span>{{ loginError }}</span>
         </div>
 
@@ -1837,7 +1837,7 @@ const orderSteps = [
 .product-img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   transition: transform 250ms ease;
 }
 

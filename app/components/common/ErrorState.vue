@@ -2,14 +2,17 @@
 interface Props {
   title?: string
   message?: string
+  description?: string
   retryLabel?: string
 }
 
-withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<Props>(), {
   title: 'Gagal Memuat Data',
   message: 'Terjadi kendala saat mengambil data. Silakan coba kembali.',
   retryLabel: 'Coba Lagi'
 })
+
+const resolvedMessage = computed(() => props.description || props.message)
 
 defineEmits<{
   (e: 'retry'): void
@@ -18,13 +21,15 @@ defineEmits<{
 
 <template>
   <div class="error-state" role="alert">
-    <div class="error-icon" aria-hidden="true">⚠️</div>
+    <div class="error-icon" aria-hidden="true"><AppIcon name="alert-triangle" size="32" /></div>
     <h3 class="error-title">{{ title }}</h3>
-    <p class="error-message">{{ message }}</p>
+    <p class="error-message">{{ resolvedMessage }}</p>
     <div class="error-action">
-      <BaseButton variant="secondary" size="sm" @click="$emit('retry')">
-        {{ retryLabel }}
-      </BaseButton>
+      <slot name="actions">
+        <BaseButton variant="secondary" size="sm" @click="$emit('retry')">
+          {{ retryLabel }}
+        </BaseButton>
+      </slot>
     </div>
   </div>
 </template>
@@ -44,7 +49,14 @@ defineEmits<{
 }
 
 .error-icon {
-  font-size: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  color: var(--color-danger);
   margin-bottom: var(--space-2);
 }
 
@@ -57,7 +69,7 @@ defineEmits<{
 
 .error-message {
   font-size: var(--font-size-sm);
-  color: #7a151f;
+  color: var(--color-text-muted);
   max-width: 420px;
   margin-bottom: var(--space-4);
   line-height: var(--line-height-normal);

@@ -356,35 +356,35 @@ async function handleLogin() {
    ========================================================================== */
 
 .login-page {
-  --login-bg: #FAFAFA;
-  --login-surface: #FFFFFF;
-  --login-ink: #09090B;
-  --login-ink-soft: #18181B;
-  --login-text: #18181B;
-  --login-text-soft: #3F3F46;
-  --login-muted: #52525B;
-  --login-muted-2: #71717A;
-  --login-subtle: #A1A1AA;
-  --login-border: #E4E4E7;
-  --login-border-soft: #F4F4F5;
-  --login-emerald: #059669;
-  --login-emerald-dark: #047857;
-  --login-emerald-bright: #34D399;
-  --login-emerald-soft: #D1FAE5;
-  --login-emerald-tint: #ECFDF5;
-  --login-danger: #DC2626;
-  --login-danger-soft: #FEF2F2;
-  --login-danger-border: #FCA5A5;
-  --login-slate-50: #F8FAFC;
-  --login-slate-100: #F1F5F9;
-  --login-slate-200: #E2E8F0;
+  --login-bg: var(--color-bg);
+  --login-surface: var(--color-surface);
+  --login-ink: var(--color-text);
+  --login-ink-soft: var(--color-text);
+  --login-text: var(--color-text);
+  --login-text-soft: var(--color-text-muted);
+  --login-muted: var(--color-text-muted);
+  --login-muted-2: var(--color-text-subtle);
+  --login-subtle: var(--color-text-subtle);
+  --login-border: var(--color-border);
+  --login-border-soft: var(--color-border);
+  --login-emerald: var(--color-primary-600);
+  --login-emerald-dark: var(--color-primary-700);
+  --login-emerald-bright: var(--color-primary-400);
+  --login-emerald-soft: var(--color-primary-200);
+  --login-emerald-tint: var(--color-primary-50);
+  --login-danger: var(--color-danger);
+  --login-danger-soft: var(--color-danger-bg);
+  --login-danger-border: var(--color-danger-border);
+  --login-slate-50: var(--color-surface-subtle);
+  --login-slate-100: var(--color-surface-subtle);
+  --login-slate-200: var(--color-border);
 
   display: flex;
   flex-direction: column;
   min-height: 100vh;
   background-color: var(--login-bg);
   color: var(--login-text);
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -612,54 +612,21 @@ async function handleLogin() {
 
 .login-aside {
   position: relative;
-  overflow: hidden;
-  padding: 22px 20px;
-  border-radius: 20px;
-  background: linear-gradient(135deg, #059669 0%, #0D9488 100%);
+  padding: 24px 22px;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-text);
+  border: 1px solid #27272A;
   color: #FFFFFF;
-  box-shadow: 0 18px 34px -24px rgba(5, 150, 105, 0.65);
 }
 
 @media (min-width: 1024px) {
   .login-aside {
-    padding: 38px 34px;
-    border-radius: 28px;
-    background: linear-gradient(145deg, #09090B 0%, #18181B 66%, #064E3B 140%);
-    box-shadow: 0 26px 50px -34px rgba(9, 9, 11, 0.65);
+    padding: 34px 30px;
   }
-
-  .login-aside::before {
-    content: '';
-    position: absolute;
-    top: -120px;
-    right: -110px;
-    width: 320px;
-    height: 320px;
-    border-radius: 9999px;
-    background: radial-gradient(circle, rgba(16, 185, 129, 0.30), transparent 68%);
-    pointer-events: none;
-  }
-
-  .login-aside::after {
-    content: '';
-    position: absolute;
-    bottom: -140px;
-    left: -100px;
-    width: 260px;
-    height: 260px;
-    border-radius: 9999px;
-    background: radial-gradient(circle, rgba(13, 148, 136, 0.16), transparent 70%);
-    pointer-events: none;
-  }
-}
-
-.login-aside {
-  position: relative;
 }
 
 .login-aside-inner {
   position: relative;
-  z-index: 1;
 }
 
 .login-aside-badge {
@@ -836,24 +803,21 @@ async function handleLogin() {
 
 .login-card {
   padding: 24px 18px 22px;
-  border: 1px solid #E4E4E7;
-  border-radius: 22px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
   background-color: var(--login-surface);
-  box-shadow: 0 16px 44px -34px rgba(9, 9, 11, 0.38), 0 2px 8px rgba(9, 9, 11, 0.04);
+  box-shadow: var(--shadow-xs);
 }
 
 @media (min-width: 640px) {
   .login-card {
     padding: 28px 26px 24px;
-    border-radius: 22px;
   }
 }
 
 @media (min-width: 1024px) {
   .login-card {
     padding: 30px 30px 26px;
-    border-radius: 24px;
-    box-shadow: 0 24px 55px -40px rgba(9, 9, 11, 0.5);
   }
 }
 
@@ -1053,7 +1017,7 @@ async function handleLogin() {
   font-size: 13.5px;
   font-weight: 700;
   letter-spacing: 0.005em;
-  box-shadow: 0 10px 22px -12px rgba(5, 150, 105, 0.65);
+  box-shadow: var(--shadow-xs);
 }
 
 .login-actions :deep(.btn-primary:hover:not(:disabled)) {
@@ -1079,13 +1043,13 @@ async function handleLogin() {
   gap: 9px;
   margin-top: 18px;
   padding: 11px 12px;
-  border: 1px solid #FED7AA;
-  border-radius: 10px;
-  background-color: #FFF7ED;
+  border: 1px solid var(--color-warning-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-warning-bg);
 }
 
 .login-pending-icon {
-  color: #C2410C;
+  color: var(--color-warning);
   flex-shrink: 0;
 }
 
@@ -1097,7 +1061,7 @@ async function handleLogin() {
 .login-pending-note p {
   font-size: 10.5px;
   line-height: 1.55;
-  color: #9A3412;
+  color: #78350F;
 }
 
 .login-pending-note strong {
@@ -1137,9 +1101,9 @@ async function handleLogin() {
 .login-uat {
   max-width: 560px;
   margin: 16px auto 0;
-  border: 1px dashed #CBD5E1;
-  border-radius: 13px;
-  background-color: #FFFFFF;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
 }
 
 @media (min-width: 1024px) {
@@ -1156,7 +1120,7 @@ async function handleLogin() {
   padding: 11px 13px;
   cursor: pointer;
   list-style: none;
-  color: #475569;
+  color: var(--color-text-muted);
 }
 
 .login-uat summary::-webkit-details-marker {
@@ -1179,14 +1143,14 @@ async function handleLogin() {
   margin-left: auto;
   font-size: 10px;
   font-weight: 500;
-  color: #64748B;
+  color: var(--color-text-subtle);
 }
 
 .login-uat-chevron {
   width: 15px;
   height: 15px;
   margin-left: auto;
-  color: #94A3B8;
+  color: var(--color-text-subtle);
   transition: transform 150ms ease;
   flex-shrink: 0;
 }
@@ -1220,7 +1184,7 @@ async function handleLogin() {
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #64748B;
+  color: var(--color-text-subtle);
 }
 
 .login-demo-grid {

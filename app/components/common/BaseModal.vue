@@ -3,6 +3,7 @@ interface Props {
   isOpen: boolean
   title?: string
   maxWidth?: string
+  size?: 'sm' | 'md' | 'lg'
   closable?: boolean
 }
 
@@ -10,6 +11,14 @@ const props = withDefaults(defineProps<Props>(), {
   maxWidth: '540px',
   closable: true
 })
+
+const sizeWidthMap: Record<NonNullable<Props['size']>, string> = {
+  sm: '440px',
+  md: '540px',
+  lg: '720px'
+}
+
+const resolvedMaxWidth = computed(() => props.size ? sizeWidthMap[props.size] : props.maxWidth)
 
 const emit = defineEmits<{
   (e: 'close'): void
@@ -59,7 +68,7 @@ onUnmounted(() => {
       >
         <div
           class="modal-container"
-          :style="{ maxWidth: maxWidth }"
+          :style="{ maxWidth: resolvedMaxWidth }"
           @click.stop
         >
           <div v-if="title || closable" class="modal-header">
@@ -71,12 +80,14 @@ onUnmounted(() => {
               aria-label="Tutup modal"
               @click="$emit('close')"
             >
-              ✕
+              <AppIcon name="x" size="18" />
             </button>
           </div>
 
           <div class="modal-body">
-            <slot />
+            <slot name="body">
+              <slot />
+            </slot>
           </div>
 
           <div v-if="$slots.footer" class="modal-footer">
@@ -92,7 +103,7 @@ onUnmounted(() => {
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background-color: rgba(18, 48, 71, 0.45);
+  background-color: rgba(9, 9, 11, 0.45);
   backdrop-filter: blur(2px);
   display: flex;
   align-items: center;
@@ -104,7 +115,7 @@ onUnmounted(() => {
 .modal-container {
   width: 100%;
   background-color: var(--color-surface);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
   border: 1px solid var(--color-border);
   overflow: hidden;

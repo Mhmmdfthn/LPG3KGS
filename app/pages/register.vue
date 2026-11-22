@@ -501,38 +501,35 @@ function autoFill(type: 'valid' | 'duplicate_user' | 'mismatch_pass') {
    ========================================================================== */
 
 .register-page {
-  --reg-bg: #FAFAFA;
-  --reg-surface: #FFFFFF;
-  --reg-ink: #09090B;
-  --reg-ink-soft: #18181B;
-  --reg-text: #27272A;
-  --reg-text-soft: #3F3F46;
-  --reg-muted: #52525B;
-  --reg-muted-2: #71717A;
-  --reg-subtle: #A1A1AA;
-  --reg-border: #E4E4E7;
-  --reg-border-soft: #F4F4F5;
-  --reg-emerald: #059669;
-  --reg-emerald-dark: #047857;
-  --reg-emerald-bright: #34D399;
-  --reg-emerald-soft: #D1FAE5;
-  --reg-emerald-tint: #ECFDF5;
-  --reg-danger: #DC2626;
-  --reg-danger-soft: #FEF2F2;
-  --reg-danger-border: #FCA5A5;
-  --reg-slate-50: #F8FAFC;
-  --reg-slate-100: #F1F5F9;
-  --reg-slate-200: #E2E8F0;
+  --reg-bg: var(--color-bg);
+  --reg-surface: var(--color-surface);
+  --reg-ink: var(--color-text);
+  --reg-ink-soft: var(--color-text);
+  --reg-text: var(--color-text);
+  --reg-text-soft: var(--color-text-muted);
+  --reg-muted: var(--color-text-muted);
+  --reg-muted-2: var(--color-text-subtle);
+  --reg-subtle: var(--color-text-subtle);
+  --reg-border: var(--color-border);
+  --reg-border-soft: var(--color-border);
+  --reg-emerald: var(--color-primary-600);
+  --reg-emerald-dark: var(--color-primary-700);
+  --reg-emerald-bright: var(--color-primary-400);
+  --reg-emerald-soft: var(--color-primary-200);
+  --reg-emerald-tint: var(--color-primary-50);
+  --reg-danger: var(--color-danger);
+  --reg-danger-soft: var(--color-danger-bg);
+  --reg-danger-border: var(--color-danger-border);
+  --reg-slate-50: var(--color-surface-subtle);
+  --reg-slate-100: var(--color-surface-subtle);
+  --reg-slate-200: var(--color-border);
 
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  background:
-    radial-gradient(720px 380px at 16% -8%, rgba(5, 150, 105, 0.10), transparent 62%),
-    radial-gradient(620px 340px at 100% 0%, rgba(13, 148, 136, 0.07), transparent 58%),
-    var(--reg-bg);
+  background-color: var(--reg-bg);
   color: var(--reg-text);
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -767,30 +764,16 @@ function autoFill(type: 'valid' | 'duplicate_user' | 'mismatch_pass') {
     position: sticky;
     top: 86px;
     display: block;
-    overflow: hidden;
     padding: 32px 30px;
-    border-radius: 24px;
+    border-radius: var(--radius-lg);
     background-color: var(--reg-ink);
+    border: 1px solid #27272A;
     color: #FFFFFF;
-    box-shadow: 0 26px 50px -34px rgba(9, 9, 11, 0.65);
-  }
-
-  .reg-aside::before {
-    content: '';
-    position: absolute;
-    top: -120px;
-    right: -110px;
-    width: 320px;
-    height: 320px;
-    border-radius: 9999px;
-    background: radial-gradient(circle, rgba(16, 185, 129, 0.30), transparent 68%);
-    pointer-events: none;
   }
 }
 
 .reg-aside-inner {
   position: relative;
-  z-index: 1;
 }
 
 .reg-aside-badge {
@@ -949,23 +932,20 @@ function autoFill(type: 'valid' | 'duplicate_user' | 'mismatch_pass') {
 .reg-card {
   padding: 18px 16px 20px;
   border: 1px solid var(--reg-border);
-  border-radius: 18px;
+  border-radius: var(--radius-lg);
   background-color: var(--reg-surface);
-  box-shadow: 0 18px 45px -38px rgba(9, 9, 11, 0.45);
+  box-shadow: var(--shadow-xs);
 }
 
 @media (min-width: 640px) {
   .reg-card {
     padding: 26px 24px 24px;
-    border-radius: 22px;
   }
 }
 
 @media (min-width: 1024px) {
   .reg-card {
     padding: 30px 30px 26px;
-    border-radius: 24px;
-    box-shadow: 0 24px 55px -40px rgba(9, 9, 11, 0.5);
   }
 }
 
@@ -1295,7 +1275,7 @@ function autoFill(type: 'valid' | 'duplicate_user' | 'mismatch_pass') {
   font-size: 13.5px;
   font-weight: 700;
   letter-spacing: 0.005em;
-  box-shadow: 0 10px 22px -12px rgba(5, 150, 105, 0.65);
+  box-shadow: var(--shadow-xs);
 }
 
 .reg-actions :deep(.btn-primary:hover:not(:disabled)) {
@@ -1347,9 +1327,9 @@ function autoFill(type: 'valid' | 'duplicate_user' | 'mismatch_pass') {
 .reg-uat {
   max-width: 720px;
   margin: 16px auto 0;
-  border: 1px dashed #CBD5E1;
-  border-radius: 13px;
-  background-color: #FFFFFF;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
 }
 
 @media (min-width: 1024px) {
@@ -1366,7 +1346,7 @@ function autoFill(type: 'valid' | 'duplicate_user' | 'mismatch_pass') {
   padding: 11px 13px;
   cursor: pointer;
   list-style: none;
-  color: #475569;
+  color: var(--color-text-muted);
 }
 
 .reg-uat summary::-webkit-details-marker {
@@ -1389,14 +1369,14 @@ function autoFill(type: 'valid' | 'duplicate_user' | 'mismatch_pass') {
   margin-left: auto;
   font-size: 10px;
   font-weight: 500;
-  color: #64748B;
+  color: var(--color-text-subtle);
 }
 
 .reg-uat-chevron {
   width: 15px;
   height: 15px;
   margin-left: auto;
-  color: #94A3B8;
+  color: var(--color-text-subtle);
   transition: transform 150ms ease;
   flex-shrink: 0;
 }
@@ -1444,7 +1424,7 @@ function autoFill(type: 'valid' | 'duplicate_user' | 'mismatch_pass') {
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #64748B;
+  color: var(--color-text-subtle);
 }
 
 .reg-uat-chips {
@@ -1459,7 +1439,7 @@ function autoFill(type: 'valid' | 'duplicate_user' | 'mismatch_pass') {
   border: 1px solid var(--reg-slate-200);
   border-radius: 8px;
   background-color: var(--reg-slate-100);
-  color: #1E293B;
+  color: var(--color-text);
   font-size: 11px;
   font-weight: 600;
   transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
@@ -1478,9 +1458,9 @@ function autoFill(type: 'valid' | 'duplicate_user' | 'mismatch_pass') {
 }
 
 .reg-uat-chip-warning:hover {
-  border-color: #FED7AA;
-  background-color: #FFF7ED;
-  color: #9A3412;
+  border-color: var(--color-warning-border);
+  background-color: var(--color-warning-bg);
+  color: #92400E;
 }
 
 .reg-demo-grid {

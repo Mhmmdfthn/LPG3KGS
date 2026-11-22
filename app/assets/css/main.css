@@ -4,41 +4,60 @@
    ========================================================================== */
 
 :root {
-  /* Color Palette - Primary */
-  --color-primary-900: #123047;
-  --color-primary-800: #143e59;
-  --color-primary-700: #174C68;
-  --color-primary-600: #176B78;
-  --color-primary-500: #1b8595;
-  --color-primary-100: #E7F2F3;
-  --color-primary-50:  #F2F8F9;
+  /* Color Palette - Primary (Emerald LPG Official Theme) */
+  --color-primary-950: #022c22;
+  --color-primary-900: #064E3B;
+  --color-primary-800: #065F46;
+  --color-primary-700: #047857;
+  --color-primary-600: #059669;
+  --color-primary-500: #10B981;
+  --color-primary-400: #34D399;
+  --color-primary-200: #A7F3D0;
+  --color-primary-100: #ECFDF5;
+  --color-primary-50:  #F0FDF4;
 
-  /* Neutrals & Surfaces */
-  --color-bg:          #F7F9FB;
+  /* Neutrals & Surfaces (Clean Zinc / Slate) */
+  --color-bg:          #FAFAFA;
   --color-surface:     #FFFFFF;
-  --color-surface-subtle: #F1F5F9;
-  --color-text:        #17212B;
-  --color-text-muted:  #647381;
-  --color-text-subtle: #8A99A8;
-  --color-border:      #E2E8EE;
-  --color-border-dark: #CBD5E1;
+  --color-surface-subtle: #F4F4F5;
+  --color-text:        #09090B;
+  --color-text-muted:  #52525B;
+  --color-text-subtle: #71717A;
+  --color-border:      #E4E4E7;
+  --color-border-dark: #D4D4D8;
 
   /* Status Colors */
-  --color-success:     #16804A;
-  --color-success-bg:  #E8F6EE;
-  --color-success-border: #B7E4C7;
+  --color-success:     #059669;
+  --color-success-bg:  #ECFDF5;
+  --color-success-border: #A7F3D0;
 
-  --color-warning:     #A96308;
-  --color-warning-bg:  #FFF4DE;
-  --color-warning-border: #FDE0B2;
+  --color-warning:     #D97706;
+  --color-warning-bg:  #FEF3C7;
+  --color-warning-border: #FDE68A;
 
-  --color-danger:      #B4232F;
-  --color-danger-bg:   #FDECEE;
-  --color-danger-border: #F8B4B9;
+  --color-danger:      #DC2626;
+  --color-danger-bg:   #FEE2E2;
+  --color-danger-border: #FECACA;
 
-  --color-info:        #245EA8;
-  --color-info-bg:     #EAF2FC;
-  --color-info-border: #BFD7F8;
+  /* Info memakai teal — tetap satu keluarga emerald, bukan biru dekoratif */
+  --color-info:        #0F766E;
+  --color-info-bg:     #F0FDFA;
+  --color-info-border: #99F6E4;
+
+  /* Product Brand Accents */
+  --color-subsidi:     #059669;
+  --color-subsidi-bg:  #ECFDF5;
+  --color-bright-pink: #DB2777;
+  --color-bright-pink-bg: #FDF2F8;
+  --color-bright-rose: #E11D48;
+  --color-bright-rose-bg: #FFF1F2;
+
+  /* Alias kompatibilitas — dipakai beberapa halaman lama.
+     Semua mengarah ke token utama agar tidak ada palet kedua. */
+  --color-navy: var(--color-text);
+  --color-muted: var(--color-text-muted);
+  --color-primary: var(--color-primary-600);
+  --transition-base: var(--transition-normal);
 
   /* Spacing Scale (4px multiple) */
   --space-0: 0px;
@@ -54,7 +73,7 @@
   --space-16: 64px;
 
   /* Typography */
-  --font-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   --font-size-xs: 11px;
@@ -71,27 +90,27 @@
   --line-height-normal: 1.5;
   --line-height-relaxed: 1.625;
 
-  /* Border Radii */
+  /* Border Radii — restrained, enterprise-scale */
   --radius-xs: 4px;
   --radius-sm: 6px;
   --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
   --radius-full: 9999px;
 
-  /* Shadows */
-  --shadow-xs: 0 1px 2px rgba(18, 48, 71, 0.05);
-  --shadow-sm: 0 1px 3px rgba(18, 48, 71, 0.08), 0 1px 2px rgba(18, 48, 71, 0.04);
-  --shadow-md: 0 4px 12px rgba(18, 48, 71, 0.07);
-  --shadow-lg: 0 10px 25px -5px rgba(18, 48, 71, 0.12), 0 8px 10px -6px rgba(18, 48, 71, 0.08);
+  /* Shadows — flat surfaces, at most one subtle layer */
+  --shadow-xs: 0 1px 2px rgba(9, 9, 11, 0.04);
+  --shadow-sm: 0 1px 3px rgba(9, 9, 11, 0.05);
+  --shadow-md: 0 4px 12px -4px rgba(9, 9, 11, 0.08);
+  --shadow-lg: 0 12px 28px -12px rgba(9, 9, 11, 0.14);
 
   /* Transitions */
   --transition-fast: 150ms ease;
   --transition-normal: 250ms ease;
 
   /* Layout Dimensions */
-  --sidebar-width: 250px;
-  --header-height: 64px;
+  --sidebar-width: 256px;
+  --header-height: 62px;
   --bottom-nav-height: 60px;
   --container-max-width: 1280px;
 }
@@ -245,13 +264,304 @@ img, svg {
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-xs);
   padding: var(--space-4);
-  transition: box-shadow var(--transition-fast);
+  transition: all var(--transition-fast);
 }
 
 @media (min-width: 640px) {
   .card-box {
     padding: var(--space-6);
   }
+}
+
+.card-box:hover {
+  border-color: var(--color-border-dark);
+}
+
+/* Badge Utilities (Consistent with Landing Page) */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.badge-emerald {
+  background-color: #ECFDF5;
+  color: #047857;
+  border: 1px solid #A7F3D0;
+}
+
+.badge-pink {
+  background-color: #FDF2F8;
+  color: #BE185D;
+  border: 1px solid #FBCFE8;
+}
+
+.badge-rose {
+  background-color: #FFF1F2;
+  color: #BE123C;
+  border: 1px solid #FECDD3;
+}
+
+.badge-amber {
+  background-color: #FEF3C7;
+  color: #B45309;
+  border: 1px solid #FDE68A;
+}
+
+.badge-teal {
+  background-color: var(--color-info-bg);
+  color: var(--color-info);
+  border: 1px solid var(--color-info-border);
+}
+
+.badge-zinc {
+  background-color: #F4F4F5;
+  color: #52525B;
+  border: 1px solid #E4E4E7;
+}
+
+/* Pertamina Flame Brand Logo */
+.brand-logo-box {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background-color: #059669;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 3px rgba(5, 150, 105, 0.2);
+  transition: all 150ms ease;
+  flex-shrink: 0;
+}
+
+.flame-svg {
+  width: 17px;
+  height: 17px;
+  stroke: #ffffff;
+}
+
+/* ==========================================================================
+   Shared Application Patterns
+   Dipakai lintas halaman agar tidak ada stil lokal yang berulang/berbeda.
+   ========================================================================== */
+
+/* Page header seragam: eyebrow → judul → deskripsi + aksi di kanan */
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+.page-header-copy { min-width: 0; }
+
+.page-eyebrow {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-primary-600);
+  margin-bottom: 4px;
+}
+
+.page-title {
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+}
+
+@media (min-width: 1024px) {
+  .page-title { font-size: 24px; }
+}
+
+.page-description {
+  margin-top: 4px;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  line-height: 1.5;
+}
+
+.page-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Panel/kartu dasar — tanpa gradien, shadow minimum */
+.panel {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.panel-title {
+  font-size: var(--font-size-md);
+  font-weight: 700;
+  color: var(--color-text);
+  line-height: 1.3;
+}
+
+.panel-subtitle {
+  margin-top: 2px;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-subtle);
+}
+
+.panel-body { padding: var(--space-5); }
+.panel-body-flush { padding: 0; }
+
+/* Grid KPI ringkas — angka sebagai fokus, bukan kotak ikon besar */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+@media (min-width: 640px) {
+  .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1024px) {
+  .stat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.stat {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4) var(--space-5);
+  box-shadow: var(--shadow-xs);
+}
+
+.stat-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-subtle);
+}
+
+.stat-value {
+  margin-top: 8px;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-meta {
+  margin-top: 4px;
+  font-size: var(--font-size-xs);
+  line-height: 1.4;
+  color: var(--color-text-subtle);
+}
+
+/* Banner informasi/status — teks jelas, tanpa kotak ikon dekoratif */
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: 10px var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface-subtle);
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+
+.notice strong { color: var(--color-text); font-weight: 700; }
+.notice a { font-weight: 700; white-space: nowrap; }
+
+.notice-warning {
+  background-color: var(--color-warning-bg);
+  border-color: var(--color-warning-border);
+  color: #92400E;
+}
+.notice-warning strong, .notice-warning a { color: #78350F; }
+
+.notice-info {
+  background-color: var(--color-info-bg);
+  border-color: var(--color-info-border);
+  color: var(--color-info);
+}
+.notice-info strong, .notice-info a { color: #115E59; }
+
+.notice-success {
+  background-color: var(--color-success-bg);
+  border-color: var(--color-success-border);
+  color: var(--color-primary-800);
+}
+.notice-success strong, .notice-success a { color: var(--color-primary-900); }
+
+.notice-danger {
+  background-color: var(--color-danger-bg);
+  border-color: var(--color-danger-border);
+  color: #991B1B;
+}
+.notice-danger strong, .notice-danger a { color: #7F1D1D; }
+
+/* Toolbar/segmented control untuk filter & aksi ringan */
+.toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 3px;
+  background-color: var(--color-surface-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.segment {
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.segment:hover { color: var(--color-text); background-color: var(--color-surface); }
+
+.segment.is-active {
+  background-color: var(--color-surface);
+  color: var(--color-primary-700);
+  box-shadow: var(--shadow-xs);
 }
 
 /* Responsive Hide/Show */

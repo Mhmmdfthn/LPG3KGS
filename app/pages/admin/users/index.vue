@@ -371,14 +371,14 @@ async function handleConfirmResetPassword() {
 
       <div class="header-actions">
         <BaseButton variant="primary" size="md" @click="openAddModal">
-          <span class="btn-icon">➕</span> Tambah Pengguna Baru
+          <span class="btn-icon"><AppIcon name="plus" /></span> Tambah Pengguna Baru
         </BaseButton>
       </div>
     </div>
 
     <!-- Banner Notifikasi jika ada Pengecer Pending -->
     <div v-if="pendingCount > 0" class="pending-notice-card mb-6">
-      <div class="notice-icon">⏳</div>
+      <div class="notice-icon"><AppIcon name="clock" :size="24" /></div>
       <div class="notice-content">
         <h4 class="notice-title">Ada {{ pendingCount }} Pendaftaran Pengecer Menunggu Persetujuan</h4>
         <p class="notice-desc">
@@ -387,7 +387,7 @@ async function handleConfirmResetPassword() {
       </div>
       <div class="notice-action">
         <NuxtLink to="/admin/users/pending" class="notice-btn">
-          Tinjau Pendaftaran ({{ pendingCount }}) →
+          Tinjau Pendaftaran ({{ pendingCount }}) <AppIcon name="arrow-right" size="14" />
         </NuxtLink>
       </div>
     </div>
@@ -400,7 +400,7 @@ async function handleConfirmResetPassword() {
         :class="{ 'is-active': activeTab === 'pengecer' }"
         @click="activeTab = 'pengecer'"
       >
-        <span class="tab-icon">🏪</span>
+        <span class="tab-icon"><AppIcon name="store" /></span>
         <span class="tab-text">Pengecer B2B</span>
         <span class="tab-badge">{{ retailerCount }}</span>
       </button>
@@ -411,7 +411,7 @@ async function handleConfirmResetPassword() {
         :class="{ 'is-active': activeTab === 'karyawan' }"
         @click="activeTab = 'karyawan'"
       >
-        <span class="tab-icon">👷</span>
+        <span class="tab-icon"><AppIcon name="wrench" /></span>
         <span class="tab-text">Karyawan Operasional</span>
         <span class="tab-badge">{{ staffCount }}</span>
       </button>
@@ -470,8 +470,8 @@ async function handleConfirmResetPassword() {
                 </td>
                 <td>
                   <div class="contact-cell">
-                    <span>📞 {{ user.contact }}</span>
-                    <span v-if="user.email" class="contact-email">✉️ {{ user.email }}</span>
+                    <span><AppIcon name="phone" /> {{ user.contact }}</span>
+                    <span v-if="user.email" class="contact-email"><AppIcon name="mail" /> {{ user.email }}</span>
                     <span v-else class="text-muted text-xs">-</span>
                   </div>
                 </td>
@@ -533,11 +533,11 @@ async function handleConfirmResetPassword() {
             <div class="card-body-row">
               <div class="m-info-item">
                 <span class="m-info-label">Kontak:</span>
-                <span class="m-info-value">📞 {{ user.contact }}</span>
+                <span class="m-info-value"><AppIcon name="phone" /> {{ user.contact }}</span>
               </div>
               <div v-if="user.email" class="m-info-item">
                 <span class="m-info-label">Email:</span>
-                <span class="m-info-value">✉️ {{ user.email }}</span>
+                <span class="m-info-value"><AppIcon name="mail" /> {{ user.email }}</span>
               </div>
               <div class="m-info-item">
                 <span class="m-info-label">Dibuat:</span>
@@ -601,9 +601,14 @@ async function handleConfirmResetPassword() {
           v-else
           :title="`Belum Ada Data ${activeTab === 'pengecer' ? 'Pengecer' : 'Karyawan'}`"
           :description="`Tambahkan akun ${activeTab === 'pengecer' ? 'pengecer' : 'karyawan'} pertama untuk memulai operasi.`"
-          action-label="+ Tambah Pengguna Baru"
           @action="openAddModal"
-        />
+        >
+          <template #action>
+            <BaseButton variant="primary" @click="openAddModal">
+              <AppIcon name="plus" /> Tambah Pengguna Baru
+            </BaseButton>
+          </template>
+        </EmptyState>
       </div>
     </div>
 
@@ -621,11 +626,11 @@ async function handleConfirmResetPassword() {
           <div class="role-radio-group">
             <label class="role-pill" :class="{ 'is-selected': addForm.role === 'pengecer' }">
               <input v-model="addForm.role" type="radio" value="pengecer" class="sr-only">
-              <span>🏪 Pengecer (Warung B2B)</span>
+              <span><AppIcon name="store" /> Pengecer (Warung B2B)</span>
             </label>
             <label class="role-pill" :class="{ 'is-selected': addForm.role === 'karyawan' }">
               <input v-model="addForm.role" type="radio" value="karyawan" class="sr-only">
-              <span>👷 Karyawan (Operasional)</span>
+              <span><AppIcon name="wrench" /> Karyawan (Operasional)</span>
             </label>
           </div>
         </div>
@@ -688,7 +693,7 @@ async function handleConfirmResetPassword() {
         </div>
 
         <div class="admin-notice mt-4">
-          <span class="notice-icon-sm">🛡️</span>
+          <span class="notice-icon-sm"><AppIcon name="shield" /></span>
           <span>Akun yang dibuat langsung oleh Admin otomatis berstatus <strong>AKTIF</strong> dan siap digunakan login.</span>
         </div>
       </form>
@@ -718,7 +723,7 @@ async function handleConfirmResetPassword() {
             <span class="text-xs text-muted">Username (Tidak dapat diubah):</span>
             <div class="font-bold text-navy">@{{ editForm.username }}</div>
           </div>
-          <span class="badge badge-info badge-sm">{{ editForm.role.toUpperCase() }}</span>
+          <span class="badge badge-teal badge-sm">{{ editForm.role.toUpperCase() }}</span>
         </div>
 
         <div class="form-grid">
@@ -779,7 +784,7 @@ async function handleConfirmResetPassword() {
           class="confirm-icon-box"
           :class="userToToggle.status === 'ACTIVE' ? 'danger-icon-box' : 'success-icon-box'"
         >
-          {{ userToToggle.status === 'ACTIVE' ? '⏸️' : '▶️' }}
+          <AppIcon :name="userToToggle.status === 'ACTIVE' ? 'pause' : 'play'" :size="24" />
         </div>
 
         <h4 class="confirm-title">
@@ -792,10 +797,10 @@ async function handleConfirmResetPassword() {
 
         <div class="status-warning-box text-sm">
           <template v-if="userToToggle.status === 'ACTIVE'">
-            ⚠️ <strong>Perhatian:</strong> Pengguna tidak akan dapat masuk ke sistem. Seluruh data historis transaksi dan pesanan tetap aman tersimpan.
+            <AppIcon name="alert-triangle" /> <strong>Perhatian:</strong> Pengguna tidak akan dapat masuk ke sistem. Seluruh data historis transaksi dan pesanan tetap aman tersimpan.
           </template>
           <template v-else>
-            ✅ <strong>Informasi:</strong> Pengguna akan dapat segera masuk kembali ke sistem menggunakan kredensial yang tersimpan.
+            <AppIcon name="check-circle" /> <strong>Informasi:</strong> Pengguna akan dapat segera masuk kembali ke sistem menggunakan kredensial yang tersimpan.
           </template>
         </div>
       </div>
@@ -1009,8 +1014,8 @@ async function handleConfirmResetPassword() {
 }
 
 .tab-btn.is-active .tab-badge {
-  background-color: #e0f2fe;
-  color: var(--color-primary);
+  background-color: var(--color-primary-100);
+  color: var(--color-primary-700);
 }
 
 /* Toolbar */
@@ -1229,9 +1234,9 @@ async function handleConfirmResetPassword() {
 }
 
 .role-pill.is-selected {
-  border-color: var(--color-primary);
-  background-color: #e0f2fe;
-  color: var(--color-primary);
+  border-color: var(--color-primary-600);
+  background-color: var(--color-primary-50);
+  color: var(--color-primary-700);
   font-weight: 600;
 }
 

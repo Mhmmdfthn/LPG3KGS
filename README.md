@@ -71,3 +71,14 @@ pg_restore --dbname=$env:RESTORE_DATABASE_URL --no-owner lpg-backup.dump
 Uji restore sebelum rilis: cocokkan jumlah orders/sales/payments, total piutang, saldo stok, serta histori. Jadwal, retensi, RPO/RTO, dan hasil dry run harus ditetapkan/dicatat pemilik hosting. Artefak backup berisi kontak usaha: simpan di storage terbatas, di luar repositori. Untuk maintenance berkala, hapus sesi kedaluwarsa dan bucket `auth_limits` yang `reset_at`-nya sudah lewat; simpan idempotency key selama transaksi masih dapat di-retry.
 
 Backend tidak mengumpulkan NIK/KTP dan tidak terhubung ke MAP, payment gateway atau WhatsApp. Asumsi operasional yang belum diputuskan pemilik tetap tercatat di [dokumentasi](docs/backend-api.md#asumsi-operasional).
+
+## Kredit Foto Produk
+
+Foto di `public/images` disimpan lokal agar aplikasi tidak bergantung pada layanan pihak ketiga:
+
+- `gas-3kg.jpg` — [*Gas Elpiji 3 Kg Buat Masak Di Indonesia*](https://commons.wikimedia.org/wiki/File:Gas_Elpiji_3_Kg_Buat_Masak_Di_Indonesia.jpg) oleh SATELIT BM, CC BY-SA 4.0.
+- `bright-gas-12kg.jpg` — [*Bright Gas Elpiji 12 Kg*](https://commons.wikimedia.org/wiki/File:Bright_Gas_Elpiji_12_Kg.jpg) oleh SATELITBM, CC BY-SA 4.0.
+- `bright-gas-5-5kg.jpg` — foto produk tabung Bright Gas 5,5 kg pink yang diminta langsung oleh pemilik proyek, diambil dari [hasil pencarian gambar Bing](https://sl.bing.net/elZWc2O4QOO) yang mengarah ke listing [Shopee BESTO Electronic](https://cf.shopee.co.id/file/45bdbe45db6510792d2f6aca75c07f5c). Ini menggantikan foto lama yang merupakan tabung 12 kg yang diwarnai ulang. Hak cipta foto tetap pada penjual/toko asal; gunakan hanya untuk keperluan demo/tugas atau ganti dengan foto berlisensi bila dipakai komersial.
+- `hero-pangkalan.jpg` — tangkapan layar Google Maps Street View dari lokasi pangkalan yang sebenarnya, disediakan oleh pemilik proyek. Gambar Street View berhak cipta Google dan/atau fotografernya; gunakan hanya untuk keperluan demo/tugas atau ganti dengan foto milik sendiri berlisensi bila aplikasi dipakai komersial.
+
+Dua foto (`gas-3kg.jpg` dan `bright-gas-12kg.jpg`) dari Wikimedia Commons bersifat CC BY-SA 4.0; sertakan atribusi dan tautan `https://creativecommons.org/licenses/by-sa/4.0/` jika aplikasi didistribusikan ulang dengan foto termodifikasi. Foto Bright Gas 5,5 kg berasal dari listing Shopee dan foto hero berasal dari Google Maps Street View; keduanya sebaiknya diganti dengan foto milik sendiri atau foto berlisensi bila aplikasi dipakai untuk keperluan komersial.

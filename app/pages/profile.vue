@@ -119,13 +119,16 @@ function handleLogout() {
     <div v-if="currentUser" class="profile-page">
       <div class="profile-top-bar mb-6">
         <div>
-          <h1 class="page-heading">Profil Akun & Keamanan (PG-28)</h1>
+          <div class="mb-2">
+            <span class="badge badge-emerald">Akun Pangkalan LPG</span>
+          </div>
+          <h1 class="page-heading">Profil Akun &amp; Keamanan</h1>
           <p class="page-subheading">Informasi identitas akun terdaftar dan pengelolaan keamanan akses sistem.</p>
         </div>
 
         <div class="top-actions">
           <BaseButton variant="danger" size="sm" @click="isLogoutModalOpen = true">
-            🚪 Keluar Akun
+            <AppIcon name="logout" /> Keluar Akun
           </BaseButton>
         </div>
       </div>
@@ -140,7 +143,7 @@ function handleLogout() {
               size="sm"
               @click="isEditingProfile = true"
             >
-              ✏️ Edit
+              <AppIcon name="edit" /> Edit
             </BaseButton>
           </template>
 
@@ -214,7 +217,7 @@ function handleLogout() {
         <BaseCard title="Ubah Kata Sandi Akun" subtitle="Perbarui kata sandi untuk keamanan akses pangkalan" class="lg-span-2">
           <!-- Password Error Banner -->
           <div v-if="passError" class="pass-error-banner mb-4" role="alert">
-            <span>⚠️</span>
+            <span><AppIcon name="alert-triangle" /></span>
             <span>{{ passError }}</span>
           </div>
 
@@ -301,7 +304,8 @@ function handleLogout() {
 .page-heading {
   font-size: var(--font-size-2xl);
   font-weight: 800;
-  color: var(--color-primary-900);
+  color: #09090B;
+  letter-spacing: -0.02em;
 }
 
 .page-subheading {
@@ -322,7 +326,8 @@ function handleLogout() {
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  background-color: var(--color-primary-700);
+  background-color: #059669;
+  box-shadow: 0 2px 6px rgba(5, 150, 105, 0.25);
   color: #ffffff;
   display: flex;
   align-items: center;

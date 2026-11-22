@@ -98,11 +98,11 @@ function resetFilters() {
   <div class="page-movements">
     <div class="page-header">
       <div>
-        <h1 class="page-title">📜 Riwayat Pergerakan Stok</h1>
+        <h1 class="page-title"><AppIcon name="history" /> Riwayat Pergerakan Stok</h1>
         <p class="page-desc">Catatan perubahan saldo inventaris. Baca-saja.</p>
       </div>
       <NuxtLink to="/staff/inventory">
-        <BaseButton variant="ghost">← Ringkasan Stok</BaseButton>
+        <BaseButton variant="ghost"><AppIcon name="arrow-left" /> Ringkasan Stok</BaseButton>
       </NuxtLink>
     </div>
 
@@ -250,9 +250,9 @@ function resetFilters() {
 .type-badge { display: inline-block; padding: 2px 8px; border-radius: var(--radius-full); font-size: var(--font-size-xs); font-weight: 600; white-space: nowrap; }
 .badge-success { background: #d1fae5; color: #065f46; }
 .badge-warning { background: #fef3c7; color: #92400e; }
-.badge-info { background: #dbeafe; color: #1e40af; }
-.badge-secondary { background: #f3f4f6; color: #374151; }
-.badge-primary { background: #ede9fe; color: #5b21b6; }
+.badge-info { background: var(--color-info-bg); color: var(--color-info); }
+.badge-secondary { background: var(--color-surface-subtle); color: var(--color-text-muted); }
+.badge-primary { background: var(--color-primary-100); color: var(--color-primary-700); }
 .badge-danger { background: #fee2e2; color: #991b1b; }
 .delta-pos { color: var(--color-success); font-weight: 700; }
 .delta-neg { color: var(--color-danger); font-weight: 700; }

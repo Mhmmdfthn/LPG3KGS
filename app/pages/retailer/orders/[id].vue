@@ -23,9 +23,9 @@ const isAuthorized = computed(() => {
 
 // Timeline Status helper
 const statusSteps = [
-  { key: 'MENUNGGU_KONFIRMASI', label: 'Pengajuan', icon: '📝' },
-  { key: 'DIKONFIRMASI', label: 'Dikonfirmasi', icon: '👍' },
-  { key: 'SELESAI', label: 'Selesai', icon: '🎉' }
+  { key: 'MENUNGGU_KONFIRMASI', label: 'Pengajuan', icon: 'clipboard' },
+  { key: 'DIKONFIRMASI', label: 'Dikonfirmasi', icon: 'check-circle' },
+  { key: 'SELESAI', label: 'Selesai', icon: 'check-double' }
 ]
 
 function getStepState(stepKey: string, currentStatus: string) {
@@ -49,7 +49,7 @@ function getStepState(stepKey: string, currentStatus: string) {
     <!-- Breadcrumb / Back Navigation -->
     <div class="nav-back-row">
       <NuxtLink to="/retailer/orders" class="back-link">
-        ← Kembali ke Daftar Pesanan
+        <AppIcon name="arrow-left" /> Kembali ke Daftar Pesanan
       </NuxtLink>
     </div>
 
@@ -87,21 +87,21 @@ function getStepState(stepKey: string, currentStatus: string) {
 
           <!-- Alert Khusus Status Ditolak / Dibatalkan -->
           <div v-if="order.status === 'DITOLAK'" class="rejection-alert">
-            <div class="alert-title">❌ Pesanan Ditolak oleh Pangkalan</div>
+            <div class="alert-title"><AppIcon name="x-circle" /> Pesanan Ditolak oleh Pangkalan</div>
             <p class="alert-reason">
               <strong>Alasan:</strong> {{ order.rejection_reason || 'Tidak ada alasan khusus yang dicantumkan.' }}
             </p>
           </div>
 
           <div v-if="order.status === 'DIBATALKAN'" class="cancellation-alert">
-            <div class="alert-title">⚠️ Pesanan Dibatalkan</div>
+            <div class="alert-title"><AppIcon name="alert-triangle" /> Pesanan Dibatalkan</div>
             <p class="alert-reason">
               <strong>Alasan:</strong> {{ order.cancellation_reason || 'Pesanan dibatalkan oleh pihak pangkalan.' }}
             </p>
           </div>
 
           <div v-if="order.status === 'SELESAI' && order.sale_number" class="sale-completed-banner">
-            <span class="sale-icon">🧾</span>
+            <span class="sale-icon"><AppIcon name="receipt" /></span>
             <div>
               <div class="sale-lbl">Nomor Penjualan Resmi:</div>
               <strong class="sale-val">{{ order.sale_number }}</strong>
@@ -116,8 +116,8 @@ function getStepState(stepKey: string, currentStatus: string) {
               :class="['stepper-item', getStepState(step.key, order.status)]"
             >
               <div class="step-circle">
-                <span v-if="getStepState(step.key, order.status) === 'completed'">✓</span>
-                <span v-else>{{ step.icon }}</span>
+                <span v-if="getStepState(step.key, order.status) === 'completed'"><AppIcon name="check" /></span>
+                <span v-else><AppIcon :name="step.icon" /></span>
               </div>
               <span class="step-label">{{ step.label }}</span>
             </div>
@@ -252,7 +252,7 @@ function getStepState(stepKey: string, currentStatus: string) {
 
           <!-- Guidance Note -->
           <div class="guidance-box">
-            <p class="guidance-title">ℹ️ Catatan Pengambilan Tabung:</p>
+            <p class="guidance-title"><AppIcon name="info" /> Catatan Pengambilan Tabung:</p>
             <p class="guidance-text">
               Serah-terima tabung gas dilakukan langsung di pangkalan resmi. Pastikan membawa tabung
               kosong dalam jumlah yang cukup saat pengambilan barang.
@@ -446,24 +446,24 @@ function getStepState(stepKey: string, currentStatus: string) {
 
 /* Alerts */
 .rejection-alert {
-  background-color: #fee2e2;
-  border-left: 4px solid var(--color-danger);
+  background-color: var(--color-danger-bg);
+  border-left: 3px solid var(--color-danger);
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-md);
-  color: #991b1b;
+  color: var(--color-danger);
 }
 
 .cancellation-alert {
-  background-color: #f3f4f6;
-  border-left: 4px solid var(--color-text-subtle);
+  background-color: var(--color-surface-subtle);
+  border-left: 3px solid var(--color-border-dark);
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-md);
   color: var(--color-text);
 }
 
 .sale-completed-banner {
-  background-color: #ecfdf5;
-  border: 1px solid #a7f3d0;
+  background-color: var(--color-success-bg);
+  border: 1px solid var(--color-success-border);
   border-left: 4px solid var(--color-success);
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-md);
@@ -485,7 +485,7 @@ function getStepState(stepKey: string, currentStatus: string) {
 
 .sale-val {
   font-size: var(--font-size-sm);
-  color: #065f46;
+  color: var(--color-primary-800);
 }
 
 .alert-title {
@@ -749,8 +749,8 @@ function getStepState(stepKey: string, currentStatus: string) {
 }
 
 .guidance-box {
-  background-color: #eff6ff;
-  border: 1px solid #bfdbfe;
+  background-color: var(--color-primary-50);
+  border: 1px solid var(--color-primary-200);
   border-radius: var(--radius-md);
   padding: var(--space-3);
   margin-top: var(--space-4);
@@ -759,13 +759,13 @@ function getStepState(stepKey: string, currentStatus: string) {
 .guidance-title {
   font-size: var(--font-size-xs);
   font-weight: 700;
-  color: #1e40af;
+  color: var(--color-primary-700);
   margin: 0 0 4px;
 }
 
 .guidance-text {
   font-size: 11px;
-  color: #1e3a8a;
+  color: var(--color-primary-800);
   line-height: 1.4;
   margin: 0;
 }

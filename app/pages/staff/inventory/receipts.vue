@@ -105,11 +105,11 @@ function parsePosInt(e: Event): number {
   <div class="page-receipts">
     <div class="page-header">
       <div>
-        <h1 class="page-title">🚚 Catat Penerimaan Pasokan</h1>
+        <h1 class="page-title"><AppIcon name="truck" /> Catat Penerimaan Pasokan</h1>
         <p class="page-desc">Catat tabung penuh yang diterima dan tabung kosong yang dikirim ke agen.</p>
       </div>
       <NuxtLink to="/staff/inventory">
-        <BaseButton variant="ghost">← Ringkasan Stok</BaseButton>
+        <BaseButton variant="ghost"><AppIcon name="arrow-left" /> Ringkasan Stok</BaseButton>
       </NuxtLink>
     </div>
 
@@ -179,7 +179,7 @@ function parsePosInt(e: Event): number {
           </div>
         </div>
         <div v-if="(previewEmpty ?? 0) < 0" class="preview-warning">
-          ⚠️ Tabung kosong dikirim melebihi saldo. Kurangi jumlah.
+          <AppIcon name="alert-triangle" /> Tabung kosong dikirim melebihi saldo. Kurangi jumlah.
         </div>
         <p class="preview-note">Tersedia = Penuh − Dialokasikan (min. 0). Tabung kosong bukan stok jual.</p>
       </div>
@@ -199,7 +199,7 @@ function parsePosInt(e: Event): number {
       </template>
       <template #footer>
         <BaseButton variant="secondary" :disabled="isSubmitting" @click="isConfirmOpen = false">Batal</BaseButton>
-        <BaseButton variant="primary" :loading="isSubmitting" @click="handleConfirm">✅ Konfirmasi & Simpan</BaseButton>
+        <BaseButton variant="primary" :loading="isSubmitting" @click="handleConfirm"><AppIcon name="check-circle" /> Konfirmasi & Simpan</BaseButton>
       </template>
     </BaseModal>
   </div>

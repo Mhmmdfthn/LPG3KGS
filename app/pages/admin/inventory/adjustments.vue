@@ -161,17 +161,17 @@ function deltaCls(val: number): string {
     <!-- Header -->
     <div class="page-header">
       <div>
-        <h1 class="page-title">⚙️ Koreksi Stok Fisik</h1>
+        <h1 class="page-title"><AppIcon name="settings" size="22" /> Koreksi Stok Fisik</h1>
         <p class="page-desc">Koreksi saldo inventaris berdasarkan penghitungan fisik. Hanya Admin.</p>
       </div>
       <NuxtLink to="/admin/inventory">
-        <BaseButton variant="ghost">← Ringkasan Stok</BaseButton>
+        <BaseButton variant="ghost"><AppIcon name="arrow-left" /> Ringkasan Stok</BaseButton>
       </NuxtLink>
     </div>
 
     <!-- Warning Banner -->
     <div class="warning-banner">
-      ⚠️ <strong>Perhatian:</strong> Koreksi stok adalah tindakan sensitif yang langsung mengubah saldo inventaris.
+      <AppIcon name="alert-triangle" /> <strong>Perhatian:</strong> Koreksi stok adalah tindakan sensitif yang langsung mengubah saldo inventaris.
       Pastikan penghitungan fisik sudah selesai sebelum mencatat koreksi. Setiap perubahan akan dicatat dalam riwayat pergerakan stok.
     </div>
 
@@ -282,7 +282,7 @@ function deltaCls(val: number): string {
             :disabled="!selectedProductId"
             @click="handlePreviewSubmit"
           >
-            ⚙️ Tinjau & Konfirmasi Koreksi
+            <AppIcon name="settings" /> Tinjau & Konfirmasi Koreksi
           </BaseButton>
         </div>
       </div>
@@ -304,7 +304,7 @@ function deltaCls(val: number): string {
             <span :class="deltaCls(fullDelta)">{{ formatDeltaDisplay(fullDelta) }}</span>
             <span :class="['preview-after', (previewFull ?? 0) < 0 ? 'qty-low' : 'qty-full']">
               {{ formatQuantity(Math.max(0, previewFull ?? 0)) }}
-              <span v-if="(previewFull ?? 0) < 0" class="neg-warn">⛔ Negatif!</span>
+              <span v-if="(previewFull ?? 0) < 0" class="neg-warn"><AppIcon name="ban" /> Negatif!</span>
             </span>
           </div>
           <div class="preview-row">
@@ -313,7 +313,7 @@ function deltaCls(val: number): string {
             <span :class="deltaCls(emptyDelta)">{{ formatDeltaDisplay(emptyDelta) }}</span>
             <span :class="['preview-after', (previewEmpty ?? 0) < 0 ? 'qty-low' : 'qty-empty']">
               {{ formatQuantity(Math.max(0, previewEmpty ?? 0)) }}
-              <span v-if="(previewEmpty ?? 0) < 0" class="neg-warn">⛔ Negatif!</span>
+              <span v-if="(previewEmpty ?? 0) < 0" class="neg-warn"><AppIcon name="ban" /> Negatif!</span>
             </span>
           </div>
           <div class="preview-row preview-row-divider">
@@ -325,14 +325,14 @@ function deltaCls(val: number): string {
           <div class="preview-row preview-highlight">
             <span class="preview-item-label">Tersedia</span>
             <span>{{ formatQuantity(selectedBalance.available_qty) }}</span>
-            <span>→</span>
+            <AppIcon name="arrow-right" size="16" />
             <span class="preview-after qty-available">{{ formatQuantity(previewAvailable ?? 0) }}</span>
           </div>
         </div>
 
         <!-- Peringatan saldo negatif -->
         <div v-if="isPreviewNegative" class="preview-error">
-          ⛔ <strong>Koreksi tidak dapat disimpan.</strong>
+          <AppIcon name="ban" /> <strong>Koreksi tidak dapat disimpan.</strong>
           Delta menyebabkan saldo negatif. Sesuaikan nilai delta.
         </div>
 
@@ -353,7 +353,7 @@ function deltaCls(val: number): string {
       <template #body>
         <div v-if="selectedProduct && selectedBalance" class="confirm-body">
           <div class="confirm-warning">
-            ⚠️ Tindakan ini akan langsung mengubah saldo inventaris dan tidak dapat dibatalkan.
+            <AppIcon name="alert-triangle" /> Tindakan ini akan langsung mengubah saldo inventaris dan tidak dapat dibatalkan.
             Pastikan data sudah benar.
           </div>
           <div class="confirm-grid">
@@ -398,7 +398,7 @@ function deltaCls(val: number): string {
           Batal
         </BaseButton>
         <BaseButton variant="danger" :loading="isSubmitting" @click="handleConfirm">
-          ⚙️ Simpan Koreksi
+          <AppIcon name="settings" /> Simpan Koreksi
         </BaseButton>
       </template>
     </BaseModal>
@@ -409,13 +409,13 @@ function deltaCls(val: number): string {
 .page-adjustments { display: flex; flex-direction: column; gap: var(--space-5); }
 .page-header { display: flex; flex-direction: column; gap: var(--space-3); }
 @media (min-width: 640px) { .page-header { flex-direction: row; justify-content: space-between; align-items: flex-start; } }
-.page-title { font-size: var(--font-size-xl); font-weight: 700; color: var(--color-text); margin: 0; }
+.page-title { font-size: var(--font-size-2xl); font-weight: 800; color: #09090B; letter-spacing: -0.02em; margin: 0; }
 .page-desc { font-size: var(--font-size-sm); color: var(--color-text-muted); margin: 0; }
 
 .warning-banner {
-  background: #fef3c7;
-  border: 1px solid var(--color-warning);
-  border-radius: var(--radius-md);
+  background: #FEF3C7;
+  border: 1px solid #FDE68A;
+  border-radius: var(--radius-lg);
   padding: var(--space-3) var(--space-4);
   font-size: var(--font-size-sm);
   color: #92400e;
@@ -429,9 +429,10 @@ function deltaCls(val: number): string {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   padding: var(--space-5);
+  box-shadow: var(--shadow-xs);
   flex: 1 1 0;
 }
-.panel-title { font-size: var(--font-size-md); font-weight: 700; margin: 0 0 var(--space-4); }
+.panel-title { font-size: var(--font-size-md); font-weight: 700; color: #09090B; margin: 0 0 var(--space-4); }
 
 .field-group { display: flex; flex-direction: column; gap: var(--space-1); margin-bottom: var(--space-4); }
 .field-label { font-size: var(--font-size-sm); font-weight: 600; color: var(--color-text); }
@@ -444,8 +445,13 @@ function deltaCls(val: number): string {
   background: var(--color-surface);
   width: 100%;
   box-sizing: border-box;
+  transition: all var(--transition-fast);
 }
-.field-select:focus, .field-input:focus, .field-textarea:focus { border-color: var(--color-primary-700); outline: none; }
+.field-select:focus, .field-input:focus, .field-textarea:focus {
+  border-color: #059669;
+  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15);
+  outline: none;
+}
 .has-error { border-color: var(--color-danger) !important; }
 .field-hint { font-size: var(--font-size-xs); color: var(--color-text-muted); margin: 0; }
 .error-msg { font-size: var(--font-size-xs); color: var(--color-danger); font-weight: 600; margin: 0; }
