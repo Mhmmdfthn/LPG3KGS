@@ -98,14 +98,16 @@ Jangan menandai integrasi API berhasil jika fitur masih memakai mock data.
 
 ### Pengecer — Katalog
 - [ ] Hanya produk aktif yang dapat dipesan.
-- [ ] Nama dan ukuran produk jelas.
-- [ ] Harga menggunakan format Rupiah.
+- [x] Nama dan ukuran produk jelas.
+- [x] Harga menggunakan format Rupiah.
 - [ ] Stok tersedia berasal dari backend dan memperhitungkan alokasi.
 - [ ] Stok kosong tidak digabungkan dengan stok penuh.
 - [ ] Produk dengan stok tersedia 0 tidak dapat ditambahkan.
-- [ ] Jumlah yang dipilih berupa bilangan bulat positif.
-- [ ] Katalog nyaman digunakan pada ponsel.
+- [x] Jumlah yang dipilih berupa bilangan bulat positif.
+- [x] Katalog nyaman digunakan pada ponsel.
 - [ ] Error dan empty state tersedia.
+
+> Catatan 2026-11-30: carousel katalog saat ini memakai 4 banner. Pemilik memutuskan mempertahankan 4 banner. Konten banner masih dummy dan belum diselaraskan dengan katalog (mis. HET Rp18.000 vs harga katalog Rp19.000, serta regulator/kompor yang tidak dijual) selama tahap pengembangan.
 
 ## 7. Persediaan/stok
 
@@ -247,9 +249,9 @@ Jangan menandai integrasi API berhasil jika fitur masih memakai mock data.
 
 ## 14. UI, responsivitas, dan aksesibilitas
 
-- [ ] Tampilan diuji di viewport ponsel 360–430 px.
+- [x] Tampilan diuji di viewport ponsel 360–430 px.
 - [ ] Tampilan diuji di tablet dan desktop.
-- [ ] Tidak ada scroll horizontal yang menghalangi alur utama.
+- [x] Tidak ada scroll horizontal yang menghalangi alur utama.
 - [ ] Tabel kompleks punya tampilan mobile yang dapat digunakan.
 - [ ] Tombol dan area sentuh nyaman digunakan di ponsel.
 - [ ] Fokus keyboard terlihat.
@@ -257,7 +259,7 @@ Jangan menandai integrasi API berhasil jika fitur masih memakai mock data.
 - [ ] Status tidak hanya dibedakan melalui warna.
 - [ ] Kontras dan ukuran teks dapat dibaca.
 - [ ] Loading, empty, error, success, dan disabled states konsisten.
-- [ ] Format Rupiah dan kuantitas konsisten.
+- [x] Format Rupiah dan kuantitas konsisten.
 - [ ] Tanggal/waktu memakai zona operasional yang disepakati.
 
 ## 15. Integrasi dan ketahanan jaringan
@@ -274,22 +276,23 @@ Jangan menandai integrasi API berhasil jika fitur masih memakai mock data.
 
 ## 16. Build dan verifikasi akhir
 
-- [ ] Script lint yang tersedia berhasil.
-- [ ] Type-check yang tersedia berhasil.
-- [ ] Unit/component test yang tersedia berhasil.
-- [ ] Build produksi berhasil.
-- [ ] Browser console tidak menunjukkan error kritis.
+- [ ] Script lint yang tersedia berhasil. *(tidak ada script lint di `package.json`)*
+- [x] Type-check yang tersedia berhasil.
+- [x] Unit/component test yang tersedia berhasil. *(31 pass, 2 skipped)*
+- [x] Build produksi berhasil.
+- [x] Browser console tidak menunjukkan error kritis. *(halaman katalog)*
 - [ ] Alur inti diuji end-to-end untuk tiga role.
 - [ ] Tes otorisasi backend untuk role dan ownership dijalankan/dikonfirmasi.
-- [ ] Tidak ada perubahan backend/database tanpa izin.
-- [ ] Daftar bug/blocker tersisa didokumentasikan.
-- [ ] Status checklist diperbarui berdasarkan pengujian nyata.
+- [x] Tidak ada perubahan backend/database tanpa izin.
+- [x] Daftar bug/blocker tersisa didokumentasikan.
+- [x] Status checklist diperbarui berdasarkan pengujian nyata.
 
 ## 17. Catatan hasil pengujian
 
 | Tanggal | Penguji | Halaman/flow | Perangkat/browser | Status | Bukti/link | Catatan |
 |---|---|---|---|---|---|---|
-| — | — | — | — | Belum diuji | — | — |
+| 2026-11-30 | Agent (OpenCode) | `/retailer/catalog`: carousel, dropdown profil, search, filter kategori, stepper keranjang | Chrome headless; viewport 360 px dan 1366 px; dev server dan build produksi | Lulus dengan catatan | `scripts/test-retailer-catalog.mjs` — 63 PASS, 0 FAIL pada dev (port 3000) dan build produksi (port 3100) | Bug dropdown profil (hover lalu klik langsung menutup) diperbaiki di `RetailerHeader.vue`. Carousel 4 banner dipertahankan sesuai keputusan pemilik; konten banner dummy dibiarkan selama pengembangan. Tidak ada error console/server. |
+| 2026-11-30 | Agent (OpenCode) | Build, type-check, dan test yang tersedia | Windows, Node.js | Lulus dengan catatan | `npm.cmd run typecheck`; `npm.cmd run build`; `npm.cmd test` — 31 pass, 2 skipped, 0 fail | Tidak ada script lint. Dua tes backend dilewati karena `TEST_DATABASE_URL` tidak diset. Tidak ada perubahan backend/database. |
 
 ## 18. Kriteria minimum siap demo
 
