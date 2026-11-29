@@ -1,7 +1,11 @@
 const publicPaths = new Set(['/', '/login', '/register', '/registration-pending', '/preview-components'])
 
+function isPublicCatalogPath(path: string) {
+  return path === '/retailer/catalog' || path.startsWith('/retailer/catalog/')
+}
+
 export default defineNuxtRouteMiddleware(async (to) => {
-  if (publicPaths.has(to.path)) return
+  if (publicPaths.has(to.path) || isPublicCatalogPath(to.path)) return
   const { currentUser, refresh } = useAuth()
   const user = currentUser.value || await refresh()
   if (!user) return navigateTo('/login')

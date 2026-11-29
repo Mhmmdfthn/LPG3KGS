@@ -18,6 +18,11 @@ export function formatRupiah(amount: number | string | null | undefined): string
   }).format(numeric).replace(/\s+/g, '')
 }
 
+export function formatSizeKg(sizeKg: number | string | null | undefined): string {
+  if (sizeKg === null || sizeKg === undefined || sizeKg === '') return '-'
+  return `${String(sizeKg).replace('.', ',')} kg`
+}
+
 export function formatQuantity(qty: number | string | null | undefined, unit = 'tabung'): string {
   if (qty === null || qty === undefined || qty === '') return `0 ${unit}`
   const numeric = typeof qty === 'string' ? Number(qty) : qty

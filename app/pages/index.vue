@@ -6,6 +6,7 @@ definePageMeta({
 })
 
 const { currentUser, isLoggedIn, refresh, login, demoLogin, logout } = useAuth()
+const { products: apiProducts, ensureLoaded } = useProducts()
 const { api } = useApi()
 const { showSuccess, showError } = useNotification()
 
@@ -21,6 +22,12 @@ const isLoggingIn = ref(false)
 const loginError = ref('')
 const activeDemoRole = ref('')
 const demoRoles = ref<UserRole[]>(['admin', 'karyawan', 'pengecer'])
+
+async function handleProductClick(sizeKg: number) {
+  await ensureLoaded().catch(() => {})
+  const product = apiProducts.value.find(item => item.active && Number(item.size_kg) === sizeKg)
+  await navigateTo(product ? `/retailer/catalog/${product.id}` : '/retailer/catalog')
+}
 
 // WhatsApp link
 const ownerPhone = '6281234567890'
@@ -106,20 +113,6 @@ function redirectByRole(role?: string) {
   if (role === 'admin') navigateTo('/admin')
   else if (role === 'karyawan') navigateTo('/staff')
   else navigateTo('/retailer')
-}
-
-function handleProductClick() {
-  if (isLoggedIn.value) {
-    if (currentUser.value?.role === 'pengecer') {
-      navigateTo('/retailer/catalog')
-    } else if (currentUser.value?.role === 'admin') {
-      navigateTo('/admin/inventory')
-    } else if (currentUser.value?.role === 'karyawan') {
-      navigateTo('/staff/inventory')
-    }
-  } else {
-    openLoginModal()
-  }
 }
 
 function openLoginModal() {
@@ -210,6 +203,7 @@ function handleHeroImageError(event: Event) {
 const products = [
   {
     id: 1,
+    sizeKg: 3,
     name: 'LPG 3 kg',
     shortLabel: '3 KG',
     category: 'Subsidi',
@@ -220,6 +214,7 @@ const products = [
   },
   {
     id: 2,
+    sizeKg: 5.5,
     name: 'Bright Gas 5,5 kg',
     shortLabel: '5,5 KG',
     category: 'Non-Subsidi',
@@ -230,6 +225,7 @@ const products = [
   },
   {
     id: 3,
+    sizeKg: 12,
     name: 'Bright Gas 12 kg',
     shortLabel: '12 KG',
     category: 'Non-Subsidi',
@@ -515,6 +511,11 @@ const orderSteps = [
             :key="product.id"
             class="product-card anim-enter"
             :style="{ '--stagger-index': pIdx }"
+            role="link"
+            tabindex="0"
+            :aria-label="`Lihat detail ${product.name}`"
+            @click="handleProductClick(product.sizeKg)"
+            @keydown.enter="handleProductClick(product.sizeKg)"
           >
             <div>
               <div class="product-thumb-wrap">
@@ -536,20 +537,13 @@ const orderSteps = [
                     {{ product.shortLabel }}
                   </span>
                 </div>
-                <p class="product-desc">{{ product.description }}</p>
+                <p class="product-desc">{{ product.category }} · Login untuk melihat detail produk.</p>
               </div>
             </div>
 
             <div class="product-card-footer">
               <span class="product-footer-label">Alokasi Pengecer</span>
-              <button
-                type="button"
-                class="product-action-btn"
-                @click="handleProductClick"
-              >
-                <span>Cek Ketersediaan</span>
-                <AppIcon name="arrow-right" class="arrow-right" size="15" />
-              </button>
+              <span class="product-login-note">Login untuk melihat detail produk</span>
             </div>
           </div>
         </div>
@@ -1813,6 +1807,12 @@ const orderSteps = [
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  cursor: pointer;
+}
+
+.product-card:focus-visible {
+  outline: 3px solid rgba(5, 150, 105, 0.28);
+  outline-offset: 2px;
 }
 
 .product-card:hover {
@@ -1937,31 +1937,12 @@ const orderSteps = [
   color: #A1A1AA;
 }
 
-.product-action-btn {
+.product-login-note {
   font-size: 12px;
-  font-weight: 700;
-  color: #09090B;
-  background: none;
-  border: none;
-  cursor: pointer;
+  font-weight: 600;
+  color: #71717A;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  transition: color 150ms ease;
-  min-height: 32px;
-}
-
-.product-card:hover .product-action-btn {
-  color: #059669;
-}
-
-.arrow-right {
-  font-size: 12px;
-  transition: transform 150ms ease;
-}
-
-.product-action-btn:hover .arrow-right {
-  transform: translateX(2px);
 }
 
 /* ==========================================================================

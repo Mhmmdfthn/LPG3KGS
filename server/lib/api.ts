@@ -9,6 +9,7 @@ import * as accounts from '../services/accounts'
 import * as stock from '../services/inventory'
 import * as commerce from '../services/commerce'
 import * as queries from '../services/queries'
+import * as feedback from '../services/feedback'
 
 export interface BackendConfig { appOrigin: string; sessionHours: number; secureCookies: boolean; demoLogin?: boolean }
 type Context = { event: H3Event; actor: Actor; user: Row; token: string; params: Record<string,string>; body: any; filters: v.Filters; key: string }
@@ -84,9 +85,16 @@ export function createBackend(db: Database, config: BackendConfig) {
   }
   route({ method:'GET',path:'/retailers/pending',roles:['admin'],filters:true,handle:c => queries.accounts(db,'pengecer',c.filters,true) })
   route({ method:'PATCH',path:'/retailers/:id/approval',roles:['admin'],schema:z.object({ approved:z.boolean(),reason:v.reason.optional() }).strict().refine(b => b.approved || !!b.reason,'Alasan penolakan wajib diisi.'),handle:c => accounts.approveAccount(db,c.actor,c.params.id!,c.body.approved,c.body.reason) })
-  route({ method:'GET',path:'/products',roles:all,filters:true,handle:c => queries.catalog(db,c.actor,c.filters) })
+  // Detail katalog boleh dibaca tamu; aksi pemesanan tetap dilindungi oleh role pengecer.
+  route({ method:'GET',path:'/products',public:true,filters:true,handle:c => queries.catalog(db,c.actor ?? { id:'', role:'pengecer' },c.filters) })
   route({ method:'POST',path:'/products',roles:['admin'],schema:v.product,handle:c => stock.createProduct(db,c.actor,c.body) })
   route({ method:'PATCH',path:'/products/:id',roles:['admin'],schema:v.productPatch,handle:c => stock.updateProduct(db,c.actor,c.params.id!,c.body) })
+  route({ method:'GET',path:'/products/:id/reviews',public:true,handle:c => feedback.productReviews(db,c.params.id!,c.actor) })
+  critical('POST','/products/:id/reviews',['pengecer'],v.reviewBody,(tx,c) => feedback.saveReview(tx,c.actor,c.params.id!,c.body))
+  critical('POST','/complaints',['pengecer'],v.complaintBody,(tx,c) => feedback.createComplaint(tx,c.actor,c.body))
+  route({ method:'GET',path:'/complaints',roles:internal,filters:true,handle:c => feedback.complaints(db,c.filters) })
+  route({ method:'GET',path:'/complaints/my',roles:['pengecer'],filters:true,handle:c => feedback.complaints(db,c.filters,c.actor) })
+  critical('PATCH','/complaints/:id',['admin'],v.complaintStatus,(tx,c) => feedback.updateComplaint(tx,c.actor,c.params.id!,c.body))
   route({ method:'GET',path:'/inventory',roles:internal,filters:true,handle:c => queries.catalog(db,c.actor,c.filters,true) })
   route({ method:'GET',path:'/stock-movements',roles:internal,filters:true,handle:c => queries.movements(db,c.filters) })
   critical('POST','/stock-receipts',internal,v.receipt,(tx,c) => stock.receiveStock(tx,c.actor,c.body))
@@ -149,11 +157,30 @@ export function createBackend(db: Database, config: BackendConfig) {
         ctx.user = await auth.authenticate(db,ctx.token)
         ctx.actor = { id:ctx.user.id,role:ctx.user.role }
         allow(ctx.actor,matched.roles ?? [])
+      } else {
+        // Route publik tetap boleh memanfaatkan sesi aktif (misalnya agar admin
+        // tetap melihat produk nonaktif), tetapi tidak mewajibkan sesi.
+        const authorization = getHeader(event,'authorization')
+        const bearer = authorization?.match(/^Bearer ([A-Za-z0-9_-]{43})$/)?.[1]
+        const cookie = getCookie(event,'lpg_session')
+        const token = bearer ?? cookie
+        if (authorization && !bearer) fail(401,'Token tidak valid.')
+        if (token) {
+          try {
+            ctx.token = token
+            ctx.user = await auth.authenticate(db,token)
+            ctx.actor = { id:ctx.user.id,role:ctx.user.role }
+          } catch {
+            // Pengunjung anonim tetap dapat membaca route publik bila sesi lama
+            // sudah kedaluwarsa atau dicabut.
+            ctx.token = ''
+          }
+        }
       }
       if (params.id) v.uuid.parse(params.id)
       if (matched.filters) {
         ctx.filters = v.filters.parse(getQuery(event))
-        if (ctx.actor.role === 'pengecer' && ctx.filters.retailer_id && ctx.filters.retailer_id !== ctx.actor.id) fail(403,'Anda hanya dapat mengakses data sendiri.')
+        if (ctx.actor?.role === 'pengecer' && ctx.filters.retailer_id && ctx.filters.retailer_id !== ctx.actor.id) fail(403,'Anda hanya dapat mengakses data sendiri.')
       }
       if (matched.schema) {
         const length = Number(getHeader(event,'content-length') || '0')

@@ -9,6 +9,7 @@ definePageMeta({
 const { products } = useProducts()
 const { cartCount, cartTotal, addToCart, getProductAvailableQty } = useOrders()
 const { showSuccess, showError } = useNotification()
+const { getVisual, handleImageError } = useProductVisuals()
 
 // ─── Filter & Search ──────────────────────────────────────────────
 const searchQuery = ref('')
@@ -20,76 +21,6 @@ const sizeOptions = [
   { key: '5.5', label: '5,5 kg' },
   { key: '12', label: '12 kg' }
 ] as const
-
-// ─── Visual produk mengikuti katalog landing page ────────────────
-// Model Product belum punya field gambar/deskripsi, jadi visual
-// diturunkan dari ukuran tabung agar konsisten dengan landing page.
-interface ProductVisual {
-  shortLabel: string
-  category: string
-  image: string
-  fallback: string
-  badgeClass: string
-  iconBgClass: string
-  description: string
-}
-
-const fallbackSvgs: Record<string, string> = {
-  '3 KG': 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400"><rect width="600" height="400" fill="%23059669"/><text x="50%" y="45%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="28" fill="%23ffffff">LPG 3 kg (Melon)</text><text x="50%" y="60%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="16" fill="%23A7F3D0">Distribusi Resmi Subsidi</text></svg>',
-  '5,5 KG': 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400"><rect width="600" height="400" fill="%23DB2777"/><text x="50%" y="45%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="28" fill="%23ffffff">Bright Gas 5,5 kg</text><text x="50%" y="60%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="16" fill="%23FBCFE8">Non-Subsidi Katup Ganda</text></svg>',
-  '12 KG': 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400"><rect width="600" height="400" fill="%23E11D48"/><text x="50%" y="45%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="28" fill="%23ffffff">Bright Gas 12 kg</text><text x="50%" y="60%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="16" fill="%23FECDD3">Kapasitas Besar UMKM</text></svg>'
-}
-
-const productVisuals: Record<string, ProductVisual> = {
-  '3': {
-    shortLabel: '3 KG',
-    category: 'Subsidi',
-    image: '/images/gas-3kg.jpg',
-    fallback: fallbackSvgs['3 KG']!,
-    badgeClass: 'badge-emerald',
-    iconBgClass: 'badge-emerald-light',
-    description: 'Tabung gas bersubsidi untuk rumah tangga, usaha mikro, dan mitra pengecer resmi terdaftar.'
-  },
-  '5.5': {
-    shortLabel: '5,5 KG',
-    category: 'Non-Subsidi',
-    image: '/images/bright-gas-5-5kg.jpg',
-    fallback: fallbackSvgs['5,5 KG']!,
-    badgeClass: 'badge-pink',
-    iconBgClass: 'badge-pink-light',
-    description: 'Tabung gas praktis dengan teknologi katup ganda (Double Spindle Valve) yang lebih aman.'
-  },
-  '12': {
-    shortLabel: '12 KG',
-    category: 'Non-Subsidi',
-    image: '/images/bright-gas-12kg.jpg',
-    fallback: fallbackSvgs['12 KG']!,
-    badgeClass: 'badge-rose',
-    iconBgClass: 'badge-rose-light',
-    description: 'Kapasitas besar untuk kebutuhan rumah tangga intensif dan pelaku UMKM kuliner.'
-  }
-}
-
-const defaultVisual: ProductVisual = {
-  shortLabel: 'LPG',
-  category: 'Pangkalan',
-  image: '',
-  fallback: fallbackSvgs['3 KG']!,
-  badgeClass: 'badge-emerald',
-  iconBgClass: 'badge-emerald-light',
-  description: 'Tabung gas LPG resmi pangkalan untuk kebutuhan mitra pengecer.'
-}
-
-function getVisual(sizeKg: number): ProductVisual {
-  return productVisuals[String(sizeKg)] || defaultVisual
-}
-
-function handleImageError(event: Event, product: Product) {
-  const target = event.target as HTMLImageElement | null
-  if (!target || target.dataset.fallbackApplied) return
-  target.dataset.fallbackApplied = 'true'
-  target.src = getVisual(Number(product.size_kg)).fallback
-}
 
 // Hanya tampilkan produk aktif di katalog Pengecer (PRD Rule)
 const catalogProducts = computed(() => {
@@ -152,6 +83,10 @@ function handleAddToCart(product: Product & { available_qty: number }) {
   } catch (e: unknown) {
     showError(e instanceof Error ? e.message : 'Gagal menambahkan ke keranjang.')
   }
+}
+
+function openProduct(productId: string) {
+  navigateTo(`/retailer/catalog/${productId}`)
 }
 </script>
 
@@ -279,20 +214,32 @@ function handleAddToCart(product: Product & { available_qty: number }) {
         :key="prod.id"
         :class="['product-card anim-enter', { 'is-out-of-stock': prod.is_out_of_stock }]"
         :style="{ '--stagger-index': pIdx + 3 }"
+        role="link"
+        tabindex="0"
+        :aria-label="`Buka rincian ${prod.name}`"
+        @click="openProduct(prod.id)"
+        @keydown.enter="openProduct(prod.id)"
       >
         <!-- Gambar + badge -->
         <div class="product-thumb-wrap">
-          <img
-            v-if="prod.visual.image"
-            :src="prod.visual.image"
-            :alt="prod.name"
-            class="product-img"
-            loading="lazy"
-            @error="handleImageError($event, prod)"
-          />
-          <div v-else class="product-img-placeholder" :class="prod.visual.iconBgClass">
-            {{ prod.visual.shortLabel }}
-          </div>
+          <NuxtLink
+            :to="`/retailer/catalog/${prod.id}`"
+            class="product-thumb-link"
+            :aria-label="`Lihat rincian ${prod.name}`"
+            @click.stop
+          >
+            <img
+              v-if="prod.visual.image"
+              :src="prod.visual.image"
+              :alt="prod.name"
+              class="product-img"
+              loading="lazy"
+              @error="handleImageError($event, prod)"
+            />
+            <div v-else class="product-img-placeholder" :class="prod.visual.iconBgClass">
+              {{ prod.visual.shortLabel }}
+            </div>
+          </NuxtLink>
 
           <span
             :class="[
@@ -316,7 +263,9 @@ function handleAddToCart(product: Product & { available_qty: number }) {
         <!-- Informasi produk -->
         <div class="product-info">
           <div class="product-title-row">
-            <h3 class="product-title">{{ prod.name }}</h3>
+            <h3 class="product-title">
+              <NuxtLink :to="`/retailer/catalog/${prod.id}`" @click.stop>{{ prod.name }}</NuxtLink>
+            </h3>
             <span class="product-short-pill" :class="prod.visual.iconBgClass">
               {{ prod.visual.shortLabel }}
             </span>
@@ -340,7 +289,7 @@ function handleAddToCart(product: Product & { available_qty: number }) {
 
         <!-- Footer: kuantitas + keranjang -->
         <div class="product-card-footer">
-          <div v-if="!prod.is_out_of_stock" class="order-controls">
+          <div v-if="!prod.is_out_of_stock" class="order-controls" @click.stop>
             <div class="qty-control">
               <button
                 type="button"
@@ -782,6 +731,12 @@ function handleAddToCart(product: Product & { available_qty: number }) {
   flex-direction: column;
   justify-content: space-between;
   transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+  cursor: pointer;
+}
+
+.product-card:focus-visible {
+  outline: 3px solid rgba(5, 150, 105, 0.28);
+  outline-offset: 2px;
 }
 
 .product-card:hover {
@@ -805,6 +760,12 @@ function handleAddToCart(product: Product & { available_qty: number }) {
   width: 100%;
   background-color: #F4F4F5;
   overflow: hidden;
+}
+
+.product-thumb-link {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 @media (min-width: 1024px) {
@@ -910,6 +871,15 @@ function handleAddToCart(product: Product & { available_qty: number }) {
   font-weight: 700;
   color: #09090B;
   line-height: 1.3;
+}
+
+.product-title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.product-title a:hover {
+  color: #059669;
 }
 
 @media (min-width: 1024px) {

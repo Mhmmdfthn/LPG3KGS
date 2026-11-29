@@ -42,6 +42,16 @@ export const directBody = z.object({
 export const payment = z.object({ amount: rupiah.refine(v => v > 0), method: z.enum(['TUNAI','TRANSFER','LAINNYA']).default('TUNAI'), note: z.string().trim().max(500).optional(), paid_at: z.iso.datetime({ offset: true }).refine(v => Date.parse(v) <= Date.now(), 'Tanggal pembayaran tidak boleh di masa depan.').optional() }).strict()
 export const receipt = z.object({ items: z.array(z.object({ product_id: uuid, full_received: qty, empty_sent: qty }).strict().refine(v => v.full_received + v.empty_sent > 0)).min(1).max(50).refine(uniqueItems), reason }).strict()
 export const adjustment = z.object({ product_id: uuid, full_delta: z.number().int().min(-1_000_000).max(1_000_000), empty_delta: z.number().int().min(-1_000_000).max(1_000_000), reason }).strict().refine(v => v.full_delta !== 0 || v.empty_delta !== 0)
+export const reviewBody = z.object({ rating: z.number().int().min(1).max(5), comment: z.string().trim().max(1000).default('') }).strict()
+export const complaintBody = z.object({
+  product_id: uuid.optional(),
+  subject: z.string().trim().min(3).max(160),
+  message: z.string().trim().min(10).max(2000),
+}).strict()
+export const complaintStatus = z.object({
+  status: z.enum(['BARU','DIPROSES','SELESAI']),
+  note: z.string().trim().max(1000).optional(),
+}).strict()
 const date = z.iso.date()
 export const filters = z.object({
   page: z.coerce.number().int().min(1).max(1_000_000).default(1),

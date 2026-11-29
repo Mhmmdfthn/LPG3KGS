@@ -34,6 +34,7 @@ const navGroups = [
     title: 'Pesanan & Transaksi',
     items: [
       { label: 'Pesanan Masuk', to: '/admin/orders', icon: 'inbox' },
+      { label: 'Komplain Pelanggan', to: '/admin/complaints', icon: 'chat' },
     ]
   },
 ]

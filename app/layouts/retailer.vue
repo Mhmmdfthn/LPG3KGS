@@ -1,10 +1,16 @@
 <script setup lang="ts">
 const isMobileDrawerOpen = ref(false)
 const { cartCount } = useOrders()
+const route = useRoute()
 
 function closeDrawer() {
   isMobileDrawerOpen.value = false
 }
+
+// Sembunyikan sidebar di halaman detail produk (/retailer/catalog/:id)
+const isProductDetail = computed(() =>
+  /^\/retailer\/catalog\/[^/]+$/.test(route.path)
+)
 
 // Navigasi khusus Pengecer sesuai PG-22 s.d PG-27
 const retailerNavItems = [
@@ -26,7 +32,7 @@ const retailerNavItems = [
 
     <div class="retailer-body">
       <!-- Desktop Sidebar -->
-      <aside class="retailer-sidebar hide-mobile">
+      <aside v-if="!isProductDetail" class="retailer-sidebar hide-mobile">
         <div class="sidebar-title">Menu Pengecer</div>
         <nav class="sidebar-nav">
           <NuxtLink
@@ -44,41 +50,43 @@ const retailerNavItems = [
       </aside>
 
       <!-- Mobile Drawer Backdrop & Sidebar -->
-      <Transition name="drawer-fade">
-        <div
-          v-if="isMobileDrawerOpen"
-          class="drawer-backdrop hide-desktop"
-          @click="closeDrawer"
-        />
-      </Transition>
-
-      <aside
-        :class="['mobile-drawer hide-desktop', { 'is-open': isMobileDrawerOpen }]"
-        aria-label="Menu navigasi mobile pengecer"
-      >
-        <div class="drawer-header">
-          <div class="drawer-brand">
-            <span class="brand-badge">PENGECER</span>
-            <span class="drawer-title">Menu Utama</span>
-          </div>
-          <button type="button" class="drawer-close-btn" @click="closeDrawer"><AppIcon name="x" size="18" /></button>
-        </div>
-
-        <nav class="drawer-nav">
-          <NuxtLink
-            v-for="item in retailerNavItems"
-            :key="item.to"
-            :to="item.to"
-            class="nav-item"
-            active-class="is-active"
-            exact-active-class="is-exact-active"
+      <template v-if="!isProductDetail">
+        <Transition name="drawer-fade">
+          <div
+            v-if="isMobileDrawerOpen"
+            class="drawer-backdrop hide-desktop"
             @click="closeDrawer"
-          >
-            <span class="nav-item-icon"><AppIcon :name="item.icon" size="18" /></span>
-            <span class="nav-item-label">{{ item.label }}</span>
-          </NuxtLink>
-        </nav>
-      </aside>
+          />
+        </Transition>
+
+        <aside
+          :class="['mobile-drawer hide-desktop', { 'is-open': isMobileDrawerOpen }]"
+          aria-label="Menu navigasi mobile pengecer"
+        >
+          <div class="drawer-header">
+            <div class="drawer-brand">
+              <span class="brand-badge">PENGECER</span>
+              <span class="drawer-title">Menu Utama</span>
+            </div>
+            <button type="button" class="drawer-close-btn" @click="closeDrawer"><AppIcon name="x" size="18" /></button>
+          </div>
+
+          <nav class="drawer-nav">
+            <NuxtLink
+              v-for="item in retailerNavItems"
+              :key="item.to"
+              :to="item.to"
+              class="nav-item"
+              active-class="is-active"
+              exact-active-class="is-exact-active"
+              @click="closeDrawer"
+            >
+              <span class="nav-item-icon"><AppIcon :name="item.icon" size="18" /></span>
+              <span class="nav-item-label">{{ item.label }}</span>
+            </NuxtLink>
+          </nav>
+        </aside>
+      </template>
 
       <!-- Main Content Area -->
       <main class="retailer-content">

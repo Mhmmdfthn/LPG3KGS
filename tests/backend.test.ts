@@ -424,6 +424,55 @@ test('demo-roles dan demo-login membuat sesi aktif, audit tercatat, dan 404 jika
     await new Promise<void>(resolve => disabledServer.close(() => resolve()))
   }
 })
+test('ulasan hanya setelah pesanan selesai, satu per produk, dan ringkasan dihitung',async () => {
+  const path = `/products/${product}/reviews`
+  assert.equal((await api('POST',path,'retailer',{ rating:5,comment:'Bagus' })).status,403)
+  assert.equal((await api('POST',path,'staff',{ rating:5,comment:'Bagus' })).status,403)
+  const empty = await ok('GET',path)
+  assert.equal(empty.summary.total,0)
+  assert.equal(empty.can_review,false)
+
+  const a = await order(); await confirm(a.id); await complete(a.id)
+  const mine = await ok('GET',path,'retailer')
+  assert.equal(mine.can_review,true)
+  assert.equal(mine.mine,null)
+  assert.equal((await api('POST',path,'retailer',{ rating:6,comment:'Di luar rentang' })).status,422)
+
+  await ok('POST',path,'retailer',{ rating:4,comment:'Sesuai pesanan.' })
+  await ok('POST',path,'retailer',{ rating:5,comment:'Diperbarui.' })
+  const list = await ok('GET',path,'retailer')
+  assert.equal(list.summary.total,1)
+  assert.equal(list.summary.average,5)
+  assert.equal(list.summary.distribution['5'],1)
+  assert.equal(list.items[0].comment,'Diperbarui.')
+  assert.equal(list.mine.rating,5)
+  assert.equal((await api('POST',path,'other',{ rating:3,comment:'Tidak berhak' })).status,403)
+  assert.equal((await api('GET','/products/'+randomUUID()+'/reviews')).status,404)
+})
+test('komplain pengecer tersimpan dan hanya admin dapat menindaklanjuti',async () => {
+  const body = { product_id:product,subject:'Tabung penyok',message:'Tabung yang saya terima penyok di bagian bawah.' }
+  const created = await ok('POST','/complaints','retailer',body)
+  assert.equal(created.status,'BARU')
+  assert.equal((await api('POST','/complaints','staff',body)).status,403)
+  assert.equal((await api('POST','/complaints','retailer',{ ...body,message:'pendek' })).status,422)
+  assert.equal((await api('GET','/complaints','retailer')).status,403)
+
+  assert.equal((await ok('GET','/complaints/my','retailer')).items.length,1)
+  assert.equal((await ok('GET','/complaints/my','other')).items.length,0)
+  const adminList = await ok('GET','/complaints?status=BARU','admin')
+  assert.equal(adminList.items.length,1)
+  assert.equal(adminList.items[0].user_name,'retailer')
+
+  assert.equal((await api('PATCH','/complaints/'+created.id,'staff',{ status:'DIPROSES' })).status,403)
+  const updated = await ok('PATCH','/complaints/'+created.id,'admin',{ status:'DIPROSES',note:'Dihubungi pengecer.' })
+  assert.equal(updated.status,'DIPROSES')
+  assert.equal(updated.admin_note,'Dihubungi pengecer.')
+  const done = await ok('PATCH','/complaints/'+created.id,'admin',{ status:'SELESAI' })
+  assert.equal(done.admin_note,'Dihubungi pengecer.')
+  assert.equal((await ok('GET','/complaints?status=BARU','admin')).items.length,0)
+  assert.equal((await ok('GET','/complaints?q=penyok','admin')).items.length,1)
+  assert.equal((await ok('GET','/complaints?limit=1','staff')).items.length,1)
+})
 test('PostgreSQL multi-koneksi: dua konfirmasi bersaing tidak overselling', { skip:!process.env.TEST_DATABASE_URL },async () => {
   const a = await order(8), b = await order(8)
   const responses = await Promise.all([api('POST',`/orders/${a.id}/confirm`,'staff',{}),api('POST',`/orders/${b.id}/confirm`,'admin',{})])
