@@ -46,5 +46,9 @@ export function useProductFeedback() {
       api<Review>(`/products/${productId}/reviews`, { method: 'POST', body }),
     submitComplaint: (body: { product_id?: string; subject: string; message: string }) =>
       api<Complaint>('/complaints', { method: 'POST', body }),
+    loadMyComplaints: (page = 1, limit = 20) =>
+      api<{ items: Complaint[]; pagination: { page: number; limit: number; total: number } }>(
+        `/complaints/my?page=${page}&limit=${limit}`,
+      ),
   }
 }

@@ -81,6 +81,10 @@ async function submit() {
           <BaseButton type="submit" variant="primary" :loading="saving">Kirim Komplain</BaseButton>
         </div>
       </form>
+      <NuxtLink to="/retailer/complaints" class="complaint-history-link">
+        Lihat status dan balasan komplain
+        <AppIcon name="arrow-right" size="14" />
+      </NuxtLink>
     </template>
 
     <p v-else class="write-note">
@@ -177,5 +181,20 @@ async function submit() {
 .write-note a {
   color: var(--color-primary-700);
   font-weight: 600;
+}
+
+.complaint-history-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: var(--space-4);
+  color: var(--color-primary-700);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.complaint-history-link:hover {
+  text-decoration: underline;
 }
 </style>

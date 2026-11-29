@@ -122,7 +122,7 @@ async function save() {
           <td class="message-cell">
             <strong>{{ item.subject }}</strong>
             <span class="sub-text">{{ item.message }}</span>
-            <span v-if="item.admin_note" class="admin-note">Catatan admin: {{ item.admin_note }}</span>
+            <span v-if="item.admin_note" class="admin-note">Balasan admin: {{ item.admin_note }}</span>
           </td>
           <td>
             <StatusBadge
@@ -181,14 +181,14 @@ async function save() {
         </div>
 
         <div>
-          <label class="form-label" for="complaint-note">Catatan Admin (opsional)</label>
+          <label class="form-label" for="complaint-note">Balasan untuk Pengecer (opsional)</label>
           <textarea
             id="complaint-note"
             v-model="form.note"
             class="form-textarea"
             rows="3"
             maxlength="1000"
-            placeholder="Tindakan atau jawaban untuk pengecer..."
+            placeholder="Tulis jawaban yang akan dibaca pengecer..."
           />
         </div>
       </div>
