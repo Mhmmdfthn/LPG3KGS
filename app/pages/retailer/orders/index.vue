@@ -6,8 +6,14 @@ definePageMeta({
   layout: 'retailer'
 })
 
-const { orders } = useOrders()
+const { orders, refreshOrders, addToCart, getProductAvailableQty } = useOrders()
+const { products, ensureLoaded } = useProducts()
 const { currentUser } = useAuth()
+const { showSuccess, showWarning } = useNotification()
+
+onMounted(async () => {
+  await Promise.allSettled([ensureLoaded(), refreshOrders()])
+})
 
 // ─── Filter & Search States ───────────────────────────────────────
 const searchQuery = ref('')
@@ -17,7 +23,8 @@ const pageSize = 6
 
 // Pengecer HANYA boleh melihat pesanan miliknya sendiri (PRD Rule)
 const myOrders = computed(() => {
-  const currentRetailerId = currentUser.value?.id ?? 'usr-ret-01'
+  const currentRetailerId = currentUser.value?.id
+  if (!currentRetailerId) return []
   return orders.value.filter(o => o.retailer_id === currentRetailerId)
 })
 
@@ -58,17 +65,57 @@ function formatProductSummary(items: Order['items']): string {
   }
   return `${first.quantity}x ${first.product_name} (+${items.length - 1} produk lain)`
 }
+
+async function handleReorder(order: Order) {
+  await ensureLoaded().catch(() => {})
+  let added = 0
+  let skipped = 0
+  for (const item of order.items) {
+    const prod = products.value.find(p => p.id === item.product_id && p.active)
+    if (!prod) {
+      skipped += 1
+      continue
+    }
+    const available = getProductAvailableQty(prod.id)
+    if (available <= 0) {
+      skipped += 1
+      continue
+    }
+    try {
+      const qtyToAdd = Math.min(item.quantity, available)
+      addToCart(prod, qtyToAdd)
+      added += 1
+    } catch {
+      skipped += 1
+    }
+  }
+  if (added > 0) {
+    showSuccess(
+      skipped > 0
+        ? `${added} produk ditambahkan ke keranjang (${skipped} produk dilewati karena stok terbatas/nonaktif).`
+        : 'Item pesanan berhasil dimasukkan kembali ke keranjang.'
+    )
+    await navigateTo('/retailer/cart')
+  } else {
+    showWarning('Produk pada pesanan ini sedang habis atau sudah tidak aktif di katalog.')
+  }
+}
 </script>
 
 <template>
   <div class="retailer-orders-page">
     <!-- Header -->
     <div class="page-header">
-      <div>
-        <h1 class="page-title"><AppIcon name="package" /> Riwayat Pesanan Saya</h1>
-        <p class="page-desc">
-          Pantau status pengajuan pesanan tabung gas LPG Anda ke pangkalan secara real-time.
-        </p>
+      <div class="page-header-left">
+        <NuxtLink to="/retailer/catalog" class="back-icon-btn" aria-label="Kembali ke Katalog" title="Kembali ke Katalog">
+          <AppIcon name="arrow-left" size="18" />
+        </NuxtLink>
+        <div>
+          <h1 class="page-title"><AppIcon name="package" /> Riwayat Pesanan Saya</h1>
+          <p class="page-desc">
+            Pantau status pengajuan pesanan tabung gas LPG Anda ke pangkalan secara real-time.
+          </p>
+        </div>
       </div>
 
       <NuxtLink to="/retailer/catalog">
@@ -103,7 +150,8 @@ function formatProductSummary(items: Order['items']): string {
             { key: 'MENUNGGU_KONFIRMASI', label: 'Menunggu' },
             { key: 'DIKONFIRMASI', label: 'Dikonfirmasi' },
             { key: 'SELESAI', label: 'Selesai' },
-            { key: 'DITOLAK', label: 'Ditolak' }
+            { key: 'DITOLAK', label: 'Ditolak' },
+            { key: 'DIBATALKAN', label: 'Dibatalkan' }
           ]"
           :key="opt.key"
           :class="['status-chip', { active: statusFilter === opt.key }]"
@@ -179,11 +227,21 @@ function formatProductSummary(items: Order['items']): string {
             <span class="total-amount">{{ formatRupiah(order.total) }}</span>
           </div>
 
-          <NuxtLink :to="`/retailer/orders/${order.id}`">
-            <BaseButton variant="secondary" size="sm">
-              Lihat Rincian <AppIcon name="arrow-right" size="14" />
+          <div class="footer-actions">
+            <BaseButton
+              v-if="order.items.length > 0"
+              variant="ghost"
+              size="sm"
+              @click="handleReorder(order)"
+            >
+              Pesan Lagi
             </BaseButton>
-          </NuxtLink>
+            <NuxtLink :to="`/retailer/orders/${order.id}`">
+              <BaseButton variant="secondary" size="sm">
+                Lihat Rincian <AppIcon name="arrow-right" size="14" />
+              </BaseButton>
+            </NuxtLink>
+          </div>
         </div>
       </div>
     </div>
@@ -216,9 +274,42 @@ function formatProductSummary(items: Order['items']): string {
 @media (min-width: 640px) {
   .page-header {
     flex-direction: row;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
   }
+}
+
+.page-header-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.back-icon-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all var(--transition-fast);
+}
+
+.back-icon-btn:hover {
+  background-color: var(--color-primary-50);
+  border-color: var(--color-primary-600);
+  color: var(--color-primary-700);
+}
+
+.footer-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
 }
 
 .page-title {

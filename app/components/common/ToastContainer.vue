@@ -41,7 +41,7 @@ const { toasts, removeToast } = useNotification()
 <style scoped>
 .toast-viewport {
   position: fixed;
-  top: var(--space-4);
+  bottom: calc(var(--bottom-nav-height) + var(--space-3));
   right: var(--space-4);
   z-index: 2000;
   display: flex;
@@ -50,6 +50,13 @@ const { toasts, removeToast } = useNotification()
   max-width: 400px;
   width: calc(100% - var(--space-8));
   pointer-events: none;
+}
+
+@media (min-width: 768px) {
+  .toast-viewport {
+    bottom: var(--space-5);
+    right: var(--space-5);
+  }
 }
 
 .toast-card {

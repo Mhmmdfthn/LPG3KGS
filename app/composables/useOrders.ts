@@ -289,6 +289,8 @@ export function useOrders() {
     cartCount,
     cartTotal,
     orders,
+    ordersLoaded,
+    refreshOrders,
     addToCart,
     updateCartQty,
     removeFromCart,

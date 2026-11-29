@@ -26,6 +26,7 @@ onMounted(async () => {
 
 const { currentUser } = useAuth()
 const { showSuccess, showError, showWarning } = useNotification()
+const { getVisual, handleImageError } = useProductVisuals()
 
 // ─── Modal States ─────────────────────────────────────────────────
 const isConfirmSubmitOpen = ref(false)
@@ -124,15 +125,20 @@ async function handleSubmitOrder() {
   <div class="retailer-cart-page">
     <!-- Header -->
     <div class="cart-header">
-      <div>
-        <h1 class="page-title"><AppIcon name="shopping-bag" /> Keranjang Pesanan</h1>
-        <p class="page-desc">
-          Periksa kembali rincian tabung gas sebelum mengajukan pesanan ke pangkalan.
-        </p>
+      <div class="cart-header-left">
+        <NuxtLink to="/retailer/catalog" class="back-icon-btn" aria-label="Kembali ke Katalog" title="Kembali ke Katalog">
+          <AppIcon name="arrow-left" size="18" />
+        </NuxtLink>
+        <div>
+          <h1 class="page-title"><AppIcon name="shopping-bag" /> Keranjang Pesanan</h1>
+          <p class="page-desc">
+            Periksa kembali rincian tabung gas sebelum mengajukan pesanan ke pangkalan.
+          </p>
+        </div>
       </div>
 
       <NuxtLink to="/retailer/catalog">
-        <BaseButton variant="ghost" size="sm"><AppIcon name="arrow-left" /> Tambah Produk Lain</BaseButton>
+        <BaseButton variant="secondary" size="sm"><AppIcon name="arrow-left" size="14" /> Kembali ke Katalog</BaseButton>
       </NuxtLink>
     </div>
 
@@ -181,26 +187,39 @@ async function handleSubmitOrder() {
               :key="item.product_id"
               :class="['cart-item-row', { 'has-error': item.is_exceeded || item.is_out_of_stock || item.is_missing }]"
             >
-              <div class="item-info">
-                <div class="item-badge-title">
-                  <span class="size-pill">{{ item.size_kg }} kg</span>
-                  <h3 class="item-name">{{ item.product_name }}</h3>
-                </div>
-                <div class="item-price-unit">
-                  {{ formatRupiah(item.price) }} / tabung
-                </div>
-                <div class="item-stock-notice">
-                  Stok pangkalan tersedia:
-                  <strong v-if="!item.stock_known && !item.is_missing" class="text-muted">memuat…</strong>
-                  <strong v-else :class="{ 'text-danger': item.is_out_of_stock || item.is_missing }">
-                    {{ item.is_missing ? 'tidak tersedia' : formatQuantity(item.available_qty) }}
-                  </strong>
-                </div>
-                <div v-if="item.is_exceeded" class="item-error-msg">
-                  <AppIcon name="alert-triangle" /> Kuantitas dipesan ({{ item.quantity }}) melebihi stok tersedia ({{ item.available_qty }}).
-                </div>
-                <div v-else-if="item.is_missing" class="item-error-msg">
-                  <AppIcon name="alert-triangle" /> Produk ini sudah tidak tersedia di katalog. Hapus dari keranjang untuk melanjutkan.
+              <div class="item-main-group">
+                <NuxtLink :to="`/retailer/catalog/${item.product_id}`" class="item-thumb-wrap" :aria-label="item.product_name">
+                  <img
+                    v-if="getVisual(Number(item.size_kg)).image"
+                    :src="getVisual(Number(item.size_kg)).image"
+                    :alt="item.product_name"
+                    class="item-thumb-img"
+                    @error="handleImageError($event, { size_kg: item.size_kg })"
+                  />
+                  <span v-else class="item-thumb-fallback">{{ getVisual(Number(item.size_kg)).shortLabel }}</span>
+                </NuxtLink>
+
+                <div class="item-info">
+                  <div class="item-badge-title">
+                    <span class="size-pill">{{ item.size_kg }} kg</span>
+                    <h3 class="item-name">{{ item.product_name }}</h3>
+                  </div>
+                  <div class="item-price-unit">
+                    {{ formatRupiah(item.price) }} / tabung
+                  </div>
+                  <div class="item-stock-notice">
+                    Stok pangkalan tersedia:
+                    <strong v-if="!item.stock_known && !item.is_missing" class="text-muted">memuat…</strong>
+                    <strong v-else :class="{ 'text-danger': item.is_out_of_stock || item.is_missing }">
+                      {{ item.is_missing ? 'tidak tersedia' : formatQuantity(item.available_qty) }}
+                    </strong>
+                  </div>
+                  <div v-if="item.is_exceeded" class="item-error-msg">
+                    <AppIcon name="alert-triangle" /> Kuantitas dipesan ({{ item.quantity }}) melebihi stok tersedia ({{ item.available_qty }}).
+                  </div>
+                  <div v-else-if="item.is_missing" class="item-error-msg">
+                    <AppIcon name="alert-triangle" /> Produk ini sudah tidak tersedia di katalog. Hapus dari keranjang untuk melanjutkan.
+                  </div>
                 </div>
               </div>
 
@@ -383,15 +402,41 @@ async function handleSubmitOrder() {
 .cart-header {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-3);
 }
 
 @media (min-width: 640px) {
   .cart-header {
     flex-direction: row;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
   }
+}
+
+.cart-header-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.back-icon-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all var(--transition-fast);
+}
+
+.back-icon-btn:hover {
+  background-color: var(--color-primary-50);
+  border-color: var(--color-primary-600);
+  color: var(--color-primary-700);
 }
 
 .page-title {
@@ -517,8 +562,42 @@ async function handleSubmitOrder() {
   background-color: var(--color-danger-bg);
 }
 
+.item-main-group {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.item-thumb-wrap {
+  width: 68px;
+  height: 68px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface-subtle);
+  overflow: hidden;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.item-thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.item-thumb-fallback {
+  font-size: var(--font-size-xs);
+  font-weight: 800;
+  color: var(--color-primary-700);
+}
+
 .item-info {
   flex: 1 1 auto;
+  min-width: 0;
 }
 
 .item-badge-title {

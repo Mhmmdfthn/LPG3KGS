@@ -127,6 +127,11 @@ function handleLogout() {
         </div>
 
         <div class="top-actions">
+          <NuxtLink v-if="currentUser.role === 'pengecer'" to="/retailer/catalog">
+            <BaseButton variant="secondary" size="sm">
+              <AppIcon name="arrow-left" size="14" /> Kembali ke Katalog
+            </BaseButton>
+          </NuxtLink>
           <BaseButton variant="danger" size="sm" @click="isLogoutModalOpen = true">
             <AppIcon name="logout" /> Keluar Akun
           </BaseButton>
@@ -299,6 +304,13 @@ function handleLogout() {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: var(--space-3);
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
 }
 
 .page-heading {
