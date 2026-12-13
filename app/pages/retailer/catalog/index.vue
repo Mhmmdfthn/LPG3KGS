@@ -426,14 +426,27 @@ function handleViewAllClick() {
           >
             <img
               :src="slide.src"
+              :srcset="`${slide.src.replace('.jpg', '-768.jpg')} 768w, ${slide.src} 1376w`"
+              sizes="100vw"
               alt=""
               aria-hidden="true"
               class="hero-slide-ambient"
+              width="1376"
+              height="768"
+              loading="lazy"
+              decoding="async"
             />
             <img
               :src="slide.src"
+              :srcset="`${slide.src.replace('.jpg', '-768.jpg')} 768w, ${slide.src} 1376w`"
+              sizes="100vw"
               :alt="slide.alt"
               class="hero-slide-img"
+              width="1376"
+              height="768"
+              :loading="slide.id === 'banner-1' ? 'eager' : 'lazy'"
+              :fetchpriority="slide.id === 'banner-1' ? 'high' : 'low'"
+              decoding="async"
               @error="handleBannerError($event, slide)"
             />
           </div>
@@ -802,6 +815,8 @@ function handleViewAllClick() {
   width: 100%;
   height: 100%;
   will-change: transform;
+  /* Posisi awal slide pertama agar render server tidak menampilkan slide terakhir. */
+  transform: translateX(-100%);
 }
 
 .hero-slide {

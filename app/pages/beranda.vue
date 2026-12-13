@@ -479,6 +479,10 @@ const orderSteps = [
                 src="/images/hero-pangkalan.jpg"
                 alt="Pedagang dan tumpukan tabung gas LPG di pangkalan"
                 class="hero-img"
+                width="730"
+                height="484"
+                fetchpriority="high"
+                decoding="async"
                 @error="handleHeroImageError"
               />
               <div class="hero-img-overlay">
@@ -523,6 +527,8 @@ const orderSteps = [
                   :src="product.image"
                   :alt="product.name"
                   class="product-img"
+                  loading="lazy"
+                  decoding="async"
                   @error="handleImageError($event, product.shortLabel)"
                 />
                 <span class="product-badge" :class="product.badgeClass">
