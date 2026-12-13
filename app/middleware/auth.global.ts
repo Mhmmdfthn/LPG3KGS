@@ -1,4 +1,4 @@
-const publicPaths = new Set(['/', '/login', '/register', '/registration-pending', '/preview-components'])
+const publicPaths = new Set(['/', '/beranda', '/login', '/register', '/registration-pending', '/preview-components'])
 
 function isPublicCatalogPath(path: string) {
   return path === '/retailer/catalog' || path.startsWith('/retailer/catalog/')
