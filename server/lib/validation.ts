@@ -24,7 +24,8 @@ export const profile = z.object({
   address: z.string().trim().min(5).max(500).optional(),
 }).strict().refine(v => Object.keys(v).length > 0)
 // size_kg null = aksesoris (kompor, regulator); tabung tetap wajib > 0.
-const productFields = z.object({ name: z.string().trim().min(2).max(120), size_kg: z.number().positive().max(100).multipleOf(0.01).nullable().optional(), price: rupiah, minimum_stock: qty, active: z.boolean() }).strict()
+const productImage = z.string().regex(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/, 'Format gambar tidak valid.').max(2_800_000).optional().nullable()
+const productFields = z.object({ name: z.string().trim().min(2).max(120), size_kg: z.number().positive().max(100).multipleOf(0.01).nullable().optional(), price: rupiah, minimum_stock: qty, active: z.boolean(), image_url: productImage }).strict()
 export const product = productFields.extend({ minimum_stock: qty.default(0), active: z.boolean().default(true) })
 export const productPatch = productFields.partial().strict().refine(v => Object.keys(v).length > 0)
 export const orderItem = z.object({ product_id: uuid, quantity: qty.refine(v => v > 0) }).strict()

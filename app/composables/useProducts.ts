@@ -1,6 +1,6 @@
 import type { Product, PageResult } from '~/types/models'
 
-export interface CreateProductPayload { name: string; size_kg: number | null; price: number; minimum_stock: number; active: boolean }
+export interface CreateProductPayload { name: string; size_kg: number | null; price: number; minimum_stock: number; active: boolean; image_url?: string | null }
 export type UpdateProductPayload = Partial<CreateProductPayload>
 
 let inflightRefresh: Promise<Product[]> | null = null

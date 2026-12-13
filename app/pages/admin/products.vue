@@ -64,6 +64,7 @@ interface ProductForm {
   price: number
   minimum_stock: number
   active: boolean
+  image_url: string | null
 }
 
 const addForm = reactive<ProductForm>({
@@ -73,6 +74,7 @@ const addForm = reactive<ProductForm>({
   price: 0,
   minimum_stock: 10,
   active: true,
+  image_url: null,
 })
 const addErrors = reactive({ name: '', size_kg: '', price: '', minimum_stock: '' })
 
@@ -83,6 +85,7 @@ function openAddModal() {
   addForm.price = 0
   addForm.minimum_stock = 10
   addForm.active = true
+  addForm.image_url = null
   clearAddErrors()
   isAddModalOpen.value = true
 }
@@ -118,6 +121,7 @@ async function handleAddProduct() {
       price: addForm.price,
       minimum_stock: addForm.minimum_stock,
       active: addForm.active,
+      image_url: addForm.image_url,
     })
     showSuccess(`Produk "${created.name}" berhasil ditambahkan ke katalog.`, 'Produk Berhasil Ditambahkan')
     isAddModalOpen.value = false
@@ -140,6 +144,7 @@ const editForm = reactive<ProductForm>({
   price: 0,
   minimum_stock: 0,
   active: true,
+  image_url: null,
 })
 const editErrors = reactive({ name: '', size_kg: '', price: '', minimum_stock: '' })
 
@@ -151,6 +156,7 @@ function openEditModal(product: Product) {
   editForm.price = product.price
   editForm.minimum_stock = product.minimum_stock
   editForm.active = product.active
+  editForm.image_url = product.image_url ?? null
   editErrors.name = ''
   editErrors.size_kg = ''
   editErrors.price = ''
@@ -185,6 +191,7 @@ async function handleUpdateProduct() {
       price: editForm.price,
       minimum_stock: editForm.minimum_stock,
       active: editForm.active,
+      image_url: editForm.image_url,
     })
     showSuccess(`Informasi produk "${updated.name}" berhasil diperbarui.`, 'Produk Diperbarui')
     isEditModalOpen.value = false
@@ -230,6 +237,28 @@ async function handleConfirmToggle() {
 function parsePriceInput(val: string): number {
   const num = parseInt(val.replace(/\D/g, ''), 10)
   return isNaN(num) ? 0 : num
+}
+
+async function handleImageChange(event: Event, form: ProductForm) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  if (!file) return
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+    showError('Gunakan gambar JPG, PNG, atau WebP.', 'Format Gambar Tidak Didukung')
+    input.value = ''
+    return
+  }
+  if (file.size > 2 * 1024 * 1024) {
+    showError('Ukuran gambar maksimal 2 MB.', 'Gambar Terlalu Besar')
+    input.value = ''
+    return
+  }
+  form.image_url = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result))
+    reader.onerror = () => reject(new Error('Gagal membaca gambar.'))
+    reader.readAsDataURL(file)
+  })
 }
 </script>
 
@@ -508,6 +537,12 @@ function parsePriceInput(val: string): number {
           :error-text="addErrors.name"
           required
         />
+        <div class="image-field">
+          <label class="form-label">Foto Produk</label>
+          <input type="file" accept="image/jpeg,image/png,image/webp" class="form-input" @change="handleImageChange($event, addForm)">
+          <img v-if="addForm.image_url" :src="addForm.image_url" alt="Preview foto produk" class="product-image-preview">
+          <span class="field-helper-msg">JPG, PNG, atau WebP, maksimal 2 MB.</span>
+        </div>
 
         <div class="form-grid mt-3">
           <BaseInput
@@ -612,6 +647,12 @@ function parsePriceInput(val: string): number {
           :error-text="editErrors.name"
           required
         />
+        <div class="image-field">
+          <label class="form-label">Foto Produk</label>
+          <input type="file" accept="image/jpeg,image/png,image/webp" class="form-input" @change="handleImageChange($event, editForm)">
+          <img v-if="editForm.image_url" :src="editForm.image_url" alt="Preview foto produk" class="product-image-preview">
+          <span class="field-helper-msg">Pilih gambar baru untuk mengganti foto. Kosongkan jika tetap memakai foto saat ini.</span>
+        </div>
 
         <div class="form-grid mt-3">
           <BaseInput
@@ -758,6 +799,8 @@ function parsePriceInput(val: string): number {
 </template>
 
 <style scoped>
+.image-field { display: flex; flex-direction: column; gap: 6px; margin-top: var(--space-3); }
+.product-image-preview { width: 120px; height: 90px; object-fit: cover; border-radius: var(--radius-md); border: 1px solid var(--color-border); background: var(--color-surface-subtle); }
 .page-container {
   padding-bottom: var(--space-8);
 }

@@ -285,7 +285,7 @@ const enrichedActiveProducts = computed(() => {
     .filter(p => p.active)
     .map(p => {
       const available = getProductAvailableQty(p.id)
-      const visual = getVisual(p.size_kg, p.name)
+      const visual = getVisual(p.size_kg, p.name, p.image_url)
       return {
         ...p,
         visual,

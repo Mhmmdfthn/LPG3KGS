@@ -92,14 +92,11 @@ const accessoryVisuals: Record<string, ProductVisual> = {
 
 export function useProductVisuals() {
   /** sizeKg null = aksesoris (kompor/regulator), visual dipilih dari nama produk. */
-  function getVisual(sizeKg: number | null | undefined, name = ''): ProductVisual {
-    if (sizeKg === null || sizeKg === undefined) {
-      const normalized = name.toLowerCase()
-      if (normalized.includes('kompor')) return accessoryVisuals.kompor!
-      if (normalized.includes('regulator')) return accessoryVisuals.regulator!
-      return defaultAccessoryVisual
-    }
-    return productVisuals[String(sizeKg)] || defaultVisual
+  function getVisual(sizeKg: number | null | undefined, name = '', customImage?: string | null): ProductVisual {
+    const base = sizeKg === null || sizeKg === undefined
+      ? (() => { const normalized = name.toLowerCase(); if (normalized.includes('kompor')) return accessoryVisuals.kompor!; if (normalized.includes('regulator')) return accessoryVisuals.regulator!; return defaultAccessoryVisual })()
+      : productVisuals[String(sizeKg)] || defaultVisual
+    return customImage ? { ...base, image: customImage } : base
   }
 
   function handleImageError(event: Event, product: Pick<Product, 'size_kg' | 'name'>) {

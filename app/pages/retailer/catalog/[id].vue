@@ -17,7 +17,7 @@ await ensureLoaded().catch(() => {})
 const product = computed(() => products.value.find(
   p => p.id === String(route.params.id) && p.active,
 ))
-const visual = computed(() => product.value ? getVisual(product.value.size_kg, product.value.name) : null)
+const visual = computed(() => product.value ? getVisual(product.value.size_kg, product.value.name, product.value.image_url) : null)
 const available = computed(() => product.value ? getProductAvailableQty(product.value.id) : 0)
 const isOutOfStock = computed(() => available.value <= 0)
 const isLow = computed(() => !!product.value && available.value > 0 && available.value < product.value.minimum_stock)
@@ -106,19 +106,19 @@ useHead(() => ({
           >
             <div class="related-image-wrap">
               <img
-                v-if="getVisual(item.size_kg, item.name).image"
-                :src="getVisual(item.size_kg, item.name).image"
+                v-if="getVisual(item.size_kg, item.name, item.image_url).image"
+                :src="getVisual(item.size_kg, item.name, item.image_url).image"
                 :alt="item.name"
                 class="related-image"
               >
               <span v-else class="related-placeholder">
-                {{ getVisual(item.size_kg, item.name).shortLabel }}
+                {{ getVisual(item.size_kg, item.name, item.image_url).shortLabel }}
               </span>
               <span class="related-size">{{ item.size_kg === null ? 'Aksesoris' : formatSizeKg(item.size_kg) }}</span>
             </div>
             <div class="related-content">
               <h3 class="related-name">{{ item.name }}</h3>
-              <p class="related-category">{{ getVisual(item.size_kg, item.name).category }}</p>
+              <p class="related-category">{{ getVisual(item.size_kg, item.name, item.image_url).category }}</p>
               <div class="related-meta">
                 <strong class="related-price">{{ formatRupiah(item.price) }}</strong>
                 <span class="related-stock">
