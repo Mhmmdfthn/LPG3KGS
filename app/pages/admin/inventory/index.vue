@@ -14,7 +14,7 @@ const statusFilter = ref<'ALL' | 'ACTIVE' | 'INACTIVE' | 'LOW_STOCK'>('ALL')
 interface InventoryRow {
   product_id: string
   name: string
-  size_kg: number
+  size_kg: number | null
   active: boolean
   minimum_stock: number
   full_qty: number
@@ -190,7 +190,7 @@ const today = computed(() => formatDate(new Date().toISOString()))
             <td>
               <div class="product-cell">
                 <span class="product-name">{{ row.name }}</span>
-                <span class="product-size">{{ row.size_kg }} kg</span>
+                <span class="product-size">{{ row.size_kg === null ? 'Aksesoris' : `${row.size_kg} kg` }}</span>
               </div>
             </td>
             <td class="text-right qty-full">{{ formatQuantity(row.full_qty) }}</td>
@@ -227,7 +227,7 @@ const today = computed(() => formatDate(new Date().toISOString()))
         <div class="inv-card-header">
           <div>
             <p class="inv-card-name">{{ row.name }}</p>
-            <p class="inv-card-size">{{ row.size_kg }} kg</p>
+            <p class="inv-card-size">{{ row.size_kg === null ? 'Aksesoris' : `${row.size_kg} kg` }}</p>
           </div>
           <StatusBadge :status="row.active ? 'active' : 'inactive'" />
         </div>

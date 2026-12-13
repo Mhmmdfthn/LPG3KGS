@@ -185,6 +185,16 @@ test('penjualan langsung tunai dan stok reserved tidak dapat dijual',async () =>
   assert.equal((await stock()).empty_qty,16)
   assert.equal((await api('POST','/sales/direct','staff',body)).status,409)
 })
+test('aksesoris tanpa ukuran kg dapat dipesan dan diserahkan tanpa tabung kosong',async () => {
+  const accessory = (await ok('POST','/products','admin',{ name:'Regulator LPG',size_kg:null,price:25000,minimum_stock:1 })).id
+  await ok('POST','/stock-adjustments','admin',{ product_id:accessory,full_delta:5,empty_delta:0,reason:'Stok aksesoris' })
+  const a = await ok('POST','/orders','retailer',{ items:[{ product_id:accessory,quantity:2 }] })
+  await confirm(a.id)
+  await ok('POST',`/orders/${a.id}/complete`,'staff',{ payment_type:'BON',amount_paid:0,returns:[{ product_id:accessory,empty_returned:0 }] })
+  const row = (await ok('GET','/inventory','admin')).items.find((x: any) => x.id === accessory)
+  assert.equal(row.full_qty,3)
+  assert.equal(row.empty_qty,0)
+})
 test('hak akses karyawan, isolasi pengecer dan laporan agregat admin',async () => {
   const a = await order(); await confirm(a.id); const sale = await complete(a.id)
   for (const path of [`/orders/${a.id}`,`/sales/${sale.id}`,`/receivables/${sale.id}`]) assert.equal((await api('GET',path,'other')).status,404)

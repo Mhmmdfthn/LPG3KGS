@@ -11,7 +11,7 @@ export interface OrderStatusHistory {
 export interface OrderItem {
   product_id: string
   product_name: string
-  size_kg: number
+  size_kg: number | null
   quantity: number
   unit_price: number
   subtotal: number

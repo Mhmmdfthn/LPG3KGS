@@ -74,6 +74,7 @@ const isSubmittingComplete = ref(false)
 interface HandoverReturnItem {
   product_id: string
   product_name: string
+  size_kg: number | null
   quantity: number
   empty_returned: number
 }
@@ -90,6 +91,7 @@ function openCompleteModal() {
   handoverReturns.value = order.value.items.map(it => ({
     product_id: it.product_id,
     product_name: it.product_name,
+    size_kg: it.size_kg,
     quantity: it.quantity,
     empty_returned: 0
   }))
@@ -367,7 +369,7 @@ function getStepState(stepKey: string, currentStatus: string) {
                 <tr v-for="item in stockCheckResult.items" :key="item.product_id">
                   <td>
                     <div class="product-cell">
-                      <span class="size-pill">{{ item.size_kg }} kg</span>
+                      <span class="size-pill">{{ item.size_kg === null ? 'Aksesoris' : `${item.size_kg} kg` }}</span>
                       <strong>{{ item.product_name }}</strong>
                     </div>
                   </td>
@@ -397,7 +399,7 @@ function getStepState(stepKey: string, currentStatus: string) {
               class="m-item-card"
             >
               <div class="m-item-head">
-                <span class="size-pill">{{ item.size_kg }} kg</span>
+                <span class="size-pill">{{ item.size_kg === null ? 'Aksesoris' : `${item.size_kg} kg` }}</span>
                 <strong>{{ item.product_name }}</strong>
               </div>
               <div class="m-item-body">
@@ -838,7 +840,7 @@ function getStepState(stepKey: string, currentStatus: string) {
                       {{ formatQuantity(ret.quantity) }}
                     </td>
                     <td class="text-right">
-                      <div class="empty-input-wrap">
+                      <div v-if="ret.size_kg !== null" class="empty-input-wrap">
                         <input
                           v-model.number="ret.empty_returned"
                           type="number"
@@ -847,6 +849,7 @@ function getStepState(stepKey: string, currentStatus: string) {
                         />
                         <span class="unit-lbl">tabung</span>
                       </div>
+                      <span v-else class="text-muted text-xs">Tidak berlaku</span>
                     </td>
                   </tr>
                 </tbody>
@@ -949,10 +952,13 @@ function getStepState(stepKey: string, currentStatus: string) {
                   >
                     <span class="r-name">{{ ret.product_name }}:</span>
                     <span class="r-val">
-                      {{ ret.quantity }} tabung penuh diserahkan <AppIcon name="arrow-right" size="14" />
-                      <strong :class="ret.empty_returned > 0 ? 'text-success' : 'text-muted'">
-                        {{ ret.empty_returned }} tabung kosong diterima
-                      </strong>
+                      {{ ret.quantity }} barang keluar <AppIcon name="arrow-right" size="14" />
+                      <template v-if="ret.size_kg !== null">
+                        <strong :class="ret.empty_returned > 0 ? 'text-success' : 'text-muted'">
+                          {{ ret.empty_returned }} tabung kosong diterima
+                        </strong>
+                      </template>
+                      <strong v-else class="text-muted">tanpa tabung kosong</strong>
                     </span>
                   </div>
                 </div>

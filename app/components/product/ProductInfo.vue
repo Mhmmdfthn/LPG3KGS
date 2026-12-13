@@ -17,6 +17,8 @@ const { addToCart } = useOrders()
 const { showSuccess, showError } = useNotification()
 
 const quantity = ref(1)
+const isAccessory = computed(() => props.product.size_kg === null)
+const unitLabel = computed(() => isAccessory.value ? 'unit' : 'tabung')
 
 watch(() => props.product.id, () => { quantity.value = 1 })
 watch(() => props.available, (next) => {
@@ -38,7 +40,7 @@ function handlePurchase(goToCart = false) {
       navigateTo('/retailer/cart')
       return
     }
-    showSuccess(`${quantity.value} tabung ${props.product.name} ditambahkan ke keranjang.`, 'Ditambahkan')
+    showSuccess(`${quantity.value} ${unitLabel.value} ${props.product.name} ditambahkan ke keranjang.`, 'Ditambahkan')
   } catch (error: unknown) {
     showError(error instanceof Error ? error.message : 'Gagal menambahkan ke keranjang.')
   }
@@ -51,11 +53,11 @@ function handlePurchase(goToCart = false) {
       <div>
         <h1 class="product-name">{{ product.name }}</h1>
         <div class="meta-row">
-          <span>{{ formatSizeKg(product.size_kg) }}</span>
-          <span class="meta-divider" />
+          <span v-if="!isAccessory">{{ formatSizeKg(product.size_kg) }}</span>
+          <span v-if="!isAccessory" class="meta-divider" />
           <span>{{ visual.category }}</span>
           <span class="meta-divider" />
-          <span>Stok {{ formatQuantity(available) }} tabung</span>
+          <span>Stok {{ formatQuantity(available) }} {{ unitLabel }}</span>
         </div>
       </div>
       <div class="title-actions">
@@ -68,7 +70,7 @@ function handlePurchase(goToCart = false) {
 
     <div class="price-box">
       <span class="price-value">{{ formatRupiah(product.price) }}</span>
-      <span class="price-unit">/ tabung</span>
+      <span class="price-unit">/ {{ unitLabel }}</span>
     </div>
 
     <div class="service-list">
@@ -82,7 +84,7 @@ function handlePurchase(goToCart = false) {
       </div>
     </div>
 
-    <div class="option-row">
+    <div v-if="!isAccessory" class="option-row">
       <span class="option-label">Ukuran</span>
       <div class="variant-list">
         <button
@@ -101,12 +103,12 @@ function handlePurchase(goToCart = false) {
       <div class="fact">
         <span class="fact-label">Stok tersedia</span>
         <strong :class="['fact-value', { 'text-danger': isOutOfStock }]">
-          {{ formatQuantity(available) }} tabung
+          {{ formatQuantity(available) }} {{ unitLabel }}
         </strong>
       </div>
       <div class="fact">
-        <span class="fact-label">Ukuran</span>
-        <strong class="fact-value">{{ formatSizeKg(product.size_kg) }}</strong>
+        <span class="fact-label">{{ isAccessory ? 'Jenis' : 'Ukuran' }}</span>
+        <strong class="fact-value">{{ isAccessory ? 'Aksesoris' : formatSizeKg(product.size_kg) }}</strong>
       </div>
       <div class="fact">
         <span class="fact-label">Kategori</span>
@@ -134,7 +136,7 @@ function handlePurchase(goToCart = false) {
             min="1"
             :max="available"
             readonly
-            aria-label="Jumlah tabung"
+            aria-label="Jumlah barang"
           >
           <button
             type="button"

@@ -4,7 +4,8 @@ import type { Product } from '~/types/models'
 export interface CartItem {
   product_id: string
   product_name: string
-  size_kg: number
+  /** null = aksesoris (kompor, regulator). */
+  size_kg: number | null
   price: number
   quantity: number
 }
@@ -118,11 +119,22 @@ export function useOrders() {
       sale: item.sale ?? null,
       sale_id: item.sale?.id,
       sale_number: item.sale?.number,
-      items: (item.items || []).map((line: any) => ({ ...line, size_kg: products.value.find(p => p.id === line.product_id)?.size_kg || 0 })),
+      items: (item.items || []).map((line: any) => ({ ...line, size_kg: products.value.find(p => p.id === line.product_id)?.size_kg ?? null })),
       history: (item.history || []).map((event: any) => ({ ...event, timestamp: event.created_at, note: event.reason || event.note, actor: event.actor_name || event.actor }))
     }))
     ordersLoaded.value = true
     return orders.value
+  }
+
+  async function fetchOrdersPage(filters: Record<string, string | number | undefined> = {}) {
+    if (!currentUser.value) return { items: [], pagination: { page: 1, limit: 25, total: 0 } }
+    await ensureLoaded().catch(() => {})
+    const query = new URLSearchParams()
+    for (const [key, value] of Object.entries(filters)) if (value !== undefined && value !== '') query.set(key, String(value))
+    const path = currentUser.value.role === 'pengecer' ? '/orders/my' : '/orders'
+    const result = await api<{ items: any[]; pagination: { page: number; limit: number; total: number } }>(`${path}?${query}`)
+    const items = result.items.map((item: any) => ({ ...item, sale: item.sale ?? null, sale_id: item.sale?.id, sale_number: item.sale?.number, items: (item.items || []).map((line: any) => ({ ...line, size_kg: products.value.find(p => p.id === line.product_id)?.size_kg ?? null })), history: (item.history || []).map((event: any) => ({ ...event, timestamp: event.created_at, note: event.reason || event.note, actor: event.actor_name || event.actor })) })) as Order[]
+    return { items, pagination: result.pagination }
   }
 
   function saveCart() {
@@ -156,6 +168,7 @@ export function useOrders() {
       throw new Error(`Produk "${product.name}" sedang nonaktif dan tidak dapat dipesan.`)
     }
 
+    const unit = product.size_kg === null ? 'unit' : 'tabung'
     const available = getProductAvailableQty(product.id)
     if (available <= 0) {
       throw new Error(`Stok produk "${product.name}" sedang habis.`)
@@ -168,7 +181,7 @@ export function useOrders() {
 
     if (desiredTotalQty > available) {
       throw new Error(
-        `Jumlah pesanan melebihi stok tersedia (${available} tabung). Di keranjang sudah ada ${currentQtyInCart} tabung.`
+        `Jumlah pesanan melebihi stok tersedia (${available} ${unit}). Di keranjang sudah ada ${currentQtyInCart} ${unit}.`
       )
     }
 
@@ -255,7 +268,7 @@ export function useOrders() {
     })
     const newOrder = {
       ...order,
-      items: (order.items || []).map((item: any) => ({ ...item, size_kg: products.value.find(p => p.id === item.product_id)?.size_kg || 0 }))
+      items: (order.items || []).map((item: any) => ({ ...item, size_kg: products.value.find(p => p.id === item.product_id)?.size_kg ?? null }))
     } as Order
     orders.value.unshift(newOrder)
     clearCart()
@@ -307,6 +320,7 @@ export function useOrders() {
     orders,
     ordersLoaded,
     refreshOrders,
+    fetchOrdersPage,
     addToCart,
     updateCartQty,
     removeFromCart,
