@@ -5,11 +5,11 @@ export default defineNuxtConfig({
   ignore: ['server/routes/index.get.ts'],
   app: {
     head: {
-      title: 'Portal Mitra & Operasional Pangkalan LPG Berkah Jaya',
+      title: 'Portal Mitra & Operasional Pangkalan LPG Kebakalan',
       meta: [
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-        { name: 'description', content: 'Sistem Pemesanan dan Manajemen Pangkalan LPG Resmi Berkah Jaya' },
+        { name: 'description', content: 'Sistem Pemesanan dan Manajemen Pangkalan LPG Resmi Kebakalan' },
       ],
       link: [
         { rel: 'preconnect', href: 'https://fonts.googleapis.com' },

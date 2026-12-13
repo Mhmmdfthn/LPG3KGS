@@ -112,14 +112,14 @@ async function handleLogin() {
     <!-- Header publik, selaras dengan landing page dan halaman registrasi -->
     <header class="login-header">
       <div class="login-header-inner">
-        <NuxtLink to="/" class="login-brand" aria-label="Kembali ke beranda Pangkalan LPG Berkah Jaya">
+        <NuxtLink to="/" class="login-brand" aria-label="Kembali ke beranda Pangkalan LPG Kebakalan">
           <span class="login-brand-logo" aria-hidden="true">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
             </svg>
           </span>
           <span class="login-brand-copy">
-            <span class="login-brand-name">Pangkalan LPG <span class="login-brand-accent">Berkah Jaya</span></span>
+            <span class="login-brand-name">Pangkalan LPG <span class="login-brand-accent">Kebakalan</span></span>
             <span class="login-brand-sub">Agen Resmi Pertamina &bull; Mitra B2B</span>
           </span>
         </NuxtLink>
@@ -209,7 +209,7 @@ async function handleLogin() {
               </span>
               <p>
                 Butuh bantuan masuk?<br>
-                <strong>0812-3456-7890</strong> &bull; 07.00–17.00 WIB
+                <strong>0857-1381-2951</strong> &bull; 07.00–17.00 WIB
               </p>
             </div>
           </div>
@@ -340,9 +340,9 @@ async function handleLogin() {
       <div class="login-footer-inner">
         <div class="login-footer-brand">
           <span class="login-footer-dot" aria-hidden="true"></span>
-          <span><strong>Pangkalan LPG Berkah Jaya</strong> &bull; Mitra distribusi resmi LPG 3 kg &amp; Bright Gas</span>
+          <span><strong>Pangkalan LPG Kebakalan</strong> &bull; Mitra distribusi resmi LPG 3 kg &amp; Bright Gas</span>
         </div>
-        <span class="login-footer-meta">Layanan mitra 0812-3456-7890 &bull; Buka 07.00–17.00 WIB</span>
+        <span class="login-footer-meta">Layanan mitra 0857-1381-2951 &bull; Buka 07.00–17.00 WIB</span>
       </div>
     </footer>
 

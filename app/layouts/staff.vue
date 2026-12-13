@@ -120,6 +120,7 @@ const navGroups = [
   display: flex;
   flex-direction: column;
   background-color: var(--color-bg);
+  padding-top: var(--header-height);
 }
 
 .shell-body {

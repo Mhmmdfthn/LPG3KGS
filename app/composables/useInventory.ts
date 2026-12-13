@@ -17,6 +17,7 @@ export function mapMovement(row: any): StockMovement {
 
 export function useInventory() {
   const { api } = useApi()
+  const { refresh: refreshProducts } = useProducts()
   const balances = useState<InventoryBalance[]>('api_inventory', () => [])
   const movements = useState<StockMovement[]>('api_stock_movements', () => [])
   async function fetchMovements(filters: Record<string, string | number | undefined> = {}) {
@@ -34,12 +35,12 @@ export function useInventory() {
   function getBalance(productId: string) { return balances.value.find(balance => balance.product_id === productId) }
   async function recordReceipt(input: ReceiptPayload) {
     const result = await api<any>('/stock-receipts', { method: 'POST', body: { items: [{ product_id: input.product_id, full_received: input.full_received, empty_sent: input.empty_sent }], reason: input.reason } })
-    await refresh()
+    await Promise.allSettled([refresh(), refreshProducts()])
     return result
   }
   async function recordAdjustment(input: AdjustmentPayload) {
     const result = await api<any>('/stock-adjustments', { method: 'POST', body: { product_id: input.product_id, full_delta: input.full_delta, empty_delta: input.empty_delta, reason: input.reason } })
-    await refresh()
+    await Promise.allSettled([refresh(), refreshProducts()])
     return result
   }
   if (import.meta.client) onMounted(() => { if (!balances.value.length) refresh().catch(() => {}) })

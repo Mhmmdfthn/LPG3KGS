@@ -333,7 +333,7 @@ onUnmounted(() => {
         <button
           type="button"
           class="brand-button"
-          aria-label="Pangkalan LPG Berkah Jaya — Kembali ke Katalog"
+          aria-label="Pangkalan LPG Kebakalan — Kembali ke Katalog"
           @click="resetAndGoCatalog"
         >
           <div class="brand-logo-box">
@@ -353,7 +353,7 @@ onUnmounted(() => {
           </div>
           <div class="brand-text">
             <span class="brand-name">
-              Pangkalan LPG <span class="brand-accent">Berkah Jaya</span>
+              Pangkalan LPG <span class="brand-accent">Kebakalan</span>
             </span>
             <span class="brand-sub">
               <span>Pemesanan LPG — Pengecer B2B</span>

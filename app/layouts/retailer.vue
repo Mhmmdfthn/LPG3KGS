@@ -75,6 +75,13 @@ const isCartPage = computed(() => route.path === '/retailer/cart')
   background-color: #F5F5F5;
 }
 
+.retailer-header-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 45;
+  flex-shrink: 0;
+}
+
 .retailer-content {
   flex: 1 1 auto;
   min-width: 0;

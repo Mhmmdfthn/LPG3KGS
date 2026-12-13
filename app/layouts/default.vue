@@ -11,7 +11,7 @@
           <div class="brand-text-col">
             <span class="brand-title">
               <span class="brand-line-1">Pangkalan LPG</span>
-              <span class="brand-line-2">Berkah Jaya</span>
+              <span class="brand-line-2">Kebakalan</span>
             </span>
             <span class="brand-subtitle hide-mobile">
               Agen Resmi Pertamina &bull; Mitra B2B
@@ -34,7 +34,7 @@
     <footer class="public-footer">
       <div class="container">
         <p class="footer-text">
-          &copy; 2026 Pangkalan LPG Berkah Jaya. Sistem Pemesanan &amp; Manajemen Distribusi B2B Terpercaya.
+          &copy; 2026 Pangkalan LPG Kebakalan. Sistem Pemesanan &amp; Manajemen Distribusi B2B Terpercaya.
         </p>
       </div>
     </footer>
@@ -58,8 +58,10 @@
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--color-border);
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
   z-index: 30;
 }
 
@@ -173,6 +175,7 @@
 
 .default-main {
   flex: 1 1 auto;
+  padding-top: var(--header-height);
 }
 
 @media (max-width: 420px) {

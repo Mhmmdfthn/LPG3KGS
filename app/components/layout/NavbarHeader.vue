@@ -45,7 +45,7 @@ const roleNameMap: Record<string, string> = {
         <div class="brand-text-col hide-mobile">
           <span class="brand-title">
             <span class="brand-line-1">Pangkalan LPG</span>
-            <span class="brand-line-2">Berkah Jaya</span>
+            <span class="brand-line-2">Kebakalan</span>
           </span>
           <span class="brand-subtitle">
             {{ title || 'Sistem Pangkalan LPG' }}
@@ -116,8 +116,10 @@ const roleNameMap: Record<string, string> = {
   align-items: center;
   justify-content: space-between;
   padding: 0 var(--space-4);
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
   z-index: 40;
 }
 

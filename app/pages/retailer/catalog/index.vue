@@ -83,7 +83,7 @@ const BANNER_SLIDES: BannerSlide[] = [
     alt: 'Promo Resmi Subsidi Tepat — Isi Ulang LPG 3 Kg Cepat, Pas, dan Bergaransi Segel Biru',
     fallbackBg: '#047857',
     fallbackTitle: 'Isi Ulang LPG 3 Kg Bergaransi Segel Biru',
-    fallbackSub: 'Pangkalan LPG Berkah Jaya • Jadwal Pasokan Rabu &amp; Sabtu',
+    fallbackSub: 'Pangkalan LPG Kebakalan • Jadwal Pasokan Rabu &amp; Sabtu',
   },
   {
     id: 'banner-2',
@@ -99,7 +99,7 @@ const BANNER_SLIDES: BannerSlide[] = [
     alt: 'Promo Keselamatan Dapur — Paket Regulator Pengunci Ganda Anti-Bocor SNI',
     fallbackBg: '#0f294a',
     fallbackTitle: 'Keselamatan Dapur Berstandar SNI',
-    fallbackSub: 'Pangkalan LPG Resmi Berkah Jaya',
+    fallbackSub: 'Pangkalan LPG Resmi Kebakalan',
   },
   {
     id: 'banner-4',
@@ -399,7 +399,7 @@ function handleViewAllClick() {
 <template>
   <div class="catalog-portal-page">
     <!-- SECTION 0: HERO BANNER UTAMA FULL-WIDTH (4 SLIDE SEAMLESS CAROUSEL) -->
-    <section aria-label="Banner Informasi Pangkalan LPG Berkah Jaya" class="hero-banner-card">
+    <section aria-label="Banner Informasi Pangkalan LPG Kebakalan" class="hero-banner-card">
       <div
         id="hero-carousel"
         class="hero-carousel"

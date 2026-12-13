@@ -272,7 +272,7 @@ async function handleSubmitOrder() {
                 @change="toggleSelectAll"
               >
               <span class="select-all-copy">
-                <span class="store-heading-mobile">Pangkalan LPG Berkah Jaya</span>
+                <span class="store-heading-mobile">Pangkalan LPG Kebakalan</span>
                 <span class="store-heading-desktop">Daftar Produk ({{ cartItemsWithStock.length }} jenis)</span>
                 <span class="selected-count">{{ selectedCartItems.length }} dari {{ cartItemsWithStock.length }} produk dipilih</span>
               </span>

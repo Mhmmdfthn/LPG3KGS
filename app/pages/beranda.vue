@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatRupiah, formatQuantity, formatSizeKg } from '~/composables/useFormatters'
 import type { UserRole } from '~/types/models'
 
 definePageMeta({
@@ -7,6 +8,7 @@ definePageMeta({
 
 const { currentUser, isLoggedIn, refresh, login, demoLogin, logout } = useAuth()
 const { products: apiProducts, ensureLoaded } = useProducts()
+const { getVisual } = useProductVisuals()
 const { api } = useApi()
 const { showSuccess, showError } = useNotification()
 
@@ -22,21 +24,51 @@ const isLoggingIn = ref(false)
 const loginError = ref('')
 const activeDemoRole = ref('')
 const demoRoles = ref<UserRole[]>(['admin', 'karyawan', 'pengecer'])
+const catalogLoading = ref(true)
+const catalogError = ref('')
 
-async function handleProductClick(sizeKg: number) {
-  await ensureLoaded().catch(() => {})
-  const product = apiProducts.value.find(item => item.active && Number(item.size_kg) === sizeKg)
-  await navigateTo(product ? `/retailer/catalog/${product.id}` : '/retailer/catalog')
+async function loadCatalog() {
+  catalogLoading.value = true
+  catalogError.value = ''
+  try {
+    await ensureLoaded(true)
+  } catch (err: unknown) {
+    catalogError.value = err instanceof Error ? err.message : 'Gagal memuat katalog pangkalan.'
+  } finally {
+    catalogLoading.value = false
+  }
+}
+
+const catalogProducts = computed(() =>
+  apiProducts.value
+    .filter(product => product.active && product.size_kg !== null)
+    .sort((a, b) => Number(a.size_kg ?? Infinity) - Number(b.size_kg ?? Infinity))
+)
+
+async function handleProductClick(productId: string) {
+  await navigateTo(`/retailer/catalog/${productId}`)
+}
+
+function handleCatalogImageError(event: Event, product: (typeof apiProducts.value)[number]) {
+  const visual = getVisual(product.size_kg, product.name, product.image_url)
+  const target = event.target as HTMLImageElement
+  if (target && !target.dataset.fallbackApplied) {
+    target.dataset.fallbackApplied = 'true'
+    target.src = visual.fallback
+  }
 }
 
 // WhatsApp link
-const ownerPhone = '6281234567890'
+const ownerPhone = '6285713812951'
 const whatsappLink = computed(() => {
   const msg = encodeURIComponent(
     'Halo Pak/Bu, saya mitra pengecer ingin menanyakan aktivasi akun di portal pangkalan LPG.'
   )
   return `https://wa.me/${ownerPhone}?text=${msg}`
 })
+const pangkalanAddress = 'Dukuh Penunggalan, RT 04 RW 01, Desa Kebakalan, Kecamatan Karanggayam, Kabupaten Kebumen'
+const mapsLink = 'https://maps.app.goo.gl/d5To4dgaym6xcbBT9'
+const youtubeLink = 'https://youtube.com/@gaslpg-x3v?si=ec37ISOe1e6Nt8ng'
 
 // ── Animasi: entrance saat load + scroll-reveal ──
 const observerCallback: IntersectionObserverCallback = (entries) => {
@@ -82,7 +114,7 @@ onMounted(async () => {
   })
 
   // 2. API calls jalan setelahnya, tidak memblokir observer
-  await refresh().catch(() => {})
+  await Promise.allSettled([refresh().catch(() => {}), loadCatalog()])
   try {
     const res = await api<{ roles: UserRole[] }>('/auth/demo-roles')
     if (res.roles && res.roles.length > 0) {
@@ -183,7 +215,7 @@ const fallbackSvgs: Record<string, string> = {
   '12 KG': 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400"><rect width="600" height="400" fill="%23E11D48"/><text x="50%" y="45%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="28" fill="%23ffffff">Bright Gas 12 kg</text><text x="50%" y="60%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="16" fill="%23FECDD3">Kapasitas Besar UMKM</text></svg>'
 }
 
-const heroFallback = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600"><rect width="800" height="600" fill="%23064E3B"/><text x="50%" y="45%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="32" fill="%23ffffff">Pangkalan LPG Berkah Jaya</text><text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="18" fill="%2334D399">Distribusi Resmi & Manajemen Stok</text></svg>'
+const heroFallback = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600"><rect width="800" height="600" fill="%23064E3B"/><text x="50%" y="45%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="32" fill="%23ffffff">Pangkalan LPG Kebakalan</text><text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="18" fill="%2334D399">Distribusi Resmi & Manajemen Stok</text></svg>'
 
 function handleImageError(event: Event, key: string) {
   const target = event.target as HTMLImageElement
@@ -198,43 +230,6 @@ function handleHeroImageError(event: Event) {
     target.src = heroFallback
   }
 }
-
-// Data produk sesuai referensi PRD dan landing page
-const products = [
-  {
-    id: 1,
-    sizeKg: 3,
-    name: 'LPG 3 kg',
-    shortLabel: '3 KG',
-    category: 'Subsidi',
-    image: '/images/gas-3kg.jpg',
-    iconBgClass: 'badge-emerald-light',
-    badgeClass: 'badge-emerald',
-    description: 'Tabung gas bersubsidi untuk rumah tangga, usaha mikro, dan mitra pengecer resmi terdaftar.'
-  },
-  {
-    id: 2,
-    sizeKg: 5.5,
-    name: 'Bright Gas 5,5 kg',
-    shortLabel: '5,5 KG',
-    category: 'Non-Subsidi',
-    image: '/images/bright-gas-5-5kg.jpg',
-    iconBgClass: 'badge-pink-light',
-    badgeClass: 'badge-pink',
-    description: 'Tabung gas praktis dengan teknologi katup ganda (Double Spindle Valve) yang lebih aman.'
-  },
-  {
-    id: 3,
-    sizeKg: 12,
-    name: 'Bright Gas 12 kg',
-    shortLabel: '12 KG',
-    category: 'Non-Subsidi',
-    image: '/images/bright-gas-12kg.jpg',
-    iconBgClass: 'badge-rose-light',
-    badgeClass: 'badge-rose',
-    description: 'Kapasitas besar untuk kebutuhan rumah tangga intensif dan pelaku UMKM kuliner.'
-  }
-]
 
 // Alur pemesanan
 const orderSteps = [
@@ -277,7 +272,7 @@ const orderSteps = [
           <div class="brand-text-col">
             <span class="brand-title">
               <span class="brand-line-1">Pangkalan LPG</span>
-              <span class="brand-line-2 text-emerald">Berkah Jaya</span>
+              <span class="brand-line-2 text-emerald">Kebakalan</span>
             </span>
             <span class="brand-subtitle">
               Agen Resmi Pertamina &bull; Mitra B2B
@@ -477,7 +472,7 @@ const orderSteps = [
             <div class="hero-card-img">
               <img
                 src="/images/hero-pangkalan.jpg"
-                alt="Pedagang dan tumpukan tabung gas LPG di pangkalan"
+                alt="Operasional Distribusi Tabung Gas LPG Pangkalan"
                 class="hero-img"
                 width="730"
                 height="484"
@@ -488,7 +483,7 @@ const orderSteps = [
               <div class="hero-img-overlay">
                 <div>
                   <span class="overlay-tag">Mitra UMKM Resmi</span>
-                  <p class="overlay-title">Pangkalan LPG Berkah Jaya</p>
+                  <p class="overlay-title">Pangkalan LPG Kebakalan</p>
                   <p class="overlay-desc">Melayani distribusi pengecer warung & kebutuhan rumah tangga sekitar</p>
                 </div>
               </div>
@@ -509,49 +504,82 @@ const orderSteps = [
           </p>
         </div>
 
-        <div class="products-grid">
-          <div
-            v-for="(product, pIdx) in products"
+        <div v-if="catalogLoading" class="catalog-state-grid" aria-label="Memuat katalog">
+          <div v-for="n in 3" :key="n" class="product-skeleton" />
+        </div>
+
+        <div v-else-if="catalogError" class="catalog-state" role="alert">
+          <strong>Katalog belum dapat dimuat</strong>
+          <span>{{ catalogError }}</span>
+          <button type="button" class="catalog-retry-btn" @click="loadCatalog">Coba Lagi</button>
+        </div>
+
+        <div v-else-if="catalogProducts.length === 0" class="catalog-state">
+          <strong>Belum ada produk aktif</strong>
+          <span>Produk baru yang ditambahkan admin akan tampil di sini.</span>
+        </div>
+
+        <div v-else class="products-grid">
+          <article
+            v-for="(product, pIdx) in catalogProducts"
             :key="product.id"
             class="product-card anim-enter"
             :style="{ '--stagger-index': pIdx }"
             role="link"
             tabindex="0"
             :aria-label="`Lihat detail ${product.name}`"
-            @click="handleProductClick(product.sizeKg)"
-            @keydown.enter="handleProductClick(product.sizeKg)"
+            @click="handleProductClick(product.id)"
+            @keydown.enter="handleProductClick(product.id)"
           >
-            <div>
-              <div class="product-thumb-wrap">
-                <img
-                  :src="product.image"
-                  :alt="product.name"
-                  class="product-img"
-                  loading="lazy"
-                  decoding="async"
-                  @error="handleImageError($event, product.shortLabel)"
-                />
-                <span class="product-badge" :class="product.badgeClass">
-                  {{ product.category }}
+            <div class="product-thumb-wrap">
+              <img
+                v-if="getVisual(product.size_kg, product.name, product.image_url).image"
+                :src="getVisual(product.size_kg, product.name, product.image_url).image"
+                :alt="product.name"
+                class="product-img"
+                loading="lazy"
+                decoding="async"
+                @error="handleCatalogImageError($event, product)"
+              />
+              <div
+                v-else
+                class="product-placeholder"
+                :class="getVisual(product.size_kg, product.name, product.image_url).iconBgClass"
+              >
+                {{ getVisual(product.size_kg, product.name, product.image_url).shortLabel }}
+              </div>
+              <span
+                class="product-stock-badge"
+                :class="Number(product.available_qty) <= 0 ? 'is-empty' : product.low_stock ? 'is-low' : 'is-ready'"
+              >
+                {{ Number(product.available_qty) <= 0 ? 'Stok Habis' : product.low_stock ? 'Stok Terbatas' : 'Tersedia' }}
+              </span>
+              <span class="product-badge" :class="getVisual(product.size_kg, product.name, product.image_url).badgeClass">
+                {{ getVisual(product.size_kg, product.name, product.image_url).category }}
+              </span>
+            </div>
+
+            <div class="product-info">
+              <div class="product-title-row">
+                <h3 class="product-title">{{ product.name }}</h3>
+                <span class="product-short-pill" :class="getVisual(product.size_kg, product.name, product.image_url).iconBgClass">
+                  {{ product.size_kg === null ? 'Aksesoris' : formatSizeKg(product.size_kg) }}
                 </span>
               </div>
-
-              <div class="product-info">
-                <div class="product-title-row">
-                  <h3 class="product-title">{{ product.name }}</h3>
-                  <span class="product-short-pill" :class="product.iconBgClass">
-                    {{ product.shortLabel }}
-                  </span>
-                </div>
-                <p class="product-desc">{{ product.category }} · Login untuk melihat detail produk.</p>
+              <p class="product-desc">{{ getVisual(product.size_kg, product.name, product.image_url).description }}</p>
+              <div class="product-price-row">
+                <strong>{{ formatRupiah(product.price) }}</strong>
+                <span>/ {{ product.size_kg === null ? 'unit' : 'tabung' }}</span>
               </div>
             </div>
 
             <div class="product-card-footer">
-              <span class="product-footer-label">Alokasi Pengecer</span>
-              <span class="product-login-note">Login untuk melihat detail produk</span>
+              <span class="product-footer-label">
+                Stok: {{ formatQuantity(product.available_qty, product.size_kg === null ? 'unit' : 'tabung') }}
+              </span>
+              <span class="product-login-note">Lihat detail <AppIcon name="arrow-right" size="12" /></span>
             </div>
-          </div>
+          </article>
         </div>
       </section>
 
@@ -605,9 +633,14 @@ const orderSteps = [
 
                 <div class="info-block">
                   <span class="info-lbl block-lbl">Alamat Mitra UMKM</span>
-                  <span class="info-val-text">
-                    Jl. Raya Pangkalan Mitra UMKM No. 12, Kebumen, Jawa Tengah
-                  </span>
+                  <a
+                    :href="mapsLink"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="info-val-link"
+                  >
+                    {{ pangkalanAddress }}
+                  </a>
                 </div>
               </div>
             </div>
@@ -683,17 +716,47 @@ const orderSteps = [
     <!-- 7. FOOTER INFORMASI MITRA UMKM -->
     <footer class="landing-footer">
       <div class="footer-inner">
-        <div class="footer-left">
-          <div class="footer-brand-row">
-            <span class="green-dot"></span>
-            <span class="footer-brand-title">Pangkalan LPG Resmi Berkah Jaya</span>
-          </div>
-          <span class="footer-divider">|</span>
-          <span class="footer-sub">Mitra Distribusi Resmi Tabung LPG 3 kg & Bright Gas</span>
+        <div class="footer-brand-block">
+          <span class="footer-brand-title">Pangkalan LPG Kebakalan</span>
+          <p>Mitra distribusi resmi tabung LPG 3 kg & Bright Gas.</p>
         </div>
-        <p class="footer-right">
-          Layanan Mitra Pengecer: <strong>0812-3456-7890</strong> &bull; Buka 07.00 – 17.00 WIB
-        </p>
+        <div class="footer-info-grid">
+          <a
+            :href="mapsLink"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="footer-info-link"
+          >
+            <strong>Lokasi Pangkalan</strong>
+            <span>{{ pangkalanAddress }}</span>
+          </a>
+          <a
+            :href="whatsappLink"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="footer-info-link"
+          >
+            <strong>WhatsApp</strong>
+            <span>0857-1381-2951</span>
+          </a>
+          <a
+            :href="youtubeLink"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="footer-info-link"
+          >
+            <strong>YouTube</strong>
+            <span>@gaslpg-x3v</span>
+          </a>
+          <div class="footer-info-link">
+            <strong>Jam Operasional</strong>
+            <span>07.00–17.00 WIB</span>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>&copy; {{ new Date().getFullYear() }} Pangkalan LPG Kebakalan</span>
+          <span>Rabu & Sabtu: jadwal pasokan agen</span>
+        </div>
       </div>
     </footer>
 
@@ -850,8 +913,11 @@ const orderSteps = [
    1. STICKY HEADER & RESPONSIVE NAVIGATION
    ========================================================================== */
 .landing-header {
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
   z-index: 40;
   background-color: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(12px);
@@ -1319,6 +1385,13 @@ const orderSteps = [
    ========================================================================== */
 .landing-main {
   flex: 1 1 auto;
+  padding-top: 54px;
+}
+
+@media (min-width: 768px) {
+  .landing-main {
+    padding-top: 62px;
+  }
 }
 
 .section-hero {
@@ -1798,7 +1871,7 @@ const orderSteps = [
 
 @media (min-width: 1024px) {
   .products-grid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 18px;
   }
 }
@@ -1812,7 +1885,7 @@ const orderSteps = [
   transition: transform 180ms ease, box-shadow 180ms ease;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  min-width: 0;
   cursor: pointer;
 }
 
@@ -1828,23 +1901,58 @@ const orderSteps = [
 
 .product-thumb-wrap {
   position: relative;
-  height: 150px;
+  aspect-ratio: 4 / 3;
   width: 100%;
-  background-color: #F4F4F5;
+  background: linear-gradient(145deg, #F9FAFB 0%, #F4F4F5 100%);
   overflow: hidden;
-}
-
-@media (min-width: 1024px) {
-  .product-thumb-wrap {
-    height: 165px;
-  }
 }
 
 .product-img {
   width: 100%;
   height: 100%;
+  padding: 12px 28px 10px;
   object-fit: contain;
+  object-position: center;
   transition: transform 250ms ease;
+}
+
+.product-placeholder {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 10px 34px 8px;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.product-stock-badge {
+  position: absolute;
+  left: 9px;
+  top: 9px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 3px 8px;
+  border-radius: 9999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #047857;
+  background: rgba(236, 253, 245, 0.96);
+  border: 1px solid rgba(167, 243, 208, 0.9);
+}
+
+.product-stock-badge.is-low {
+  color: #A16207;
+  background: rgba(254, 252, 232, 0.96);
+  border-color: rgba(253, 230, 138, 0.95);
+}
+
+.product-stock-badge.is-empty {
+  color: #BE123C;
+  background: rgba(255, 241, 242, 0.96);
+  border-color: rgba(254, 205, 211, 0.95);
 }
 
 .product-card:hover .product-img {
@@ -1879,12 +1987,18 @@ const orderSteps = [
 
 .product-info {
   padding: 12px 14px 4px;
+  min-height: 128px;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
 }
 
 .product-title-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
+  min-height: 38px;
   margin-bottom: 5px;
 }
 
@@ -1892,6 +2006,7 @@ const orderSteps = [
   font-size: 15px;
   font-weight: 700;
   color: #09090B;
+  line-height: 1.25;
 }
 
 @media (min-width: 1024px) {
@@ -1905,6 +2020,7 @@ const orderSteps = [
   font-weight: 800;
   padding: 2px 6px;
   border-radius: 5px;
+  flex-shrink: 0;
 }
 
 .badge-emerald-light {
@@ -1926,6 +2042,30 @@ const orderSteps = [
   font-size: 12px;
   color: #71717A;
   line-height: 1.42;
+  min-height: 34px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.product-price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin-top: auto;
+  padding-top: 9px;
+}
+
+.product-price-row strong {
+  color: #047857;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.product-price-row span {
+  color: #71717A;
+  font-size: 11px;
 }
 
 .product-card-footer {
@@ -1941,6 +2081,80 @@ const orderSteps = [
   font-size: 11px;
   font-weight: 500;
   color: #A1A1AA;
+}
+
+.product-login-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #047857;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.catalog-state-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+@media (min-width: 640px) {
+  .catalog-state-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .catalog-state-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.product-skeleton {
+  aspect-ratio: 0.96 / 1;
+  border-radius: 16px;
+  border: 1px solid #E4E4E7;
+  background: linear-gradient(100deg, #F4F4F5 20%, #FAFAFA 40%, #F4F4F5 60%);
+  background-size: 200% 100%;
+  animation: catalog-shimmer 1.25s linear infinite;
+}
+
+.catalog-state {
+  min-height: 180px;
+  border: 1px dashed #D4D4D8;
+  border-radius: 16px;
+  background: #FAFAFA;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  padding: 24px;
+  color: #71717A;
+  font-size: 12px;
+}
+
+.catalog-state strong {
+  color: #18181B;
+  font-size: 15px;
+}
+
+.catalog-retry-btn {
+  margin-top: 8px;
+  border: 0;
+  border-radius: 9999px;
+  background: #059669;
+  color: #fff;
+  font-weight: 700;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+
+@keyframes catalog-shimmer {
+  to {
+    background-position-x: -200%;
+  }
 }
 
 .product-login-note {
@@ -2244,6 +2458,20 @@ const orderSteps = [
   font-size: 12px;
   font-weight: 600;
   color: #1E293B;
+}
+
+.info-val-link {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #047857;
+  line-height: 1.55;
+  text-decoration: none;
+  text-underline-offset: 3px;
+}
+
+.info-val-link:hover {
+  text-decoration: underline;
   line-height: 1.38;
 }
 
@@ -2432,8 +2660,8 @@ const orderSteps = [
    ========================================================================== */
 .landing-footer {
   border-top: 1px solid #E4E4E7;
-  background-color: #ffffff;
-  padding: 16px 12px;
+  background: linear-gradient(135deg, #F8FAFC 0%, #ECFDF5 100%);
+  padding: 24px 12px 16px;
   margin-top: 0;
 }
 
@@ -2448,58 +2676,81 @@ const orderSteps = [
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  align-items: center;
-  justify-content: space-between;
+  gap: 18px;
   font-size: 11.5px;
   color: #71717A;
 }
 
-@media (min-width: 640px) {
+@media (min-width: 768px) {
   .footer-inner {
-    flex-direction: row;
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    align-items: start;
   }
 }
 
-.footer-left {
+.footer-brand-block {
+  display: grid;
+  gap: 6px;
+}
+
+.footer-brand-block p {
+  max-width: 220px;
+  line-height: 1.55;
+}
+
+.footer-brand-title {
+  font-weight: 700;
+  color: #09090B;
+  font-size: 14px;
+}
+
+.footer-info-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.footer-info-link {
   display: flex;
   flex-direction: column;
   gap: 3px;
-  align-items: center;
-  text-align: center;
+  color: #64748B;
+  text-decoration: none;
+  line-height: 1.45;
+}
+
+.footer-info-link strong {
+  color: #047857;
+  font-size: 11px;
+}
+
+a.footer-info-link:hover span {
+  color: #059669;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.footer-bottom {
+  grid-column: 1 / -1;
+  border-top: 1px solid #D1FAE5;
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #94A3B8;
+  font-size: 10.5px;
 }
 
 @media (min-width: 640px) {
-  .footer-left {
-    align-items: flex-start;
-    text-align: left;
+  .footer-info-grid {
+    grid-template-columns: 1.8fr 0.8fr 0.8fr 0.8fr;
   }
-}
 
-.footer-brand {
-  font-weight: 700;
-  color: #09090B;
-}
-
-.footer-legal {
-  font-size: 11px;
-  color: #A1A1AA;
-}
-
-.footer-right {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.footer-link {
-  color: #71717A;
-  text-decoration: none;
-  transition: color 150ms ease;
-}
-
-.footer-link:hover {
-  color: #059669;
+  .footer-bottom {
+    flex-direction: row;
+    justify-content: space-between;
+  }
 }
 
 /* ==========================================================================

@@ -231,7 +231,7 @@ onMounted(() => {
           <BaseInput
             v-model="retailerQuery"
             label="Cari nama pengecer (opsional)"
-            placeholder="Contoh: Berkah Jaya"
+            placeholder="Contoh: Nama pengecer"
             @keyup.enter="loadRetailers"
           />
           <BaseButton variant="secondary" size="md" :loading="loadingRetailers" @click="loadRetailers">

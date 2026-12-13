@@ -3,7 +3,7 @@ definePageMeta({
   layout: false
 })
 
-await navigateTo('/retailer/catalog', { replace: true })
+await navigateTo('/beranda', { replace: true })
 </script>
 
 <template>
