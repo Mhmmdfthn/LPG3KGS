@@ -44,7 +44,9 @@ const navGroups = [
     title: 'Laporan Usaha',
     items: [
       { label: 'Laporan Penjualan', to: '/admin/reports/sales', icon: 'bar-chart' },
-      { label: 'Laporan Piutang', to: '/admin/reports/receivables', icon: 'wallet' }
+      { label: 'Laporan Piutang', to: '/admin/reports/receivables', icon: 'wallet' },
+      { label: 'Laporan Stok', to: '/admin/reports/inventory', icon: 'package' },
+      { label: 'Riwayat Audit', to: '/admin/audit-logs', icon: 'history' }
     ]
   },
 ]

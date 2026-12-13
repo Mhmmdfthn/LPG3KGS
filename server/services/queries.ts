@@ -5,8 +5,17 @@ import { safeUser, type Actor } from '../lib/core'
 export class Where {
   values: any[] = []
   parts: string[] = []
-  add(sql: string, value?: any) {
-    if (value !== undefined) { this.values.push(value); sql = sql.replaceAll('?', '$'+this.values.length) }
+  add(sql: string, ...values: any[]) {
+    if (values.length === 1) {
+      // Satu nilai untuk beberapa placeholder (pola ILIKE berulang) memakai parameter yang sama.
+      this.values.push(values[0])
+      sql = sql.replaceAll('?', '$'+this.values.length)
+    } else {
+      for (const value of values) {
+        this.values.push(value)
+        sql = sql.replace('?', '$'+this.values.length)
+      }
+    }
     this.parts.push(sql)
     return this
   }
@@ -45,7 +54,7 @@ export async function orders(db: Connection, actor: Actor, f: Filters) {
   else if (f.retailer_id) w.add('o.retailer_id=?',f.retailer_id)
   if (f.status) w.add('o.status=?',f.status)
   if (f.delivery_method) w.add('o.delivery_method=?',f.delivery_method)
-  if (f.q) w.add('o.number ILIKE ?', '%'+f.q+'%')
+  if (f.q) w.add('(o.number ILIKE ? OR u.name ILIKE ? OR u.business_name ILIKE ?)', ...Array(3).fill('%'+f.q+'%'))
   const columns = `o.*,u.name AS retailer_name,u.business_name,u.contact AS retailer_contact,u.address AS retailer_address,
     (SELECT COALESCE(json_agg(json_build_object('product_id',oi.product_id,'product_name',oi.product_name,'quantity',oi.quantity,'unit_price',oi.unit_price,'subtotal',oi.subtotal) ORDER BY oi.product_id),'[]'::json) FROM order_items oi WHERE oi.order_id=o.id) AS items,
     (SELECT COALESCE(json_agg(json_build_object('status',oh.status,'reason',oh.reason,'actor_name',au.name,'created_at',oh.created_at) ORDER BY oh.created_at,oh.id),'[]'::json) FROM order_history oh LEFT JOIN users au ON au.id=oh.actor_id WHERE oh.order_id=o.id) AS history,
@@ -77,6 +86,7 @@ export function stockWhere(f: Filters) {
   const w = dates(new Where(),f,'m.created_at')
   if (f.product_id) w.add('m.product_id=?',f.product_id)
   if (f.type) w.add('m.type=?',f.type)
+  if (f.q) w.add('(m.reason ILIKE ? OR u.name ILIKE ?)', '%'+f.q+'%')
   return w
 }
 export async function movements(db: Connection, f: Filters) {
@@ -86,7 +96,8 @@ export async function audits(db: Connection, f: Filters) {
   const w = dates(new Where(),f,'a.created_at')
   if (f.actor_id) w.add('a.actor_id=?',f.actor_id)
   if (f.action) w.add('a.action=?',f.action)
-  return page(db,'a.*','FROM audit_logs a',w,'a.created_at DESC,a.id',f)
+  if (f.q) w.add('(a.entity_type ILIKE ? OR a.entity_id::text ILIKE ? OR a.action ILIKE ? OR a.before_data::text ILIKE ? OR a.after_data::text ILIKE ?)', ...Array(5).fill('%'+f.q+'%'))
+  return page(db,'a.*,u.name AS actor_name','FROM audit_logs a LEFT JOIN users u ON u.id=a.actor_id',w,'a.created_at DESC,a.id',f)
 }
 export async function payments(db: Connection, actor: Actor, f: Filters) {
   const w = dates(new Where(),f,'p.paid_at')

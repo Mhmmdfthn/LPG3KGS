@@ -8,7 +8,7 @@ interface Props {
 
 const props = defineProps<Props>()
 
-const { orders, confirmOrder, rejectOrder } = useOrders()
+const { orders, confirmOrder, rejectOrder, fetchOrdersPage } = useOrders()
 const { getBalance } = useInventory()
 const { currentUser } = useAuth()
 const { showSuccess, showError } = useNotification()
@@ -23,6 +23,9 @@ const dateFrom = ref('')
 const dateTo = ref('')
 const currentPage = ref(1)
 const pageSize = 8
+const pagination = ref({ page: 1, limit: pageSize, total: 0 })
+const loading = ref(true)
+const errorMessage = ref('')
 
 // Counter Pesanan Menunggu Konfirmasi
 const pendingCount = computed(() =>
@@ -33,52 +36,19 @@ const confirmedCount = computed(() =>
   orders.value.filter(o => o.status === 'DIKONFIRMASI').length
 )
 
-const filteredOrders = computed(() => {
-  return orders.value.filter(order => {
-    // Status Filter
-    if (statusFilter.value !== 'ALL' && order.status !== statusFilter.value) {
-      return false
-    }
-
-    if (deliveryFilter.value !== 'ALL' && order.delivery_method !== deliveryFilter.value) {
-      return false
-    }
-
-    // Date Range Filter
-    if (dateFrom.value) {
-      const from = new Date(dateFrom.value)
-      from.setHours(0, 0, 0, 0)
-      if (new Date(order.created_at) < from) return false
-    }
-    if (dateTo.value) {
-      const to = new Date(dateTo.value)
-      to.setHours(23, 59, 59, 999)
-      if (new Date(order.created_at) > to) return false
-    }
-
-    // Search Query (Nomor pesanan, nama pengecer, nama usaha)
-    if (searchQuery.value.trim()) {
-      const q = searchQuery.value.trim().toLowerCase()
-      const matchNum = order.number.toLowerCase().includes(q)
-      const matchName = order.retailer_name.toLowerCase().includes(q)
-      const matchBiz = order.business_name ? order.business_name.toLowerCase().includes(q) : false
-      return matchNum || matchName || matchBiz
-    }
-
-    return true
-  })
-})
-
-const totalPages = computed(() => Math.ceil(filteredOrders.value.length / pageSize) || 1)
-
-const paginatedOrders = computed(() => {
-  const start = (currentPage.value - 1) * pageSize
-  return filteredOrders.value.slice(start, start + pageSize)
-})
-
-watch([searchQuery, statusFilter, deliveryFilter, dateFrom, dateTo], () => {
-  currentPage.value = 1
-})
+const filteredOrders = computed(() => orders.value)
+const paginatedOrders = computed(() => orders.value)
+const totalPages = computed(() => Math.ceil(pagination.value.total / pageSize) || 1)
+async function load(target = 1) {
+  currentPage.value = target; loading.value = true; errorMessage.value = ''
+  try {
+    const result = await fetchOrdersPage({ page: target, limit: pageSize, q: searchQuery.value.trim(), status: statusFilter.value === 'ALL' ? '' : statusFilter.value, delivery_method: deliveryFilter.value === 'ALL' ? '' : deliveryFilter.value, from: dateFrom.value, to: dateTo.value })
+    orders.value = result.items; pagination.value = result.pagination
+  } catch (error: any) { orders.value = []; errorMessage.value = error.message || 'Gagal memuat pesanan.' }
+  finally { loading.value = false }
+}
+watch([searchQuery, statusFilter, deliveryFilter, dateFrom, dateTo], () => load(1))
+onMounted(() => load())
 
 function deliveryLabel(order: Order): string {
   return order.delivery_method === 'DELIVERY' ? 'Diantar Pangkalan' : 'Ambil Sendiri'
@@ -246,6 +216,7 @@ async function handleConfirmSubmit() {
     </div>
 
     <!-- Empty State -->
+    <div v-if="errorMessage" class="notice notice-error">{{ errorMessage }}</div>
     <div v-if="filteredOrders.length === 0" class="empty-state-wrapper">
       <EmptyState
         title="Tidak Ada Pesanan Ditemukan"
@@ -421,7 +392,9 @@ async function handleConfirmSubmit() {
       v-if="totalPages > 1"
       :current-page="currentPage"
       :total-pages="totalPages"
-      @page-change="(p: number) => currentPage = p"
+      :total-items="pagination.total"
+      :page-size="pageSize"
+      @update:page="load"
     />
 
     <!-- Modal Konfirmasi Cepat Pesanan -->

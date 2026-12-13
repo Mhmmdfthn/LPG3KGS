@@ -7,7 +7,6 @@ definePageMeta({
 })
 
 const { users, loadAccounts, addUser, updateUser, toggleUserStatus, resetUserPassword } = useAuth()
-onMounted(() => Promise.all([loadAccounts('/retailers'), loadAccounts('/staff')]))
 const { showSuccess, showError } = useNotification()
 
 // Tab aktif: 'pengecer' | 'karyawan'
@@ -18,6 +17,8 @@ const searchQuery = ref('')
 const statusFilter = ref<'ALL' | 'ACTIVE' | 'INACTIVE'>('ALL')
 const currentPage = ref(1)
 const pageSize = 8
+const pagination = ref({ page: 1, limit: pageSize, total: 0 })
+const loadingUsers = ref(true)
 
 // Total Pending Retailers (untuk reminder banner)
 const pendingCount = computed(() => {
@@ -33,49 +34,20 @@ const staffCount = computed(() => {
 })
 
 // List Filtered
-const filteredUsers = computed(() => {
-  return users.value.filter(u => {
-    // Saring berdasarkan tab role
-    if (u.role !== activeTab.value) return false
-
-    // Pada tab pengecer, kita kelola akun resmi yang sudah disetujui (ACTIVE atau INACTIVE).
-    // Akun PENDING/REJECTED berada pada alur persetujuan (/admin/users/pending)
-    if (u.role === 'pengecer' && (u.status === 'PENDING' || u.status === 'REJECTED')) {
-      return false
-    }
-
-    // Filter status
-    if (statusFilter.value !== 'ALL' && u.status !== statusFilter.value) {
-      return false
-    }
-
-    // Filter search
-    if (searchQuery.value.trim()) {
-      const q = searchQuery.value.trim().toLowerCase()
-      const matchName = u.name.toLowerCase().includes(q)
-      const matchBusiness = u.business_name ? u.business_name.toLowerCase().includes(q) : false
-      const matchUsername = u.username.toLowerCase().includes(q)
-      const matchContact = u.contact.includes(q)
-      const matchEmail = u.email ? u.email.toLowerCase().includes(q) : false
-      if (!matchName && !matchBusiness && !matchUsername && !matchContact && !matchEmail) {
-        return false
-      }
-    }
-
-    return true
-  })
-})
+const filteredUsers = computed(() => users.value.filter(u => u.role === activeTab.value && !(u.role === 'pengecer' && ['PENDING', 'REJECTED'].includes(u.status))))
 
 // Pagination
-const totalPages = computed(() => Math.ceil(filteredUsers.value.length / pageSize) || 1)
-const paginatedUsers = computed(() => {
-  const start = (currentPage.value - 1) * pageSize
-  return filteredUsers.value.slice(start, start + pageSize)
-})
+const totalPages = computed(() => Math.ceil(pagination.value.total / pageSize) || 1)
+const paginatedUsers = computed(() => filteredUsers.value)
 
-watch([activeTab, searchQuery, statusFilter], () => {
-  currentPage.value = 1
-})
+async function loadUsers(target = 1) {
+  currentPage.value = target; loadingUsers.value = true
+  const path = activeTab.value === 'pengecer' ? '/retailers' : '/staff'
+  const result = await loadAccounts(path, { page: target, limit: pageSize, q: searchQuery.value.trim(), status: statusFilter.value === 'ALL' ? undefined : statusFilter.value })
+  pagination.value = result.pagination; loadingUsers.value = false
+}
+watch([activeTab, searchQuery, statusFilter], () => loadUsers(1))
+onMounted(() => loadUsers())
 
 // ==========================================
 // 1. MODAL TAMBAH PENGGUNA
@@ -581,9 +553,9 @@ async function handleConfirmResetPassword() {
           <PaginationNav
             :current-page="currentPage"
             :total-pages="totalPages"
-            :total-items="filteredUsers.length"
+            :total-items="pagination.total"
             :page-size="pageSize"
-            @update:page="currentPage = $event"
+            @update:page="loadUsers"
           />
         </div>
       </div>

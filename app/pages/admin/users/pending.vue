@@ -4,7 +4,6 @@ definePageMeta({
 })
 
 const { users, loadAccounts, approveRetailer, rejectRetailer } = useAuth()
-onMounted(() => loadAccounts('/retailers/pending'))
 const { showSuccess, showError } = useNotification()
 
 // State Filter & Pencarian
@@ -12,6 +11,8 @@ const searchQuery = ref('')
 const selectedStatusFilter = ref('PENDING')
 const currentPage = ref(1)
 const pageSize = 8
+const pagination = ref({ page: 1, limit: pageSize, total: 0 })
+const loading = ref(true)
 
 // State Modal Detail
 const isDetailOpen = ref(false)
@@ -30,29 +31,7 @@ const rejectError = ref('')
 const isSubmittingReject = ref(false)
 
 // Computed List Pengguna Pengecer Pending
-const pendingRetailers = computed(() => {
-  return users.value.filter(u => {
-    // Hanya tampilkan role pengecer
-    if (u.role !== 'pengecer') return false
-
-    // Filter status
-    if (selectedStatusFilter.value !== 'ALL') {
-      if (u.status !== selectedStatusFilter.value) return false
-    }
-
-    // Filter pencarian
-    if (searchQuery.value.trim()) {
-      const q = searchQuery.value.trim().toLowerCase()
-      const matchName = u.name.toLowerCase().includes(q)
-      const matchBusiness = u.business_name ? u.business_name.toLowerCase().includes(q) : false
-      const matchUsername = u.username.toLowerCase().includes(q)
-      const matchContact = u.contact.includes(q)
-      if (!matchName && !matchBusiness && !matchUsername && !matchContact) return false
-    }
-
-    return true
-  })
-})
+const pendingRetailers = computed(() => users.value.filter(u => u.role === 'pengecer'))
 
 // Total Pendaftaran Menunggu Persetujuan (seluruh database)
 const totalPendingCount = computed(() => {
@@ -60,16 +39,17 @@ const totalPendingCount = computed(() => {
 })
 
 // Pagination
-const totalPages = computed(() => Math.ceil(pendingRetailers.value.length / pageSize) || 1)
-const paginatedList = computed(() => {
-  const start = (currentPage.value - 1) * pageSize
-  return pendingRetailers.value.slice(start, start + pageSize)
-})
+const totalPages = computed(() => Math.ceil(pagination.value.total / pageSize) || 1)
+const paginatedList = computed(() => pendingRetailers.value)
 
 // Reset page jika filter berubah
-watch([searchQuery, selectedStatusFilter], () => {
-  currentPage.value = 1
-})
+async function load(target = 1) {
+  currentPage.value = target; loading.value = true
+  const result = await loadAccounts('/retailers/pending', { page: target, limit: pageSize, q: searchQuery.value.trim() })
+  pagination.value = result.pagination; loading.value = false
+}
+watch(searchQuery, () => load(1))
+onMounted(() => load())
 
 // Aksi Buka Detail
 function openDetail(user: any) {
@@ -343,9 +323,9 @@ async function handleConfirmReject() {
           <PaginationNav
             :current-page="currentPage"
             :total-pages="totalPages"
-            :total-items="pendingRetailers.length"
+            :total-items="pagination.total"
             :page-size="pageSize"
-            @update:page="currentPage = $event"
+            @update:page="load"
           />
         </div>
       </div>

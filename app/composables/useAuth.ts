@@ -80,11 +80,13 @@ export function useAuth() {
     await api('/auth/change-password', { method: 'POST', body: { current_password, new_password } })
     currentUser.value = null
   }
-  async function loadAccounts(path: string) {
-    const result = await api<{ items: User[] }>(path)
+  async function loadAccounts(path: string, params: Record<string, string | number | undefined> = {}) {
+    const query = new URLSearchParams()
+    for (const [key, value] of Object.entries(params)) if (value !== undefined && value !== '') query.set(key, String(value))
+    const result = await api<{ items: User[]; pagination?: { page: number; limit: number; total: number } }>(`${path}${query.toString() ? '?' + query : ''}`)
     const retained = users.value.filter(user => !result.items.some(item => item.id === user.id))
     users.value = [...retained, ...result.items]
-    return users.value
+    return { items: result.items, pagination: result.pagination ?? { page: 1, limit: result.items.length, total: result.items.length } }
   }
   async function approveRetailer(id: string) { return api<User>(`/retailers/${id}/approval`, { method: 'PATCH', body: { approved: true } }) }
   async function rejectRetailer(id: string, reason: string) { return api<User>(`/retailers/${id}/approval`, { method: 'PATCH', body: { approved: false, reason } }) }
