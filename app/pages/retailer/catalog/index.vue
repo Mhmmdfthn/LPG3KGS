@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import { formatRupiah, formatQuantity, formatSizeKg } from '~/composables/useFormatters'
 import type { CatalogSizeFilter, CatalogSortBy } from '~/composables/useRetailerPortal'
+import type { Product } from '~/types/models'
 
 definePageMeta({
   layout: 'retailer'
 })
 
 const { products, loaded: productsLoaded, ensureLoaded, refresh: refreshProducts } = useProducts()
-const { getProductAvailableQty } = useOrders()
+const { cart, addToCart, getProductAvailableQty } = useOrders()
+const { currentUser } = useAuth()
+const { showSuccess, showError, showWarning } = useNotification()
 const { getVisual, handleImageError } = useProductVisuals()
 const { loadReviews } = useProductFeedback()
 const {
@@ -349,6 +352,43 @@ const catalogProducts = computed(() => {
 })
 
 // ─── Cart Quantity Controls ───────────────────────────────────────
+const quantities = reactive<Record<string, number>>({})
+
+watchEffect(() => {
+  products.value.forEach(p => {
+    if (!quantities[p.id]) {
+      quantities[p.id] = 1
+    }
+  })
+})
+
+function getCartQtyForProduct(productId: string): number {
+  return cart.value.find(c => c.product_id === productId)?.quantity ?? 0
+}
+
+function updateQty(productId: string, delta: number, maxAvailable: number) {
+  const current = quantities[productId] || 1
+  quantities[productId] = Math.max(1, Math.min(maxAvailable, current + delta))
+}
+
+function handleAddToCart(product: Product & { available_qty: number }) {
+  if (currentUser.value && currentUser.value.role !== 'pengecer') {
+    showWarning('Akun internal tidak membuat pesanan pengecer. Masuk sebagai Pengecer untuk memesan.')
+    return
+  }
+  const qty = quantities[product.id] || 1
+  try {
+    addToCart(product, qty)
+    showSuccess(
+      `${qty} ${product.size_kg === null ? 'unit' : 'tabung'} ${product.name} berhasil ditambahkan ke keranjang.`,
+      'Ditambahkan ke Keranjang'
+    )
+    quantities[product.id] = 1
+  } catch (e: unknown) {
+    showError(e instanceof Error ? e.message : 'Gagal menambahkan ke keranjang.')
+  }
+}
+
 function handleViewAllClick() {
   sizeFilter.value = 'ALL'
   searchQuery.value = ''
