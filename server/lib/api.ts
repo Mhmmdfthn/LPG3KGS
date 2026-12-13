@@ -186,12 +186,13 @@ export function createBackend(db: Database, config: BackendConfig) {
       }
       if (matched.schema) {
         const length = Number(getHeader(event,'content-length') || '0')
-        if (length > 65536) fail(413,'Data permintaan terlalu besar.')
+        if (length > 3_000_000) fail(413,'Data permintaan terlalu besar.')
         const type = getHeader(event,'content-type')?.split(';')[0]
         if (type && type !== 'application/json') fail(415,'Gunakan Content-Type application/json.')
         let raw: unknown
         try { raw = await readBody(event) } catch { fail(400,'JSON tidak valid.') }
-        if (Buffer.byteLength(JSON.stringify(raw ?? {})) > 65536) fail(413,'Data permintaan terlalu besar.')
+        // Product image uploads use a validated base64 data URL (max 2 MB file).
+        if (Buffer.byteLength(JSON.stringify(raw ?? {})) > 3_000_000) fail(413,'Data permintaan terlalu besar.')
         ctx.body = matched.schema.parse(raw ?? {})
       }
       if (matched.idempotent) {

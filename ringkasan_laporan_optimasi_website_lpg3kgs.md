@@ -2,7 +2,7 @@
 
 * **Proyek:** Website Sistem Pemesanan dan Manajemen Pangkalan LPG Resmi Berkah Jaya
 * **Penyusun:** Kelompok 7 (5IKRA) — Ilmu Komputer, Universitas Putra Bangsa
-* **Tanggal & Cakupan:** 28 November 2026 (Evaluasi 2 *commit* terakhir pada 18 & 22 November 2026)
+* **Tanggal & Cakupan:** 29 November 2026 (Evaluasi pembaruan pada 18, 22, dan 29 November 2026)
 
 ---
 
@@ -25,6 +25,14 @@ Optimasi difokuskan pada pembaruan menyeluruh antarmuka depan (*frontend*) agar 
 * **Penyimpanan Gambar Lokal:** Memindahkan foto produk dan pangkalan dari tautan luar ke penyimpanan internal proyek (`public/images/`) yang dilengkapi gambar cadangan otomatis.
 * **Peningkatan Katalog Pengecer:** Penambahan fitur pencarian, filter ukuran tabung, label status stok, pembatasan jumlah pesan sesuai stok, *lazy loading* gambar untuk menghemat kuota, serta perbaikan *pagination* pada riwayat pesanan.
 
+### C. Detail Produk & Layanan Pengecer (29 November 2026)
+* **Halaman Detail Produk:** Memusatkan informasi pada produk yang dipilih, meliputi harga, stok tersedia, pilihan jumlah, spesifikasi, dan tombol pemesanan. Panduan pemasangan dan cara pesan ditampilkan sebagai informasi pendukung.
+* **Navigasi Produk Lebih Ringkas:** Menghilangkan thumbnail varian di bawah foto utama agar fokus tetap pada produk yang sedang dilihat. Produk alternatif ditampilkan di bagian bawah detail, sebelum tautan keranjang.
+* **Ulasan Produk:** Pengecer dapat memberi rating dan ulasan setelah pesanan yang memuat produk berstatus selesai. Ringkasan rating dan distribusi ulasan tersedia pada detail produk.
+* **Pengajuan Komplain:** Pengecer dapat mengirim komplain terkait produk. Admin dapat memperbarui status dan menulis balasan dari halaman pengelolaan komplain.
+* **Pusat Komplain Pengecer:** Menambahkan halaman **Komplain Saya** pada navigasi desktop dan ponsel. Pengecer dapat memantau status serta membaca balasan admin untuk komplain miliknya; data tiap pengecer tetap terisolasi.
+* **Fokus Tampilan Detail:** Sidebar disembunyikan pada halaman detail produk untuk memberi ruang lebih pada informasi produk.
+
 ---
 
 ## 3. Rencana Pembaruan Interface & Rekomendasi Optimasi Lanjutan
@@ -34,10 +42,3 @@ Optimasi difokuskan pada pembaruan menyeluruh antarmuka depan (*frontend*) agar 
 2. ***Redesign* UI Pengecer yang Lebih Familiar:** Merancang ulang antarmuka pengguna (*User Interface*) pada halaman Pengecer agar mengadopsi tata letak, alur navigasi, dan pola interaksi yang lebih akrab bagi pengguna umum (menyerupai aplikasi pemesanan/belanja sehari-hari), sehingga mitra pengecer lebih mudah memahami cara penggunaan tanpa perlu adaptasi yang rumit.
 3. **Penuntasan Fitur Operasional:** Menyelesaikan halaman yang masih tertunda (Penjualan Langsung, Pembayaran & Pelunasan Bon, Laporan Usaha, dan Riwayat Transaksi Pengecer) serta menyelaraskan tombol navigasi agar seluruh menu berfungsi penuh.
 4. **Menyembunyikan Fitur Uji Coba:** Menonaktifkan tombol login demo, pengisian otomatis, dan galeri komponen saat website masuk ke mode operasional resmi (*production*).
-
-### Prioritas Sedang & Pendukung (Performa & Kualitas Teknis)
-1. **Kompresi & Konversi Gambar:** Mengubah format foto lokal dari `.jpg` (total ~1,04 MB) ke format **WebP** agar pemuatan halaman lebih cepat dan hemat kuota seluler.
-2. **Mencegah Pergeseran Tata Letak:** Menetapkan dimensi ukuran gambar (`width` & `height`) serta menerapkan *lazy loading* di beranda agar tampilan tidak melompat saat gambar dimuat.
-3. **Indikator *Loading* & Penanganan *Error*:** Menambahkan animasi tunggu (*skeleton/loading*) dan tombol *Coba Lagi* pada dashboard Admin dan Karyawan saat koneksi jaringan melambat atau terputus.
-4. **Self-Hosting Font & Modularisasi Kode:** Menyimpan berkas huruf *Plus Jakarta Sans* secara lokal di dalam proyek serta memecah berkas halaman yang terlalu panjang menjadi komponen-komponen kecil yang lebih rapi.
-5. **Aksesibilitas & Dokumentasi:** Menyempurnakan navigasi *keyboard*, kontras teks, serta memperbarui dokumen panduan desain (`docs/frontend/03-design-system.md`).

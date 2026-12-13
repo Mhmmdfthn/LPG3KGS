@@ -23,6 +23,7 @@ export interface Product {
   price: number
   minimum_stock: number
   active: boolean
+  image_url?: string | null
   full_qty?: number
   empty_qty?: number
   reserved_qty?: number
