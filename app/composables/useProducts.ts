@@ -1,6 +1,6 @@
 import type { Product, PageResult } from '~/types/models'
 
-export interface CreateProductPayload { name: string; size_kg: number; price: number; minimum_stock: number; active: boolean }
+export interface CreateProductPayload { name: string; size_kg: number | null; price: number; minimum_stock: number; active: boolean }
 export type UpdateProductPayload = Partial<CreateProductPayload>
 
 let inflightRefresh: Promise<Product[]> | null = null
@@ -12,7 +12,7 @@ export function useProducts() {
 
   async function refresh() {
     const result = await api<PageResult<Product>>('/products?limit=100')
-    products.value = result.items.map(product => ({ ...product, size_kg: Number(product.size_kg) }))
+    products.value = result.items.map(product => ({ ...product, size_kg: product.size_kg === null ? null : Number(product.size_kg) }))
     loaded.value = true
     return products.value
   }

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { Product } from '~/types/models'
-import type { CreateProductPayload, UpdateProductPayload } from '~/composables/useProducts'
 
 definePageMeta({ layout: 'admin' })
 
@@ -19,7 +18,7 @@ const filteredProducts = computed(() => {
     if (statusFilter.value === 'INACTIVE' && p.active) return false
     if (searchQuery.value.trim()) {
       const q = searchQuery.value.trim().toLowerCase()
-      return p.name.toLowerCase().includes(q) || String(p.size_kg).includes(q)
+      return p.name.toLowerCase().includes(q) || (p.size_kg === null ? 'aksesoris' : `${p.size_kg} kg`).includes(q)
     }
     return true
   })
@@ -34,10 +33,19 @@ const paginatedProducts = computed(() => {
 watch([searchQuery, statusFilter], () => { currentPage.value = 1 })
 
 // Warna penanda ukuran tabung mengikuti warna produk di katalog.
-function sizeDotColor(sizeKg: number): string {
+function sizeDotColor(sizeKg: number | null): string {
+  if (sizeKg === null) return '#6B7280'
   if (sizeKg <= 5) return '#059669'
   if (sizeKg <= 12) return '#DB2777'
   return '#E11D48'
+}
+
+function sizeLabel(sizeKg: number | null): string {
+  return sizeKg === null ? 'Aksesoris' : `${sizeKg} kg`
+}
+
+function unitLabel(sizeKg: number | null): string {
+  return sizeKg === null ? 'unit' : 'tabung'
 }
 
 // ─── Counter Summary ─────────────────────────────────────────────
@@ -49,9 +57,19 @@ const lowStockCount = computed(() => products.value.filter(p => p.active && p.lo
 const isAddModalOpen = ref(false)
 const isSubmittingAdd = ref(false)
 
-const addForm = reactive<CreateProductPayload>({
+interface ProductForm {
+  name: string
+  size_kg: number
+  is_accessory: boolean
+  price: number
+  minimum_stock: number
+  active: boolean
+}
+
+const addForm = reactive<ProductForm>({
   name: '',
   size_kg: 3,
+  is_accessory: false,
   price: 0,
   minimum_stock: 10,
   active: true,
@@ -61,6 +79,7 @@ const addErrors = reactive({ name: '', size_kg: '', price: '', minimum_stock: ''
 function openAddModal() {
   addForm.name = ''
   addForm.size_kg = 3
+  addForm.is_accessory = false
   addForm.price = 0
   addForm.minimum_stock = 10
   addForm.active = true
@@ -79,7 +98,7 @@ function validateAddForm(): boolean {
   clearAddErrors()
   let ok = true
   if (!addForm.name.trim()) { addErrors.name = 'Nama produk wajib diisi.'; ok = false }
-  if (!addForm.size_kg || addForm.size_kg <= 0) { addErrors.size_kg = 'Berat harus bernilai positif (> 0).'; ok = false }
+  if (!addForm.is_accessory && (!addForm.size_kg || addForm.size_kg <= 0)) { addErrors.size_kg = 'Berat harus bernilai positif (> 0).'; ok = false }
   if (addForm.price < 0) { addErrors.price = 'Harga tidak boleh negatif.'; ok = false }
   if (addForm.minimum_stock < 0 || !Number.isInteger(addForm.minimum_stock)) {
     addErrors.minimum_stock = 'Stok minimum harus bilangan bulat ≥ 0.'
@@ -93,7 +112,13 @@ async function handleAddProduct() {
   isSubmittingAdd.value = true
   try {
     await new Promise(r => setTimeout(r, 400))
-    const created = await addProduct({ ...addForm })
+    const created = await addProduct({
+      name: addForm.name,
+      size_kg: addForm.is_accessory ? null : addForm.size_kg,
+      price: addForm.price,
+      minimum_stock: addForm.minimum_stock,
+      active: addForm.active,
+    })
     showSuccess(`Produk "${created.name}" berhasil ditambahkan ke katalog.`, 'Produk Berhasil Ditambahkan')
     isAddModalOpen.value = false
   } catch (err: any) {
@@ -108,9 +133,10 @@ const isEditModalOpen = ref(false)
 const isSubmittingEdit = ref(false)
 const editingProductId = ref('')
 
-const editForm = reactive<UpdateProductPayload & { name: string; size_kg: number; price: number; minimum_stock: number; active: boolean }>({
+const editForm = reactive<ProductForm>({
   name: '',
   size_kg: 0,
+  is_accessory: false,
   price: 0,
   minimum_stock: 0,
   active: true,
@@ -120,7 +146,8 @@ const editErrors = reactive({ name: '', size_kg: '', price: '', minimum_stock: '
 function openEditModal(product: Product) {
   editingProductId.value = product.id
   editForm.name = product.name
-  editForm.size_kg = product.size_kg
+  editForm.size_kg = product.size_kg ?? 0
+  editForm.is_accessory = product.size_kg === null
   editForm.price = product.price
   editForm.minimum_stock = product.minimum_stock
   editForm.active = product.active
@@ -138,7 +165,7 @@ function validateEditForm(): boolean {
   editErrors.minimum_stock = ''
   let ok = true
   if (!editForm.name.trim()) { editErrors.name = 'Nama produk tidak boleh kosong.'; ok = false }
-  if (!editForm.size_kg || editForm.size_kg <= 0) { editErrors.size_kg = 'Berat harus bernilai positif (> 0).'; ok = false }
+  if (!editForm.is_accessory && (!editForm.size_kg || editForm.size_kg <= 0)) { editErrors.size_kg = 'Berat harus bernilai positif (> 0).'; ok = false }
   if (editForm.price < 0) { editErrors.price = 'Harga tidak boleh negatif.'; ok = false }
   if (editForm.minimum_stock < 0 || !Number.isInteger(editForm.minimum_stock)) {
     editErrors.minimum_stock = 'Stok minimum harus bilangan bulat ≥ 0.'
@@ -154,7 +181,7 @@ async function handleUpdateProduct() {
     await new Promise(r => setTimeout(r, 400))
     const updated = await updateProduct(editingProductId.value, {
       name: editForm.name,
-      size_kg: editForm.size_kg,
+      size_kg: editForm.is_accessory ? null : editForm.size_kg,
       price: editForm.price,
       minimum_stock: editForm.minimum_stock,
       active: editForm.active,
@@ -314,13 +341,13 @@ function parsePriceInput(val: string): number {
                   </div>
                 </td>
                 <td class="text-center">
-                  <span class="size-badge">{{ product.size_kg }} kg</span>
+                  <span class="size-badge">{{ sizeLabel(product.size_kg) }}</span>
                 </td>
                 <td class="text-right">
                   <span class="price-value">{{ formatRupiah(product.price) }}</span>
                 </td>
                 <td class="text-center">
-                  <span class="min-stock-badge">{{ product.minimum_stock }} tabung</span>
+                  <span class="min-stock-badge">{{ product.minimum_stock }} {{ unitLabel(product.size_kg) }}</span>
                 </td>
                 <td class="text-center">
                   <StatusBadge :status="product.active ? 'ACTIVE' : 'INACTIVE'" />
@@ -372,7 +399,7 @@ function parsePriceInput(val: string): number {
                 </span>
                 <div>
                   <h3 class="m-product-name">{{ product.name }}</h3>
-                  <span class="m-size-label">{{ product.size_kg }} kg</span>
+                  <span class="m-size-label">{{ sizeLabel(product.size_kg) }}</span>
                 </div>
               </div>
               <StatusBadge :status="product.active ? 'ACTIVE' : 'INACTIVE'" size="sm" />
@@ -385,7 +412,7 @@ function parsePriceInput(val: string): number {
               </div>
               <div class="m-row">
                 <span class="m-label">Stok Minimum:</span>
-                <span>{{ product.minimum_stock }} tabung</span>
+                <span>{{ product.minimum_stock }} {{ unitLabel(product.size_kg) }}</span>
               </div>
               <div v-if="product.active" class="m-row">
                 <span class="m-label">Peringatan Stok:</span>
@@ -484,6 +511,7 @@ function parsePriceInput(val: string): number {
 
         <div class="form-grid mt-3">
           <BaseInput
+            v-if="!addForm.is_accessory"
             v-model.number="addForm.size_kg"
             label="Berat Tabung (kg)"
             type="number"
@@ -507,10 +535,15 @@ function parsePriceInput(val: string): number {
             </div>
             <span v-if="addErrors.price" class="field-error-msg">{{ addErrors.price }}</span>
             <span v-else class="field-helper-msg">
-              {{ addForm.price > 0 ? formatRupiah(addForm.price) : 'Masukkan harga jual per tabung' }}
+              {{ addForm.price > 0 ? formatRupiah(addForm.price) : `Masukkan harga jual per ${addForm.is_accessory ? 'unit' : 'tabung'}` }}
             </span>
           </div>
         </div>
+
+        <label style="display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:var(--color-text-muted);">
+          <input v-model="addForm.is_accessory" type="checkbox">
+          <span>Aksesoris (kompor/regulator) — tanpa ukuran kg</span>
+        </label>
 
         <div class="form-grid mt-3">
           <BaseInput
@@ -582,6 +615,7 @@ function parsePriceInput(val: string): number {
 
         <div class="form-grid mt-3">
           <BaseInput
+            v-if="!editForm.is_accessory"
             v-model.number="editForm.size_kg"
             label="Berat Tabung (kg)"
             type="number"
@@ -605,10 +639,15 @@ function parsePriceInput(val: string): number {
             </div>
             <span v-if="editErrors.price" class="field-error-msg">{{ editErrors.price }}</span>
             <span v-else class="field-helper-msg">
-              {{ editForm.price > 0 ? formatRupiah(editForm.price) : 'Masukkan harga jual per tabung' }}
+              {{ editForm.price > 0 ? formatRupiah(editForm.price) : `Masukkan harga jual per ${editForm.is_accessory ? 'unit' : 'tabung'}` }}
             </span>
           </div>
         </div>
+
+        <label style="display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:var(--color-text-muted);">
+          <input v-model="editForm.is_accessory" type="checkbox">
+          <span>Aksesoris (kompor/regulator) — tanpa ukuran kg</span>
+        </label>
 
         <div class="form-grid mt-3">
           <BaseInput
@@ -681,7 +720,7 @@ function parsePriceInput(val: string): number {
           </div>
           <div>
             <strong class="confirm-product-name">{{ productToToggle.name }}</strong>
-            <span class="confirm-product-meta">{{ productToToggle.size_kg }} kg • {{ formatRupiah(productToToggle.price) }}/tabung</span>
+            <span class="confirm-product-meta">{{ sizeLabel(productToToggle.size_kg) }} • {{ formatRupiah(productToToggle.price) }}/{{ unitLabel(productToToggle.size_kg) }}</span>
           </div>
         </div>
 

@@ -1,4 +1,4 @@
-export type CatalogSizeFilter = 'ALL' | '3' | '5.5' | '12'
+export type CatalogSizeFilter = 'ALL' | '3' | '5.5' | '12' | 'aksesoris'
 export type CatalogSortBy = 'default' | 'stock-desc' | 'price-asc' | 'price-desc'
 
 /**

@@ -6,7 +6,7 @@ import type { PaymentMethod, Sale } from '~/types/sales'
 interface StockProduct {
   id: string
   name: string
-  size_kg: number
+  size_kg: number | null
   price: number
   available_qty: number
   active: boolean
@@ -15,7 +15,7 @@ interface StockProduct {
 interface SaleLine {
   product_id: string
   product_name: string
-  size_kg: number
+  size_kg: number | null
   price: number
   quantity: number
   empty_returned: number
@@ -48,7 +48,7 @@ let idempotencyKey = ''
 const productOptions = computed(() =>
   products.value.map(product => ({
     value: product.id,
-    label: `${product.name} — ${formatRupiah(product.price)} (tersedia ${product.available_qty} tabung)`
+    label: `${product.name} — ${formatRupiah(product.price)} (tersedia ${product.available_qty} ${product.size_kg === null ? 'unit' : 'tabung'})`
   }))
 )
 
@@ -83,7 +83,7 @@ async function loadProducts() {
       .map((row: any) => ({
         id: row.id,
         name: row.name,
-        size_kg: Number(row.size_kg),
+        size_kg: row.size_kg === null ? null : Number(row.size_kg),
         price: Number(row.price),
         available_qty: Number(row.available_qty),
         active: Boolean(row.active)
@@ -104,9 +104,9 @@ function addLine() {
     return
   }
   const quantity = Number(selectedQty.value)
-  const empty = Number(selectedEmpty.value)
+  const empty = product.size_kg === null ? 0 : Number(selectedEmpty.value)
   if (!Number.isSafeInteger(quantity) || quantity <= 0) {
-    formError.value = 'Jumlah tabung penuh keluar harus bilangan bulat lebih dari 0.'
+    formError.value = 'Jumlah barang keluar harus bilangan bulat lebih dari 0.'
     return
   }
   if (!Number.isSafeInteger(empty) || empty < 0) {
@@ -114,7 +114,7 @@ function addLine() {
     return
   }
   if (quantity > product.available_qty) {
-    formError.value = `Stok tersedia ${product.name} hanya ${product.available_qty} tabung.`
+    formError.value = `Stok tersedia ${product.name} hanya ${product.available_qty} ${product.size_kg === null ? 'unit' : 'tabung'}.`
     return
   }
   if (lines.value.some(line => line.product_id === product.id)) {
@@ -252,7 +252,7 @@ onMounted(loadProducts)
     <div v-else class="sale-layout">
       <div class="main-col">
         <div class="section-card">
-          <h2 class="card-title">1. Tambah Produk & Tabung Kosong</h2>
+          <h2 class="card-title">1. Tambah Produk</h2>
 
           <LoadingSkeleton v-if="loadingProducts" :count="3" />
 
@@ -278,10 +278,11 @@ onMounted(loadProducts)
                 <BaseInput
                   v-model="selectedQty"
                   type="number"
-                  label="Tabung Penuh Keluar"
-                  :helper-text="selectedProduct ? `Stok tersedia: ${selectedProduct.available_qty} tabung` : 'Pilih produk dulu'"
+                  :label="selectedProduct?.size_kg === null ? 'Jumlah Barang Keluar' : 'Tabung Penuh Keluar'"
+                  :helper-text="selectedProduct ? `Stok tersedia: ${selectedProduct.available_qty} ${selectedProduct.size_kg === null ? 'unit' : 'tabung'}` : 'Pilih produk dulu'"
                 />
                 <BaseInput
+                  v-if="selectedProduct?.size_kg !== null"
                   v-model="selectedEmpty"
                   type="number"
                   label="Tabung Kosong Diterima"
@@ -305,11 +306,11 @@ onMounted(loadProducts)
               <div v-for="(line, index) in lines" :key="line.product_id" class="line-item">
                 <div class="line-main">
                   <strong>{{ line.product_name }}</strong>
-                  <span class="line-meta">{{ line.size_kg }} kg · {{ formatRupiah(line.price) }}/tabung</span>
+                  <span class="line-meta">{{ line.size_kg === null ? 'Aksesoris' : `${line.size_kg} kg` }} · {{ formatRupiah(line.price) }}/{{ line.size_kg === null ? 'unit' : 'tabung' }}</span>
                 </div>
                 <div class="line-numbers">
-                  <span>{{ line.quantity }} penuh keluar</span>
-                  <span>{{ line.empty_returned }} kosong diterima</span>
+                  <span>{{ line.quantity }} keluar</span>
+                  <span v-if="line.size_kg !== null">{{ line.empty_returned }} kosong diterima</span>
                 </div>
                 <strong class="line-subtotal">{{ formatRupiah(line.price * line.quantity) }}</strong>
                 <button type="button" class="line-remove" aria-label="Hapus baris" @click="removeLine(index)">
@@ -347,8 +348,8 @@ onMounted(loadProducts)
             <strong>{{ lines.length }} jenis</strong>
           </div>
           <div class="summary-row">
-            <span>Total tabung penuh</span>
-            <strong>{{ totalQuantity }} tabung</strong>
+            <span>Total barang keluar</span>
+            <strong>{{ totalQuantity }} unit</strong>
           </div>
           <div class="summary-row">
             <span>Total tabung kosong</span>
@@ -398,7 +399,7 @@ onMounted(loadProducts)
             <div v-for="line in lines" :key="line.product_id" class="review-line">
               <div>
                 <strong>{{ line.product_name }}</strong>
-                <span class="review-meta">{{ line.quantity }} penuh keluar · {{ line.empty_returned }} kosong diterima</span>
+                <span class="review-meta">{{ line.quantity }} keluar<span v-if="line.size_kg !== null"> · {{ line.empty_returned }} kosong diterima</span></span>
               </div>
               <strong>{{ formatRupiah(line.price * line.quantity) }}</strong>
             </div>

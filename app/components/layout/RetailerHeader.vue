@@ -30,6 +30,7 @@ const quickCategories: Array<{ key: CatalogSizeFilter; label: string }> = [
   { key: '3', label: 'LPG 3 kg (Melon)' },
   { key: '5.5', label: 'Bright Gas 5,5 kg' },
   { key: '12', label: 'Bright Gas 12 kg' },
+  { key: 'aksesoris', label: 'Aksesoris' },
 ]
 
 const roleLabel = computed(() => {

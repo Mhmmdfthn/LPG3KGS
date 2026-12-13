@@ -18,7 +18,8 @@ export interface User {
 export interface Product {
   id: string
   name: string
-  size_kg: number
+  /** null = aksesoris (kompor, regulator), bukan tabung. */
+  size_kg: number | null
   price: number
   minimum_stock: number
   active: boolean

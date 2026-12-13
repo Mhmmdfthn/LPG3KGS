@@ -20,7 +20,7 @@ export async function move(tx: Connection, actor: Actor, stock: Row, type: strin
 export async function createProduct(db: Database, actor: Actor, body: Record<string, any>) {
   return db.transaction(async tx => {
     const productId = id()
-    const product = await one(tx, 'INSERT INTO products (id,name,size_kg,price,minimum_stock,active) VALUES ($1,$2,$3,$4,$5,$6) RETURNING *', [productId,body.name,body.size_kg,body.price,body.minimum_stock,body.active])
+    const product = await one(tx, 'INSERT INTO products (id,name,size_kg,price,minimum_stock,active) VALUES ($1,$2,$3,$4,$5,$6) RETURNING *', [productId,body.name,body.size_kg ?? null,body.price,body.minimum_stock,body.active])
     await tx.query('INSERT INTO inventory (product_id) VALUES ($1)', [productId])
     await audit(tx, actor, 'PRODUCT_CREATED', 'product', productId, null, product)
     return product

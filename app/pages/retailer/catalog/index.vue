@@ -277,6 +277,7 @@ const sizeOptions: Array<{ key: CatalogSizeFilter; label: string }> = [
   { key: '3', label: '3 kg (Melon)' },
   { key: '5.5', label: '5,5 kg' },
   { key: '12', label: '12 kg' },
+  { key: 'aksesoris', label: 'Aksesoris' },
 ]
 
 const enrichedActiveProducts = computed(() => {
@@ -284,10 +285,11 @@ const enrichedActiveProducts = computed(() => {
     .filter(p => p.active)
     .map(p => {
       const available = getProductAvailableQty(p.id)
-      const visual = getVisual(Number(p.size_kg))
+      const visual = getVisual(p.size_kg, p.name)
       return {
         ...p,
         visual,
+        is_accessory: p.size_kg === null,
         available_qty: available,
         is_out_of_stock: available <= 0,
         is_low: available > 0 && available < p.minimum_stock,
@@ -302,7 +304,7 @@ const topProducts = computed(() => {
       if (revDiff !== 0) return revDiff
       const stockDiff = b.available_qty - a.available_qty
       if (stockDiff !== 0) return stockDiff
-      return Number(a.size_kg) - Number(b.size_kg)
+      return Number(a.size_kg ?? Infinity) - Number(b.size_kg ?? Infinity)
     })
     .slice(0, 8)
 })
@@ -323,14 +325,14 @@ function getTopOverlayLabel(productId: string, availableQty: number): string {
 const catalogProducts = computed(() => {
   const q = searchQuery.value.trim().toLowerCase()
   const filtered = enrichedActiveProducts.value.filter(p => {
-    if (sizeFilter.value !== 'ALL' && String(Number(p.size_kg)) !== sizeFilter.value) {
+    if (sizeFilter.value === 'aksesoris' && p.size_kg !== null) return false
+    if (sizeFilter.value !== 'ALL' && sizeFilter.value !== 'aksesoris' && String(Number(p.size_kg)) !== sizeFilter.value) {
       return false
     }
     if (q) {
       return (
         p.name.toLowerCase().includes(q) ||
-        String(Number(p.size_kg)).includes(q) ||
-        formatSizeKg(p.size_kg).toLowerCase().includes(q) ||
+        (p.size_kg === null ? 'aksesoris' : `${Number(p.size_kg)} kg`).includes(q) ||
         p.visual.category.toLowerCase().includes(q)
       )
     }
@@ -346,7 +348,7 @@ const catalogProducts = computed(() => {
   if (sortBy.value === 'price-desc') {
     return [...filtered].sort((a, b) => b.price - a.price)
   }
-  return [...filtered].sort((a, b) => Number(a.size_kg) - Number(b.size_kg))
+  return [...filtered].sort((a, b) => Number(a.size_kg ?? Infinity) - Number(b.size_kg ?? Infinity))
 })
 
 // ─── Cart Quantity Controls ───────────────────────────────────────
@@ -378,7 +380,7 @@ function handleAddToCart(product: Product & { available_qty: number }) {
   try {
     addToCart(product, qty)
     showSuccess(
-      `${qty} tabung ${product.name} berhasil ditambahkan ke keranjang.`,
+      `${qty} ${product.size_kg === null ? 'unit' : 'tabung'} ${product.name} berhasil ditambahkan ke keranjang.`,
       'Ditambahkan ke Keranjang'
     )
     quantities[product.id] = 1
@@ -549,7 +551,7 @@ function handleViewAllClick() {
               <h3 class="top-product-name">{{ prod.name }}</h3>
               <p class="top-product-price">
                 {{ formatRupiah(prod.price) }}
-                <span class="top-product-unit">/ tabung</span>
+                <span class="top-product-unit">/ {{ prod.is_accessory ? 'unit' : 'tabung' }}</span>
               </p>
             </NuxtLink>
           </div>
@@ -565,11 +567,11 @@ function handleViewAllClick() {
               <span class="catalog-eyebrow">Katalog Pangkalan</span>
               <span class="catalog-eyebrow-note">&bull; Stok penuh siap dipesan</span>
             </div>
-            <h1 id="catalog-heading" class="catalog-heading">Varian Tabung Tersedia</h1>
+            <h1 id="catalog-heading" class="catalog-heading">Produk Tersedia</h1>
           </div>
 
           <div class="catalog-filter-col">
-            <div class="filter-pills" role="group" aria-label="Filter ukuran tabung">
+            <div class="filter-pills" role="group" aria-label="Filter kategori produk">
               <button
                 v-for="opt in sizeOptions"
                 :key="opt.key"
@@ -601,8 +603,8 @@ function handleViewAllClick() {
         <!-- Empty State -->
         <div v-if="catalogProducts.length === 0" class="empty-catalog-card">
           <EmptyState
-            title="Varian Tabung Tidak Ditemukan"
-            description="Tidak ada tabung gas aktif yang cocok dengan kata kunci atau filter kategori Anda."
+            title="Produk Tidak Ditemukan"
+            description="Tidak ada produk aktif yang cocok dengan kata kunci atau filter kategori Anda."
             icon="search"
           >
             <template #actions>
@@ -671,12 +673,12 @@ function handleViewAllClick() {
 
                 <div class="card-price-row">
                   <strong class="card-price">{{ formatRupiah(prod.price) }}</strong>
-                  <span class="card-price-unit">/ tabung</span>
+                  <span class="card-price-unit">/ {{ prod.is_accessory ? 'unit' : 'tabung' }}</span>
                 </div>
 
                 <div class="card-meta-row">
-                  <span class="min-order-pill">Min. 1 tbg</span>
-                  <span class="size-tag">{{ formatSizeKg(prod.size_kg) }}</span>
+                  <span class="min-order-pill">Min. 1 {{ prod.is_accessory ? 'unit' : 'tbg' }}</span>
+                  <span class="size-tag">{{ prod.is_accessory ? 'Aksesoris' : formatSizeKg(prod.size_kg) }}</span>
                 </div>
 
                 <div class="card-stock-row">
@@ -687,7 +689,7 @@ function handleViewAllClick() {
                       { 'is-low': prod.is_low && !prod.is_out_of_stock, 'is-empty': prod.is_out_of_stock }
                     ]"
                   >
-                    {{ formatQuantity(prod.available_qty) }}
+                    {{ formatQuantity(prod.available_qty, prod.is_accessory ? 'unit' : 'tabung') }}
                   </strong>
                 </div>
               </div>
@@ -696,7 +698,7 @@ function handleViewAllClick() {
             <!-- Footer Kontrol Jumlah & Tombol Tambah -->
             <div class="card-footer">
               <template v-if="!prod.is_out_of_stock">
-                <div class="qty-stepper" aria-label="Pilih jumlah tabung">
+                <div class="qty-stepper" aria-label="Pilih jumlah barang">
                   <button
                     type="button"
                     class="qty-step-btn"
@@ -713,7 +715,7 @@ function handleViewAllClick() {
                     min="1"
                     :max="prod.available_qty"
                     readonly
-                    aria-label="Jumlah tabung"
+                    aria-label="Jumlah barang"
                   />
                   <button
                     type="button"

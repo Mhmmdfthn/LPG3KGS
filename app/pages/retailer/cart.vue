@@ -92,7 +92,7 @@ function handleQtyChange(productId: string, newQty: number, maxAvailable: number
     return
   }
   if (newQty > maxAvailable) {
-    showError(`Kuantitas melebihi stok tersedia (${maxAvailable} tabung).`)
+    showError(`Kuantitas melebihi stok tersedia (${maxAvailable} ${row.size_kg === null ? 'unit' : 'tabung'}).`)
     return
   }
   try {
@@ -234,28 +234,28 @@ async function handleSubmitOrder() {
               <div class="item-main-group">
                 <NuxtLink :to="`/retailer/catalog/${item.product_id}`" class="item-thumb-wrap" :aria-label="item.product_name">
                   <img
-                    v-if="getVisual(Number(item.size_kg)).image"
-                    :src="getVisual(Number(item.size_kg)).image"
+                    v-if="getVisual(item.size_kg, item.product_name).image"
+                    :src="getVisual(item.size_kg, item.product_name).image"
                     :alt="item.product_name"
                     class="item-thumb-img"
-                    @error="handleImageError($event, { size_kg: item.size_kg })"
+                    @error="handleImageError($event, { size_kg: item.size_kg, name: item.product_name })"
                   />
-                  <span v-else class="item-thumb-fallback">{{ getVisual(Number(item.size_kg)).shortLabel }}</span>
+                  <span v-else class="item-thumb-fallback">{{ getVisual(item.size_kg, item.product_name).shortLabel }}</span>
                 </NuxtLink>
 
                 <div class="item-info">
                   <div class="item-badge-title">
-                    <span class="size-pill">{{ item.size_kg }} kg</span>
+                    <span class="size-pill">{{ item.size_kg === null ? 'Aksesoris' : `${item.size_kg} kg` }}</span>
                     <h3 class="item-name">{{ item.product_name }}</h3>
                   </div>
                   <div class="item-price-unit">
-                    {{ formatRupiah(item.price) }} / tabung
+                    {{ formatRupiah(item.price) }} / {{ item.size_kg === null ? 'unit' : 'tabung' }}
                   </div>
                   <div class="item-stock-notice">
                     Stok pangkalan tersedia:
                     <strong v-if="!item.stock_known && !item.is_missing" class="text-muted">memuat…</strong>
                     <strong v-else :class="{ 'text-danger': item.is_out_of_stock || item.is_missing }">
-                      {{ item.is_missing ? 'tidak tersedia' : formatQuantity(item.available_qty) }}
+                      {{ item.is_missing ? 'tidak tersedia' : formatQuantity(item.available_qty, item.size_kg === null ? 'unit' : 'tabung') }}
                     </strong>
                   </div>
                   <div v-if="item.is_exceeded" class="item-error-msg">

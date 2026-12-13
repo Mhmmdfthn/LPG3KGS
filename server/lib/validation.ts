@@ -23,7 +23,8 @@ export const profile = z.object({
   email: z.email().max(254).toLowerCase().optional(),
   address: z.string().trim().min(5).max(500).optional(),
 }).strict().refine(v => Object.keys(v).length > 0)
-const productFields = z.object({ name: z.string().trim().min(2).max(120), size_kg: z.number().positive().max(100).multipleOf(0.01), price: rupiah, minimum_stock: qty, active: z.boolean() }).strict()
+// size_kg null = aksesoris (kompor, regulator); tabung tetap wajib > 0.
+const productFields = z.object({ name: z.string().trim().min(2).max(120), size_kg: z.number().positive().max(100).multipleOf(0.01).nullable().optional(), price: rupiah, minimum_stock: qty, active: z.boolean() }).strict()
 export const product = productFields.extend({ minimum_stock: qty.default(0), active: z.boolean().default(true) })
 export const productPatch = productFields.partial().strict().refine(v => Object.keys(v).length > 0)
 export const orderItem = z.object({ product_id: uuid, quantity: qty.refine(v => v > 0) }).strict()

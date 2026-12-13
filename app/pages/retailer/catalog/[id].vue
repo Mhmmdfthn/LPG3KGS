@@ -17,7 +17,7 @@ await ensureLoaded().catch(() => {})
 const product = computed(() => products.value.find(
   p => p.id === String(route.params.id) && p.active,
 ))
-const visual = computed(() => product.value ? getVisual(Number(product.value.size_kg)) : null)
+const visual = computed(() => product.value ? getVisual(product.value.size_kg, product.value.name) : null)
 const available = computed(() => product.value ? getProductAvailableQty(product.value.id) : 0)
 const isOutOfStock = computed(() => available.value <= 0)
 const isLow = computed(() => !!product.value && available.value > 0 && available.value < product.value.minimum_stock)
@@ -26,11 +26,11 @@ const statusVariant = computed<'success' | 'warning' | 'danger'>(() =>
   isOutOfStock.value ? 'danger' : isLow.value ? 'warning' : 'success',
 )
 const sizeVariants = computed(() => products.value
-  .filter(item => item.active)
-  .sort((a, b) => a.size_kg - b.size_kg))
+  .filter(item => item.active && item.size_kg !== null)
+  .sort((a, b) => (a.size_kg ?? 0) - (b.size_kg ?? 0)))
 const relatedProducts = computed(() => products.value
   .filter(item => item.active && item.id !== String(route.params.id))
-  .sort((a, b) => a.size_kg - b.size_kg)
+  .sort((a, b) => (a.size_kg ?? Infinity) - (b.size_kg ?? Infinity))
   .slice(0, 3))
 
 useHead(() => ({
@@ -79,7 +79,7 @@ useHead(() => ({
         :status-label="statusLabel"
       />
 
-      <ProductTutorials :size-kg="Number(product.size_kg)" />
+      <ProductTutorials v-if="product.size_kg !== null" :size-kg="product.size_kg" />
 
       <ProductReviews :product-id="product.id" :product-name="product.name" />
 
@@ -106,19 +106,19 @@ useHead(() => ({
           >
             <div class="related-image-wrap">
               <img
-                v-if="getVisual(Number(item.size_kg)).image"
-                :src="getVisual(Number(item.size_kg)).image"
+                v-if="getVisual(item.size_kg, item.name).image"
+                :src="getVisual(item.size_kg, item.name).image"
                 :alt="item.name"
                 class="related-image"
               >
               <span v-else class="related-placeholder">
-                {{ getVisual(Number(item.size_kg)).shortLabel }}
+                {{ getVisual(item.size_kg, item.name).shortLabel }}
               </span>
-              <span class="related-size">{{ formatSizeKg(item.size_kg) }}</span>
+              <span class="related-size">{{ item.size_kg === null ? 'Aksesoris' : formatSizeKg(item.size_kg) }}</span>
             </div>
             <div class="related-content">
               <h3 class="related-name">{{ item.name }}</h3>
-              <p class="related-category">{{ getVisual(Number(item.size_kg)).category }}</p>
+              <p class="related-category">{{ getVisual(item.size_kg, item.name).category }}</p>
               <div class="related-meta">
                 <strong class="related-price">{{ formatRupiah(item.price) }}</strong>
                 <span class="related-stock">

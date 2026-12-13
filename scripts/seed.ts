@@ -41,6 +41,15 @@ try {
         await audit(tx, { id: adminId, role: 'admin' }, 'PRODUCT_SEEDED', 'product', productId, null, { name, size_kg: size, price: 0, active: false })
       }
     }
+    // Kompor & regulator adalah aksesoris (size_kg NULL). Ditambahkan terpisah
+    // agar tetap masuk walau katalog tabung sudah pernah di-seed.
+    for (const name of ['Kompor Gas 2 Tungku', 'Regulator LPG']) {
+      if ((await tx.query('SELECT id FROM products WHERE name=$1', [name])).rows.length) continue
+      const productId = id()
+      await tx.query('INSERT INTO products (id,name,size_kg,price,active) VALUES ($1,$2,NULL,0,false)', [productId, name])
+      await tx.query('INSERT INTO inventory (product_id) VALUES ($1)', [productId])
+      await audit(tx, { id: adminId, role: 'admin' }, 'PRODUCT_SEEDED', 'product', productId, null, { name, size_kg: null, price: 0, active: false })
+    }
   })
   console.log('Seed selesai. Atur harga, aktifkan produk, dan masukkan stok pembukaan melalui koreksi stok admin.')
 } finally { await db.close() }
