@@ -278,7 +278,7 @@ Jangan menandai integrasi API berhasil jika fitur masih memakai mock data.
 
 - [ ] Script lint yang tersedia berhasil. *(tidak ada script lint di `package.json`)*
 - [x] Type-check yang tersedia berhasil.
-- [x] Unit/component test yang tersedia berhasil. *(31 pass, 2 skipped)*
+- [x] Unit/component test yang tersedia berhasil. *(33 pass, 2 skipped, 0 fail — 2026-12-12)*
 - [x] Build produksi berhasil.
 - [x] Browser console tidak menunjukkan error kritis. *(halaman katalog)*
 - [ ] Alur inti diuji end-to-end untuk tiga role.
@@ -293,6 +293,8 @@ Jangan menandai integrasi API berhasil jika fitur masih memakai mock data.
 |---|---|---|---|---|---|---|
 | 2026-11-30 | Agent (OpenCode) | `/retailer/catalog`: carousel, dropdown profil, search, filter kategori, stepper keranjang | Chrome headless; viewport 360 px dan 1366 px; dev server dan build produksi | Lulus dengan catatan | `scripts/test-retailer-catalog.mjs` — 63 PASS, 0 FAIL pada dev (port 3000) dan build produksi (port 3100) | Bug dropdown profil (hover lalu klik langsung menutup) diperbaiki di `RetailerHeader.vue`. Carousel 4 banner dipertahankan sesuai keputusan pemilik; konten banner dummy dibiarkan selama pengembangan. Tidak ada error console/server. |
 | 2026-11-30 | Agent (OpenCode) | Build, type-check, dan test yang tersedia | Windows, Node.js | Lulus dengan catatan | `npm.cmd run typecheck`; `npm.cmd run build`; `npm.cmd test` — 31 pass, 2 skipped, 0 fail | Tidak ada script lint. Dua tes backend dilewati karena `TEST_DATABASE_URL` tidak diset. Tidak ada perubahan backend/database. |
+| 2026-12-12 | Agent (OpenCode) | Implementasi checkout delivery/pickup, pembayaran, penjualan langsung, transaksi/bon pengecer, dan laporan admin | Windows, Node.js; build produksi | Lulus dengan blocker | `npm.cmd run typecheck` lulus; `npm.cmd test` — 33 pass, 2 skipped, 0 fail; `npm.cmd run build` berhasil | API terintegrasi langsung tanpa mock. Uji browser berautentikasi **belum dijalankan**: database Supabase target belum memiliki migrasi `004` dan tidak tersedia PostgreSQL lokal/Docker untuk uji terisolasi. Tidak ada migrasi/seed yang dijalankan. |
+| 2026-12-12 | Agent (OpenCode) | Uji end-to-end tiga role di desktop & 360 px | — | Blocked | Pemeriksaan `information_schema` (read-only) tidak menemukan kolom migrasi `004` | Jalankan `npm.cmd run db:migrate` hanya setelah pemilik database menyetujui, lalu ulangi uji browser admin/karyawan/pengecer. |
 
 ## 18. Kriteria minimum siap demo
 

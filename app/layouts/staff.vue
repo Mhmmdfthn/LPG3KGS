@@ -12,6 +12,8 @@ const navGroups = [
     items: [
       { label: 'Dashboard Tugas', to: '/staff', icon: 'bar-chart' },
       { label: 'Pesanan Masuk', to: '/staff/orders', icon: 'inbox' },
+      { label: 'Penjualan Langsung', to: '/staff/sales/direct', icon: 'cart' },
+      { label: 'Pencatatan Bon', to: '/staff/payments', icon: 'wallet' }
     ]
   },
   {

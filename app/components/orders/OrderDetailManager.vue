@@ -94,12 +94,37 @@ function openCompleteModal() {
     empty_returned: 0
   }))
 
-  paymentType.value = 'TUNAI'
-  paymentAmount.value = order.value.total
-  paymentMethod.value = 'TUNAI'
+  // Gunakan rencana pembayaran yang dipilih pengecer sebagai nilai awal,
+  // tetapi pembayaran aktual tetap dicatat sesuai uang yang benar-benar diterima.
+  const plan = order.value.preferred_payment_method
+  if (plan === 'BON') {
+    paymentType.value = 'BON'
+    paymentAmount.value = 0
+    paymentMethod.value = 'TUNAI'
+  } else {
+    paymentType.value = 'TUNAI'
+    paymentAmount.value = order.value.total
+    paymentMethod.value = plan === 'TRANSFER' ? 'TRANSFER' : 'TUNAI'
+  }
   paymentNote.value = ''
   isCompleteModalOpen.value = true
 }
+
+function deliveryMethodLabel(method: string): string {
+  return method === 'DELIVERY' ? 'Diantar Pangkalan' : 'Ambil Sendiri di Pangkalan'
+}
+
+function paymentPlanText(method: string): string {
+  return {
+    TUNAI: 'Tunai (rencana lunas saat serah-terima)',
+    TRANSFER: 'Transfer manual (rencana lunas saat serah-terima)',
+    BON: 'Bon (rencana pembayaran sebagian/akhir)'
+  }[method] || '-'
+}
+
+const receivablesPath = computed(() =>
+  props.role === 'admin' ? '/admin/receivables' : '/staff/payments'
+)
 
 watch(paymentType, newType => {
   if (!order.value) return
@@ -444,6 +469,19 @@ function getStepState(stepKey: string, currentStatus: string) {
               <strong>{{ formatQuantity(it.empty_returned) }} tabung kosong</strong>
             </div>
           </div>
+
+          <!-- Tindak Lanjut Piutang -->
+          <div v-if="relatedSale.balance > 0" class="sale-payment-action">
+            <NuxtLink :to="`${receivablesPath}/${relatedSale.id}`">
+              <BaseButton variant="primary" size="md" class="w-full">
+                <AppIcon name="wallet" /> Catat Pembayaran / Lihat Piutang
+              </BaseButton>
+            </NuxtLink>
+            <p class="sale-payment-hint">
+              Transaksi ini masih memiliki sisa piutang.
+              Pembayaran hanya dianggap sah setelah backend mengonfirmasi saldo terbaru.
+            </p>
+          </div>
         </div>
 
         <!-- History Log Card -->
@@ -553,6 +591,32 @@ function getStepState(stepKey: string, currentStatus: string) {
           </div>
         </div>
 
+        <!-- Delivery & Payment Plan Card -->
+        <div class="info-card">
+          <h3 class="info-card-title">Pengambilan & Rencana Pembayaran</h3>
+          <div class="info-list">
+            <div class="info-item">
+              <span class="i-lbl">Metode:</span>
+              <strong class="i-val">{{ deliveryMethodLabel(order.delivery_method) }}</strong>
+            </div>
+            <div v-if="order.delivery_method === 'DELIVERY'" class="info-item stacked">
+              <span class="i-lbl">Alamat Antar:</span>
+              <strong class="i-val">{{ order.delivery_address || order.retailer_address || '-' }}</strong>
+            </div>
+            <div v-if="order.delivery_note" class="info-item stacked">
+              <span class="i-lbl">Catatan Pengantaran:</span>
+              <span class="i-val">{{ order.delivery_note }}</span>
+            </div>
+            <div class="info-item stacked">
+              <span class="i-lbl">Rencana Pembayaran:</span>
+              <strong class="i-val">{{ paymentPlanText(order.preferred_payment_method) }}</strong>
+            </div>
+            <p class="plan-note">
+              Rencana pembayaran bukan pembayaran. Nominal aktual dicatat saat serah-terima.
+            </p>
+          </div>
+        </div>
+
         <!-- Retailer Info Card -->
         <div class="info-card">
           <h3 class="info-card-title">Informasi Pengecer</h3>
@@ -568,6 +632,10 @@ function getStepState(stepKey: string, currentStatus: string) {
             <div class="info-item">
               <span class="i-lbl">Nomor Kontak:</span>
               <strong class="i-val">{{ order.retailer_contact || '-' }}</strong>
+            </div>
+            <div v-if="order.retailer_address" class="info-item stacked">
+              <span class="i-lbl">Alamat Pengecer:</span>
+              <span class="i-val">{{ order.retailer_address }}</span>
             </div>
             <div class="info-item">
               <span class="i-lbl">ID Pengecer:</span>
@@ -1455,6 +1523,38 @@ function getStepState(stepKey: string, currentStatus: string) {
   display: flex;
   justify-content: space-between;
   font-size: var(--font-size-sm);
+}
+
+.info-item.stacked {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.plan-note {
+  margin: 0;
+  padding-top: var(--space-2);
+  border-top: 1px dashed var(--color-border);
+  font-size: 11px;
+  color: var(--color-text-muted);
+  line-height: 1.4;
+}
+
+.sale-payment-action {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background-color: var(--color-surface);
+  border: 1px solid #bbf7d0;
+  border-radius: var(--radius-md);
+}
+
+.sale-payment-hint {
+  margin: 0;
+  font-size: 11px;
+  color: var(--color-text-muted);
+  line-height: 1.4;
 }
 
 .i-lbl {

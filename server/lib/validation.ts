@@ -12,6 +12,7 @@ export const account = z.object({
   business_name: z.string().trim().min(2).max(120).optional(),
   contact: z.string().trim().regex(/^\+?[0-9 ()-]{6,30}$/),
   email: z.email().max(254).toLowerCase().optional(),
+  address: z.string().trim().min(5).max(500).optional(),
 }).strict()
 export const registration = account.extend({ password_confirmation: password }).refine(v => v.password === v.password_confirmation, 'Konfirmasi kata sandi tidak sama.')
 export const accountPatch = account.omit({ password: true }).partial().extend({ status: z.enum(['ACTIVE','INACTIVE']).optional() }).strict().refine(v => Object.keys(v).length > 0)
@@ -20,13 +21,36 @@ export const profile = z.object({
   business_name: z.string().trim().min(2).max(120).optional(),
   contact: z.string().trim().regex(/^\+?[0-9 ()-]{6,30}$/).optional(),
   email: z.email().max(254).toLowerCase().optional(),
+  address: z.string().trim().min(5).max(500).optional(),
 }).strict().refine(v => Object.keys(v).length > 0)
 const productFields = z.object({ name: z.string().trim().min(2).max(120), size_kg: z.number().positive().max(100).multipleOf(0.01), price: rupiah, minimum_stock: qty, active: z.boolean() }).strict()
 export const product = productFields.extend({ minimum_stock: qty.default(0), active: z.boolean().default(true) })
 export const productPatch = productFields.partial().strict().refine(v => Object.keys(v).length > 0)
 export const orderItem = z.object({ product_id: uuid, quantity: qty.refine(v => v > 0) }).strict()
 export const uniqueItems = <T extends { product_id: string }>(items: T[]) => new Set(items.map(i => i.product_id)).size === items.length
-export const orderBody = z.object({ items: z.array(orderItem).min(1).max(50).refine(uniqueItems, 'Produk tidak boleh berulang.') }).strict()
+export const orderBody = z.object({
+  items: z.array(orderItem).min(1).max(50).refine(uniqueItems, 'Produk tidak boleh berulang.'),
+  delivery_method: z.enum(['DELIVERY', 'PICKUP']).default('PICKUP'),
+  delivery_address: z.string().trim().min(5).max(500).optional(),
+  delivery_note: z.string().trim().max(500).optional(),
+  preferred_payment_method: z.enum(['TUNAI', 'TRANSFER', 'BON']).default('TUNAI'),
+  save_address: z.boolean().optional(),
+}).strict().superRefine((val, ctx) => {
+  if (val.delivery_method === 'DELIVERY' && (!val.delivery_address || val.delivery_address.trim().length < 5)) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['delivery_address'],
+      message: 'Alamat pengantaran wajib diisi minimal 5 karakter untuk opsi dikirim pangkalan.',
+    })
+  }
+  if (val.delivery_method === 'PICKUP' && val.delivery_address) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['delivery_address'],
+      message: 'Alamat pengantaran tidak diperlukan untuk pengambilan langsung di pangkalan.',
+    })
+  }
+})
 export const settlement = z.object({
   payment_type: z.enum(['TUNAI','BON']), amount_paid: rupiah,
   method: z.enum(['TUNAI','TRANSFER','LAINNYA']).default('TUNAI'),
@@ -62,6 +86,7 @@ export const filters = z.object({
   type: z.enum(['RECEIPT','ADJUSTMENT','RESERVE','RELEASE','SALE']).optional(),
   source: z.enum(['ORDER','DIRECT']).optional(), payment_type: z.enum(['TUNAI','BON']).optional(),
   payment_status: z.enum(['LUNAS','BELUM_DIBAYAR','DIBAYAR_SEBAGIAN']).optional(),
+  delivery_method: z.enum(['DELIVERY','PICKUP']).optional(),
   action: z.string().max(80).optional(),
 }).strict().refine(v => !v.from || !v.to || v.from <= v.to, 'Rentang tanggal tidak valid.')
 export type Filters = z.infer<typeof filters>

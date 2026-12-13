@@ -34,7 +34,17 @@ const navGroups = [
     title: 'Pesanan & Transaksi',
     items: [
       { label: 'Pesanan Masuk', to: '/admin/orders', icon: 'inbox' },
+      { label: 'Buku Penjualan', to: '/admin/sales', icon: 'receipt' },
+      { label: 'Penjualan Langsung', to: '/admin/sales/direct', icon: 'cart' },
+      { label: 'Piutang & Bon', to: '/admin/receivables', icon: 'wallet' },
       { label: 'Komplain Pelanggan', to: '/admin/complaints', icon: 'chat' },
+    ]
+  },
+  {
+    title: 'Laporan Usaha',
+    items: [
+      { label: 'Laporan Penjualan', to: '/admin/reports/sales', icon: 'bar-chart' },
+      { label: 'Laporan Piutang', to: '/admin/reports/receivables', icon: 'wallet' }
     ]
   },
 ]

@@ -18,7 +18,8 @@ const profileForm = reactive({
   name: '',
   business_name: '',
   contact: '',
-  email: ''
+  email: '',
+  address: ''
 })
 const isSavingProfile = ref(false)
 
@@ -29,6 +30,7 @@ watch(currentUser, (u) => {
     profileForm.business_name = u.business_name || ''
     profileForm.contact = u.contact
     profileForm.email = u.email || ''
+    profileForm.address = u.address || ''
   }
 }, { immediate: true })
 
@@ -41,15 +43,21 @@ async function handleSaveProfile() {
     showError('Nomor kontak tidak valid.')
     return
   }
+  if (currentUser.value?.role === 'pengecer' && profileForm.address.trim() && profileForm.address.trim().length < 5) {
+    showError('Alamat pengantaran minimal 5 karakter.')
+    return
+  }
 
   isSavingProfile.value = true
   try {
-    await new Promise(resolve => setTimeout(resolve, 500))
     await updateProfile({
       name: profileForm.name,
       business_name: profileForm.business_name,
       contact: profileForm.contact,
-      email: profileForm.email
+      email: profileForm.email,
+      ...(currentUser.value?.role === 'pengecer' && profileForm.address.trim()
+        ? { address: profileForm.address.trim() }
+        : {})
     })
     isEditingProfile.value = false
     showSuccess('Data profil berhasil diperbarui!', 'Profil Disimpan')
@@ -178,6 +186,10 @@ function handleLogout() {
               <span class="meta-label">Email:</span>
               <span class="meta-value">{{ currentUser.email || '-' }}</span>
             </div>
+            <div v-if="currentUser.role === 'pengecer'" class="meta-item meta-item-address">
+              <span class="meta-label">Alamat Pengantaran:</span>
+              <span class="meta-value">{{ currentUser.address || 'Belum diisi' }}</span>
+            </div>
             <div class="meta-item">
               <span class="meta-label">Terdaftar Sejak:</span>
               <span class="meta-value">{{ formatDate(currentUser.created_at) }}</span>
@@ -205,6 +217,14 @@ function handleLogout() {
               v-model="profileForm.email"
               type="email"
               label="Email"
+            />
+            <BaseTextarea
+              v-if="currentUser.role === 'pengecer'"
+              v-model="profileForm.address"
+              label="Alamat Pengantaran Default"
+              :rows="2"
+              placeholder="Contoh: Jl. Merdeka No. 10, RT 02/RW 03, Kel. Sukamaju"
+              helper-text="Alamat ini otomatis terisi pada checkout dengan metode diantar. Minimal 5 karakter."
             />
 
             <div class="flex gap-2 justify-end mt-4">
@@ -379,6 +399,17 @@ function handleLogout() {
 
 .meta-value {
   color: var(--color-text);
+}
+
+.meta-item-address {
+  align-items: flex-start;
+}
+
+.meta-item-address .meta-value {
+  max-width: 65%;
+  text-align: right;
+  line-height: 1.45;
+  word-break: break-word;
 }
 
 .edit-profile-form {

@@ -497,3 +497,103 @@ test('PostgreSQL multi-koneksi: retry paralel sale/payment dan pembayaran berleb
   assert.deepEqual(over.map(r => r.status).sort(),[200,422])
   assert.equal((await ok('GET','/sales/'+saleId,'admin')).balance,50000)
 })
+test('pemesanan DELIVERY/PICKUP menyimpan alamat, catatan, rencana bayar, dan filter',async () => {
+  assert.equal((await ok('GET','/auth/me','retailer')).address,null)
+  const address = 'Jl. Merdeka No. 10, Warung Sumber'
+  const delivery = await ok('POST','/orders','retailer',{
+    items:[{ product_id:product,quantity:2 }],
+    delivery_method:'DELIVERY',delivery_address:address,delivery_note:'Antar sebelum pukul 09.00',
+    preferred_payment_method:'TRANSFER',save_address:true,
+  })
+  assert.equal(delivery.delivery_method,'DELIVERY')
+  assert.equal(delivery.delivery_address,address)
+  assert.equal(delivery.delivery_note,'Antar sebelum pukul 09.00')
+  assert.equal(delivery.preferred_payment_method,'TRANSFER')
+  assert.equal(delivery.retailer_address,address)
+  assert.equal((await ok('GET','/auth/me','retailer')).address,address)
+  const row = (await db.query('SELECT delivery_method,delivery_address,delivery_note,preferred_payment_method FROM orders WHERE id=$1',[delivery.id])).rows[0]!
+  assert.deepEqual({ ...row },{
+    delivery_method:'DELIVERY',delivery_address:address,
+    delivery_note:'Antar sebelum pukul 09.00',preferred_payment_method:'TRANSFER',
+  })
+  assert.equal((await stock()).reserved_qty,0)
+  assert.equal((await db.query('SELECT count(*)::int AS n FROM sales')).rows[0]!.n,0)
+
+  const items = [{ product_id:product,quantity:1 }]
+  assert.equal((await api('POST','/orders','retailer',{ items,delivery_method:'DELIVERY' })).status,422)
+  assert.equal((await api('POST','/orders','retailer',{ items,delivery_method:'DELIVERY',delivery_address:'abc' })).status,422)
+  assert.equal((await api('POST','/orders','retailer',{ items,delivery_method:'PICKUP',delivery_address:address })).status,422)
+
+  const pickup = await ok('POST','/orders','retailer',{
+    items,delivery_method:'PICKUP',delivery_note:'Diambil sore',preferred_payment_method:'BON',
+  })
+  assert.equal(pickup.delivery_method,'PICKUP')
+  assert.equal(pickup.delivery_address,null)
+  assert.equal(pickup.delivery_note,'Diambil sore')
+  assert.equal(pickup.preferred_payment_method,'BON')
+
+  // Pengecer lain tanpa alamat tersimpan: alamat otomatis diisi tanpa save_address.
+  const otherDelivery = await ok('POST','/orders','other',{
+    items,delivery_method:'DELIVERY',delivery_address:'Jl. Kenanga 12',preferred_payment_method:'TUNAI',
+  })
+  assert.equal(otherDelivery.delivery_address,'Jl. Kenanga 12')
+  assert.equal((await ok('GET','/auth/me','other')).address,'Jl. Kenanga 12')
+
+  assert.equal((await ok('GET','/orders?delivery_method=DELIVERY','admin')).items.length,2)
+  assert.equal((await ok('GET','/orders?delivery_method=PICKUP','admin')).items.length,1)
+  assert.equal((await ok('GET','/orders/my?delivery_method=PICKUP','retailer')).items.length,1)
+  assert.equal((await ok('GET','/orders/my?delivery_method=DELIVERY','retailer')).items.length,1)
+
+  const created = await ok('POST','/retailers','admin',{
+    username:'warung_alamat',password:'password-baru-123',name:'Warung Alamat',contact:'081222334477',address:'Jl. Anggrek 7',
+  })
+  assert.equal(created.address,'Jl. Anggrek 7')
+})
+test('pengayaan transaksi/piutang/pembayaran dan lookup pengecer operasional',async () => {
+  const a = await ok('POST','/orders','retailer',{
+    items:[{ product_id:product,quantity:2 }],
+    delivery_method:'DELIVERY',delivery_address:'Jl. Melati 5',preferred_payment_method:'BON',
+  })
+  await confirm(a.id)
+  const sale = await complete(a.id,50000,0)
+
+  const detail = await ok('GET','/sales/'+sale.id,'staff')
+  assert.equal(detail.retailer_name,'retailer')
+  assert.equal(detail.order_number,a.number)
+  assert.equal(detail.delivery_method,'DELIVERY')
+
+  const list = await ok('GET','/sales','admin')
+  const listed = list.items.find((x: any) => x.id === sale.id)
+  assert.equal(listed.retailer_name,'retailer')
+  assert.equal(listed.order_number,a.number)
+  assert.equal(listed.delivery_method,'DELIVERY')
+
+  const staffList = await ok('GET','/sales','staff')
+  const staffRow = staffList.items.find((x: any) => x.id === sale.id)
+  assert.equal(staffRow.retailer_name,'retailer')
+  assert.equal(staffRow.order_number,a.number)
+  assert.equal(staffRow.delivery_method,'DELIVERY')
+  assert.ok(!('paid' in staffRow) && !('balance' in staffRow) && !('payment_status' in staffRow))
+
+  const retailerOrders = await ok('GET','/orders/my','retailer')
+  const orderRow = retailerOrders.items.find((x: any) => x.id === a.id)
+  assert.equal(orderRow.sale.payment_status,'DIBAYAR_SEBAGIAN')
+  assert.equal(orderRow.sale.balance,50000)
+
+  const receivables = await ok('GET','/receivables?retailer_id='+retailer,'staff')
+  assert.equal(receivables.items[0].retailer_name,'retailer')
+  assert.equal(receivables.items[0].order_number,a.number)
+  assert.equal(receivables.items[0].delivery_method,'DELIVERY')
+
+  const payments = await ok('GET','/payments?retailer_id='+retailer,'admin')
+  assert.equal(payments.items[0].retailer_name,'retailer')
+  assert.equal(payments.items[0].actor_name,'staff')
+  assert.equal(payments.items[0].sale_number,sale.number)
+
+  const options = await ok('GET','/retailers/options','staff')
+  assert.equal(options.items.length,2)
+  const option = options.items.find((x: any) => x.id === retailer)
+  assert.deepEqual(option,{ id:retailer,name:'retailer',business_name:null,contact:'0812345678' })
+  assert.equal((await api('GET','/retailers/options','retailer')).status,403)
+  assert.equal((await ok('GET','/retailers/options?q=other','admin')).items.length,1)
+})

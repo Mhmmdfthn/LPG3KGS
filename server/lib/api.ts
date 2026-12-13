@@ -84,6 +84,8 @@ export function createBackend(db: Database, config: BackendConfig) {
     route({ method:'POST',path:'/'+path+'/:id/reset-password',roles:['admin'],schema:z.object({ password:v.password }).strict(),handle:c => accounts.resetPassword(db,c.actor,c.params.id!,role,c.body.password) })
   }
   route({ method:'GET',path:'/retailers/pending',roles:['admin'],filters:true,handle:c => queries.accounts(db,'pengecer',c.filters,true) })
+  // Lookup ringan pengecer aktif untuk kebutuhan operasional admin & karyawan.
+  route({ method:'GET',path:'/retailers/options',roles:internal,filters:true,handle:c => queries.retailerOptions(db,c.filters) })
   route({ method:'PATCH',path:'/retailers/:id/approval',roles:['admin'],schema:z.object({ approved:z.boolean(),reason:v.reason.optional() }).strict().refine(b => b.approved || !!b.reason,'Alasan penolakan wajib diisi.'),handle:c => accounts.approveAccount(db,c.actor,c.params.id!,c.body.approved,c.body.reason) })
   // Detail katalog boleh dibaca tamu; aksi pemesanan tetap dilindungi oleh role pengecer.
   route({ method:'GET',path:'/products',public:true,filters:true,handle:c => queries.catalog(db,c.actor ?? { id:'', role:'pengecer' },c.filters) })

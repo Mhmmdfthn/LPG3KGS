@@ -66,6 +66,18 @@ function formatProductSummary(items: Order['items']): string {
   return `${first.quantity}x ${first.product_name} (+${items.length - 1} produk lain)`
 }
 
+function deliveryLabel(order: Order): string {
+  return order.delivery_method === 'DELIVERY' ? 'Diantar Pangkalan' : 'Ambil di Pangkalan'
+}
+
+function paymentPlanLabel(order: Order): string {
+  return {
+    TUNAI: 'Tunai',
+    TRANSFER: 'Transfer Manual',
+    BON: 'Bon'
+  }[order.preferred_payment_method] || 'Tunai'
+}
+
 async function handleReorder(order: Order) {
   await ensureLoaded().catch(() => {})
   let added = 0
@@ -214,6 +226,26 @@ async function handleReorder(order: Order) {
                 Total: {{ order.items.reduce((s, it) => s + it.quantity, 0) }} tabung
               </span>
             </div>
+          </div>
+
+          <div class="order-meta-badges">
+            <span :class="['meta-badge', order.delivery_method === 'DELIVERY' ? 'badge-delivery' : 'badge-pickup']">
+              <AppIcon :name="order.delivery_method === 'DELIVERY' ? 'truck' : 'store'" size="13" />
+              {{ deliveryLabel(order) }}
+            </span>
+            <span class="meta-badge badge-payment">
+              <AppIcon name="wallet" size="13" />
+              Rencana: {{ paymentPlanLabel(order) }}
+            </span>
+            <span v-if="order.status === 'SELESAI' && order.sale?.payment_status" class="meta-badge badge-settlement">
+              <AppIcon name="receipt" size="13" />
+              {{ order.sale.payment_status === 'LUNAS' ? 'Lunas' : order.sale.payment_status === 'DIBAYAR_SEBAGIAN' ? 'Dibayar Sebagian' : 'Belum Dibayar' }}
+            </span>
+          </div>
+
+          <div v-if="order.delivery_method === 'DELIVERY' && order.delivery_address" class="order-address-note">
+            <AppIcon name="map-pin" size="14" />
+            <span>{{ order.delivery_address }}</span>
           </div>
 
           <div v-if="order.status === 'DITOLAK' && order.rejection_reason" class="rejection-note">
@@ -518,6 +550,61 @@ async function handleReorder(order: Order) {
   padding: 6px 12px;
   border-radius: var(--radius-md);
   margin-top: 2px;
+}
+
+.order-meta-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.meta-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: var(--radius-full);
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+
+.badge-delivery {
+  background-color: #EFF6FF;
+  border-color: #BFDBFE;
+  color: #1D4ED8;
+}
+
+.badge-pickup {
+  background-color: var(--color-primary-50);
+  border-color: var(--color-primary-200);
+  color: var(--color-primary-800);
+}
+
+.badge-payment {
+  background-color: #FFFBEB;
+  border-color: #FDE68A;
+  color: #92400E;
+}
+
+.badge-settlement {
+  background-color: var(--color-surface-subtle);
+  border-color: var(--color-border);
+  color: var(--color-text-muted);
+}
+
+.order-address-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  line-height: 1.4;
+}
+
+.order-address-note :deep(svg) {
+  flex-shrink: 0;
+  margin-top: 1px;
 }
 
 .order-card-footer {

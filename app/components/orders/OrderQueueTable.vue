@@ -18,6 +18,7 @@ const basePath = computed(() => (props.role === 'admin' ? '/admin/orders' : '/st
 // ─── Filter & Search States ───────────────────────────────────────
 const searchQuery = ref('')
 const statusFilter = ref<string>('ALL')
+const deliveryFilter = ref<'ALL' | 'DELIVERY' | 'PICKUP'>('ALL')
 const dateFrom = ref('')
 const dateTo = ref('')
 const currentPage = ref(1)
@@ -36,6 +37,10 @@ const filteredOrders = computed(() => {
   return orders.value.filter(order => {
     // Status Filter
     if (statusFilter.value !== 'ALL' && order.status !== statusFilter.value) {
+      return false
+    }
+
+    if (deliveryFilter.value !== 'ALL' && order.delivery_method !== deliveryFilter.value) {
       return false
     }
 
@@ -71,9 +76,17 @@ const paginatedOrders = computed(() => {
   return filteredOrders.value.slice(start, start + pageSize)
 })
 
-watch([searchQuery, statusFilter, dateFrom, dateTo], () => {
+watch([searchQuery, statusFilter, deliveryFilter, dateFrom, dateTo], () => {
   currentPage.value = 1
 })
+
+function deliveryLabel(order: Order): string {
+  return order.delivery_method === 'DELIVERY' ? 'Diantar Pangkalan' : 'Ambil Sendiri'
+}
+
+function paymentPlanLabel(order: Order): string {
+  return { TUNAI: 'Tunai', TRANSFER: 'Transfer Manual', BON: 'Bon' }[order.preferred_payment_method] || 'Tunai'
+}
 
 interface StatusTabItem {
   key: string
@@ -92,6 +105,7 @@ const statusTabs = computed<StatusTabItem[]>(() => [
 function resetFilters() {
   searchQuery.value = ''
   statusFilter.value = 'ALL'
+  deliveryFilter.value = 'ALL'
   dateFrom.value = ''
   dateTo.value = ''
 }
@@ -211,8 +225,16 @@ async function handleConfirmSubmit() {
           <label class="field-label">Sampai Tanggal:</label>
           <input v-model="dateTo" type="date" class="date-input" />
         </div>
+        <div class="date-field">
+          <label class="field-label">Metode Pengambilan:</label>
+          <select v-model="deliveryFilter" class="date-input">
+            <option value="ALL">Semua metode</option>
+            <option value="DELIVERY">Diantar pangkalan</option>
+            <option value="PICKUP">Ambil sendiri</option>
+          </select>
+        </div>
         <BaseButton
-          v-if="searchQuery || statusFilter !== 'ALL' || dateFrom || dateTo"
+          v-if="searchQuery || statusFilter !== 'ALL' || deliveryFilter !== 'ALL' || dateFrom || dateTo"
           variant="ghost"
           size="sm"
           class="reset-btn"
@@ -245,6 +267,7 @@ async function handleConfirmSubmit() {
             <th>Nomor Pesanan</th>
             <th>Waktu Diajukan</th>
             <th>Pengecer & Usaha</th>
+            <th>Pengambilan & Pembayaran</th>
             <th class="text-center">Jumlah Jenis</th>
             <th>Ringkasan Produk</th>
             <th class="text-right">Total Nilai</th>
@@ -270,6 +293,15 @@ async function handleConfirmSubmit() {
               <div class="retailer-cell">
                 <strong class="retailer-name">{{ order.retailer_name }}</strong>
                 <span v-if="order.business_name" class="biz-name">{{ order.business_name }}</span>
+              </div>
+            </td>
+            <td>
+              <div class="method-cell">
+                <span :class="['method-badge', order.delivery_method === 'DELIVERY' ? 'badge-delivery' : 'badge-pickup']">
+                  <AppIcon :name="order.delivery_method === 'DELIVERY' ? 'truck' : 'store'" size="12" />
+                  {{ deliveryLabel(order) }}
+                </span>
+                <span class="payment-plan-text">{{ paymentPlanLabel(order) }}</span>
               </div>
             </td>
             <td class="text-center">
@@ -336,6 +368,14 @@ async function handleConfirmSubmit() {
               <strong>{{ order.retailer_name }}</strong>
               <small v-if="order.business_name"> ({{ order.business_name }})</small>
             </div>
+          </div>
+
+          <div class="m-method-info">
+            <span :class="['method-badge', order.delivery_method === 'DELIVERY' ? 'badge-delivery' : 'badge-pickup']">
+              <AppIcon :name="order.delivery_method === 'DELIVERY' ? 'truck' : 'store'" size="12" />
+              {{ deliveryLabel(order) }}
+            </span>
+            <span class="payment-plan-text">Rencana bayar: <strong>{{ paymentPlanLabel(order) }}</strong></span>
           </div>
 
           <div class="m-items-info">
@@ -764,6 +804,40 @@ async function handleConfirmSubmit() {
   color: var(--color-text-subtle);
 }
 
+.method-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.method-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  font-size: 11px;
+  font-weight: 600;
+  width: fit-content;
+}
+
+.badge-delivery {
+  background-color: var(--color-info-bg);
+  color: var(--color-info);
+  border: 1px solid var(--color-info-border);
+}
+
+.badge-pickup {
+  background-color: var(--color-surface-subtle);
+  color: var(--color-text-muted);
+  border: 1px solid var(--color-border);
+}
+
+.payment-plan-text {
+  font-size: 11px;
+  color: var(--color-text-muted);
+}
+
 .items-summary-cell {
   display: flex;
   align-items: center;
@@ -841,6 +915,16 @@ async function handleConfirmSubmit() {
   display: flex;
   align-items: center;
   gap: var(--space-2);
+}
+
+.m-method-info {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  padding: 6px 8px;
+  background-color: var(--color-surface-subtle);
+  border-radius: var(--radius-md);
 }
 
 .m-icon {

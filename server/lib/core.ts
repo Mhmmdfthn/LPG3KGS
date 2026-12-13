@@ -42,4 +42,4 @@ export function money(value: number) {
   if (!Number.isSafeInteger(value) || value < 0 || value > 2147483647) fail(422, 'Total Rupiah melampaui batas transaksi (Rp2.147.483.647).')
   return value
 }
-export const safeUser = (u: Row) => ({ id: u.id, username: u.username, email: u.email, name: u.name, business_name: u.business_name, contact: u.contact, role: u.role, status: u.status, rejection_reason: u.rejection_reason, created_at: u.created_at })
+export const safeUser = (u: Row) => ({ id: u.id, username: u.username, email: u.email, name: u.name, business_name: u.business_name, contact: u.contact, address: u.address ?? null, role: u.role, status: u.status, rejection_reason: u.rejection_reason, created_at: u.created_at })

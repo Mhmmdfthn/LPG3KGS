@@ -39,6 +39,7 @@ Peran: A = admin, K = karyawan, P = pengecer aktif. Kolom Retry K berarti idempo
 | POST | `/auth/change-password` | A/K/P | Ganti sandi dan cabut sesi | |
 | POST | `/retailer-registrations` | publik | Daftar pending | |
 | GET | `/retailers/pending` | A | Antrean persetujuan | |
+| GET | `/retailers/options` | A/K | Lookup pengecer aktif untuk pencarian pembayaran | |
 | PATCH | `/retailers/{id}/approval` | A | Setujui/tolak pending | |
 | GET, POST | `/retailers` | A | Daftar/buat pengecer aktif | |
 | PATCH | `/retailers/{id}` | A | Profil atau ACTIVE/INACTIVE | |
@@ -76,7 +77,7 @@ Peran: A = admin, K = karyawan, P = pengecer aktif. Kolom Retry K berarti idempo
 | GET | `/reports/receivables` | A | Agregat piutang per pengecer dan total | |
 | GET | `/audit-logs` | A | Jejak perubahan | |
 
-Karyawan hanya boleh memakai `/receivables` dengan `retailer_id` atau `q` nomor transaksi lengkap. Daftar `/sales` untuk karyawan tidak memuat saldo kumulatif; rincian saldo diakses melalui detail transaksi atau pencarian pengecer. Karyawan tidak mendapat summary dashboard, laporan usaha atau ekspor. Pengecer yang mencoba ID resource akun lain mendapat 404. Kepemilikan pesanan baru selalu berasal dari sesi.
+Karyawan hanya boleh memakai `/receivables` dengan `retailer_id` atau `q` nomor transaksi lengkap. Daftar `/sales` untuk karyawan tidak memuat saldo kumulatif; rincian saldo diakses melalui detail transaksi atau pencarian pengecer. Karyawan tidak mendapat summary dashboard, laporan usaha atau ekspor. `GET /retailers/options` hanya untuk admin/karyawan, hanya memuat pengecer berstatus `ACTIVE`, dan menerima `q` (nama/usaha/kontak) serta pagination. Pengecer yang mencoba ID resource akun lain mendapat 404. Kepemilikan pesanan baru selalu berasal dari sesi.
 
 ## Body request
 
@@ -87,11 +88,12 @@ Registrasi (`password_confirmation` wajib hanya untuk daftar mandiri), POST reta
   "username": "warung_sumber", "password": "contoh-sandi-kuat-123",
   "password_confirmation": "contoh-sandi-kuat-123",
   "name": "Budi", "business_name": "Warung Sumber",
-  "contact": "081234567890", "email": "budi@example.com"
+  "contact": "081234567890", "email": "budi@example.com",
+  "address": "Jl. Melati No. 12, RT 03/RW 04, Kelurahan Sukamaju"
 }
 ```
 
-`business_name` dan `email` opsional. PATCH akun menerima field profil yang sama kecuali password, ditambah `status: ACTIVE|INACTIVE`; tidak boleh mengubah role. Pending harus melalui approval. Approval: `{"approved":true}` atau `{"approved":false,"reason":"Kontak belum terverifikasi"}`. Reset: `{"password":"sandi-baru-kuat-123"}`. Ganti sandi: `{"current_password":"...","new_password":"..."}`.
+`business_name`, `email`, dan `address` opsional; `address` 5–500 karakter bila diisi. PATCH akun menerima field profil yang sama kecuali password, ditambah `status: ACTIVE|INACTIVE`; tidak boleh mengubah role. Pending harus melalui approval. Approval: `{"approved":true}` atau `{"approved":false,"reason":"Kontak belum terverifikasi"}`. Reset: `{"password":"sandi-baru-kuat-123"}`. Ganti sandi: `{"current_password":"...","new_password":"..."}`. Endpoint `PATCH /auth/me` menerima field profil yang sama termasuk `address`; alamat ini hanya membantu mengisi checkout dan tidak menggantikan alamat per pesanan.
 
 Produk:
 
@@ -116,10 +118,17 @@ Koreksi (delta bertanda, boleh untuk saldo pembukaan):
 Ajukan order:
 
 ```json
-{ "items":[{ "product_id":"UUID", "quantity":4 }] }
+{
+  "items":[{ "product_id":"UUID", "quantity":4 }],
+  "delivery_method":"DELIVERY",
+  "delivery_address":"Jl. Melati No. 12, RT 03/RW 04, Kelurahan Sukamaju",
+  "delivery_note":"Antar sebelum pukul 15.00",
+  "preferred_payment_method":"BON",
+  "save_address":true
+}
 ```
 
-Satu produk sekali per array, maksimal 50 produk; jumlah unit 1–1.000.000. Harga dan nama disalin dari katalog saat pengajuan. Konfirmasi body `{}`; penolakan/pembatalan body `{"reason":"..."}` (3–500 karakter).
+Satu produk sekali per array, maksimal 50 produk; jumlah unit 1–1.000.000. Harga dan nama disalin dari katalog saat pengajuan. `delivery_method` default `PICKUP`, `preferred_payment_method` default `TUNAI`. `DELIVERY` wajib memiliki `delivery_address` 5–500 karakter; `PICKUP` menolak `delivery_address` yang diisi. `delivery_note` opsional maksimal 500 karakter. Bila `save_address=true` atau profil pengecer belum memiliki alamat, alamat pengantaran disimpan ke profil; alamat pada order tetap menjadi acuan pesanan tersebut. `preferred_payment_method` hanyalah rencana pembayaran, bukan pembayaran dan tidak mengubah saldo. Konfirmasi body `{}`; penolakan/pembatalan body `{"reason":"..."}` (3–500 karakter).
 
 Serah-terima order:
 
@@ -157,7 +166,7 @@ Daftar mengembalikan `items` dan `pagination: {page,limit,total}`. Default page=
 |---|---|
 | Akun | `q` username/nama/usaha, `status` |
 | Produk/inventory | `q` nama, `product_id` |
-| Orders | `from`, `to`, `retailer_id`, `status`, `q` nomor |
+| Orders | `from`, `to`, `retailer_id`, `status`, `delivery_method`, `q` nomor |
 | Sales/receivables/report sales | `from`, `to`, `retailer_id`, `product_id`, `source`, `payment_type`, `payment_status`, `q` nomor |
 | Stock movements/report stock | `from`, `to`, `product_id`, `type` |
 | Payments | `from`, `to` pada tanggal bayar, `retailer_id`, `payment_status`, `q` nomor payment/sale |
@@ -166,6 +175,27 @@ Daftar mengembalikan `items` dan `pagination: {page,limit,total}`. Default page=
 Status order: `MENUNGGU_KONFIRMASI`, `DIKONFIRMASI`, `DITOLAK`, `DIBATALKAN`, `SELESAI`. Tipe pergerakan: `RECEIPT`, `ADJUSTMENT`, `RESERVE`, `RELEASE`, `SALE`. Source: `ORDER`, `DIRECT`. Daftar receivables default hanya saldo >0; gunakan `payment_status=LUNAS` untuk melihat yang lunas. Laporan receivables menghitung semua transaksi pengecer (termasuk yang lunas) supaya principal, paid dan balance bisa direkonsiliasi; tanggal memfilter tanggal sale, pembayaran kumulatif dihitung sampai saat query, bukan saldo historis akhir periode.
 
 Laporan sales membedakan `total_sales` (omzet pada tanggal sale), `cumulative_payments` (semua pembayaran atas sale terpilih), `remaining_balance`, dan `cash_received_in_period` (pembayaran pada tanggal bayar). Filter produk memilih **seluruh transaksi yang memuat produk itu**, sehingga total tetap total nota, bukan subtotal satu produk. Laporan stock berisi jumlah perubahan penuh/kosong/reservasi per produk serta entri sebelum/sesudah dan `reference_id`; filter jenis hanya menjumlahkan jenis terpilih. Dashboard dan laporan menggunakan snapshot repeatable-read supaya angka antar-query konsisten.
+
+Bentuk ringkasan laporan:
+
+```json
+{
+  "summary": {
+    "sale_count": 12,
+    "total_sales": "2450000",
+    "cumulative_payments": "1800000",
+    "remaining_balance": "650000",
+    "cash_received_in_period": "900000"
+  },
+  "items": ["..."],
+  "pagination": { "page": 1, "limit": 25, "total": 12 },
+  "timezone": "Asia/Jakarta"
+}
+```
+
+`GET /reports/receivables` mengembalikan `summary: {principal, paid, balance}` serta `items` per pengecer berisi `retailer_id`, `name`, `business_name`, `transaction_count`, `principal`, `paid`, `balance`, ditambah `pagination` dan `timezone`. Angka agregat berupa string desimal.
+
+Daftar dan detail penjualan/piutang/pembayaran diperkaya untuk tampilan operasional: `retailer_name`, `business_name`, `retailer_contact`, `order_number`, dan `delivery_method` bila tersedia. Detail sale juga memuat `items` dan `payments`; daftar maupun detail order memuat `retailer_address`, `items`, `history`, dan ringkasan `sale` (`id`, `number`, `paid`, `balance`, `payment_status`). Field saldo tersebut tidak dikirim pada daftar `/sales` untuk karyawan.
 
 ## Asumsi operasional
 

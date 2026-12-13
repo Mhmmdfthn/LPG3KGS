@@ -15,11 +15,11 @@
 | **Tahap 3A** | **Manajemen Produk** | 🟢 Selesai | 2026-11-01 | PG-08 Daftar Produk, PG-09 Tambah/Edit Produk (modal), toggle status, pencarian, filter, pagination |
 | **Tahap 3B** | **Manajemen Inventaris & Stok** | 🟢 Selesai | 2026-11-01 | PG-10 Ringkasan Stok (Admin & Karyawan), PG-11 Catat Pasokan Agen, PG-12 Riwayat Pergerakan Stok, PG-13 Koreksi Stok (Khusus Admin) |
 | **Tahap 4A** | **Pemesanan Pengecer (Katalog & Order)** | 🟢 Selesai | 2026-11-01 | PG-22 Katalog Pengecer, PG-23 Keranjang & Pengajuan Order, PG-24 Riwayat Pesanan Saya, PG-25 Detail Pesanan Saya |
-| **Tahap 4B** | **Pengecer (Transaksi & Tagihan Bon)** | ⚪ Belum Dimulai | — | PG-26 Transaksi Saya, PG-27 Tagihan Bon Saya |
+| **Tahap 4B** | **Pengecer (Transaksi & Tagihan Bon)** | 🟢 Selesai | 2026-12-12 | PG-26 Transaksi Saya, PG-27 Tagihan Bon Saya, terintegrasi API dan read-only |
 | **Tahap 5A** | **Manajemen Pesanan Internal** | 🟢 Selesai | 2026-11-01 | PG-14 Pesanan Masuk (Admin/Staff), PG-15 Detail & Pengelolaan Order (Konfirmasi, Tolak, Batal, Serah-Terima) |
-| **Tahap 5B** | **Penjualan Langsung** | ⚪ Belum Dimulai | — | PG-16 Penjualan Langsung (Non-Order) |
-| **Tahap 6** | **Pembayaran Bon & Piutang** | ⚪ Belum Dimulai | — | PG-17 Pembayaran Bon, Pencarian & Cicilan |
-| **Tahap 7** | **Dashboard, Laporan & Audit** | ⚪ Belum Dimulai | — | PG-04/05 Dashboard, PG-18/19/20 Laporan, PG-21 Audit |
+| **Tahap 5B** | **Penjualan Langsung** | 🟢 Selesai | 2026-12-12 | PG-16 Penjualan Langsung (Non-Order) untuk Admin & Karyawan |
+| **Tahap 6** | **Pembayaran Bon & Piutang** | 🟢 Selesai | 2026-12-12 | PG-17 Pembayaran Bon, pencarian terarah karyawan, cicilan, pelunasan, idempotensi |
+| **Tahap 7** | **Dashboard, Laporan & Audit** | 🟡 Sebagian | 2026-12-12 | PG-18 Laporan Penjualan & PG-20 Laporan Piutang selesai; PG-19 laporan stok dan PG-21 audit belum menjadi bagian pekerjaan ini |
 | **Tahap 8** | **UAT & Acceptance Checklist** | ⚪ Belum Dimulai | — | Verifikasi final responsivitas & acceptance checklist |
 
 ---
@@ -302,3 +302,39 @@
   - `npm.cmd run typecheck`: Lulus 100% tanpa error (`nuxt typecheck`).
   - `npm.cmd test`: Lulus 16 test backend tanpa kegagalan (0 fail, 2 PostgreSQL multi-connection skipped), mengonfirmasi tidak ada efek samping maupun regresi pada backend.
   - `npm.cmd run build`: Sukses build produksi Nuxt/Nitro dalam 12.0s dengan 0 error.
+
+### [2026-12-12] — Pemesanan Delivery/Pickup, Pembayaran, Piutang, Penjualan, dan Laporan
+
+Pekerjaan mengikuti `docs/implementasi-pemesanan-dan-payment.md` dan memakai API backend nyata, tanpa mock data baru.
+
+**Backend dan database (disetujui dalam rencana implementasi):**
+- Menambahkan migrasi `database/migrations/004_order_delivery_and_payment_plan.sql`: kolom `users.address` serta `orders.delivery_method`, `delivery_address`, `delivery_note`, dan `preferred_payment_method` beserta constraint dan index.
+- Memperluas validasi order: `DELIVERY` wajib alamat 5–500 karakter, `PICKUP` menolak alamat, catatan maksimal 500 karakter, dan rencana pembayaran `TUNAI|TRANSFER|BON`.
+- Menyimpan alamat ke profil bila `save_address=true` atau profil belum punya alamat; alamat order tetap menjadi acuan pesanan.
+- Memperkaya detail order/sale dan daftar penjualan/piutang/pembayaran dengan data pengecer, nomor order, metode pengantaran, item, dan pembayaran tanpa membocorkan saldo pada `/sales` untuk karyawan.
+- Menambahkan `GET /api/retailers/options` untuk admin/karyawan (lookup pengecer aktif).
+- Menambahkan dua pengujian backend untuk pengajuan DELIVERY/PICKUP, filter, rencana pembayaran, lookup pengecer, serta pengayaan respons dan isolasi saldo.
+
+**Checkout pengecer dan pemrosesan order internal:**
+- `retailer/cart.vue`: pilihan Dikirim/Ambil di Pangkalan, alamat dan catatan pengantaran, simpan alamat ke profil, rencana pembayaran (Tunai/Transfer/Bon), validasi, ringkasan, dan modal konfirmasi.
+- `retailer/orders/index.vue` dan `[id].vue`: badge metode pengantaran, rencana pembayaran, alamat pengantaran, ringkasan pembayaran sale, dan tautan transaksi.
+- `profile.vue`: alamat default pengecer dapat dilihat dan diubah.
+- `OrderQueueTable.vue` dan `OrderDetailManager.vue`: filter metode pengantaran, badge, alamat pengecer, nilai awal pembayaran dari rencana order, dan pintasan ke tagihan.
+- `ProductInfo.vue`: teks layanan menyebut opsi dikirim atau diambil di pangkalan.
+
+**Pembayaran, penjualan, transaksi, dan laporan:**
+- `useApi.ts`: `Idempotency-Key` yang sudah diatur pemanggil tidak ditimpa.
+- `useSalesPayments.ts` dan `types/sales.ts`: lapisan API terpusat untuk penjualan, pembayaran, piutang, lookup pengecer, transaksi pengecer, dan laporan.
+- `ReceivablesManager.vue`: admin memfilter pengecer/status/tanggal/nomor; karyawan memakai pencarian terarah lewat pengecer atau nomor `SAL-...` lengkap, tanpa agregat seluruh usaha. Mendukung tautan `?retailer_id=` dari laporan piutang.
+- `ReceivableDetailManager.vue`: detail tagihan, riwayat pembayaran, validasi nominal, tombol lunasi penuh, ringkasan sebelum simpan, dan `Idempotency-Key` stabil sampai payload berubah/sukses.
+- `DirectSaleForm.vue`: penjualan langsung tanpa akun pembeli, stok tersedia, jumlah tabung kosong aktual, pembayaran penuh, konfirmasi, dan bukti `SAL-...`.
+- Halaman baru: `/admin/receivables`, `/admin/receivables/[id]`, `/staff/payments`, `/staff/payments/[id]`, `/admin/sales`, `/admin/sales/direct`, `/staff/sales/direct`, `/retailer/transactions`, `/retailer/receivables`, `/admin/reports/sales`, dan `/admin/reports/receivables`.
+- Laporan penjualan memisahkan omzet, pembayaran kumulatif, sisa piutang, dan kas masuk periode. Laporan piutang menampilkan pokok, pembayaran, dan sisa per pengecer.
+- Navigasi admin/karyawan diperbarui; bottom navigation pengecer memakai **Transaksi** dan dropdown profil memuat **Transaksi Saya** serta **Bon Saya**. Tombol **Pencatatan Bon** di dashboard karyawan kini aktif menuju `/staff/payments`.
+
+**Verifikasi yang benar-benar dijalankan:**
+- `npm.cmd run typecheck`: lulus tanpa error.
+- `npm.cmd test`: 35 tes, 33 lulus, 2 dilewati (tes multi-koneksi PostgreSQL opsional), 0 gagal.
+- `npm.cmd run build`: build produksi Nuxt/Nitro berhasil.
+- Uji browser alur berautentikasi belum dijalankan. Database Supabase pada `.env` belum memiliki migrasi `004` (pemeriksaan read-only `information_schema` tidak menemukan kolom baru), sedangkan menjalankan migrasi ke database target memerlukan persetujuan terpisah dan tidak ada PostgreSQL lokal/Docker untuk lingkungan uji terisolasi. Karena itu halaman order/penjualan belum dapat diuji end-to-end terhadap data nyata tanpa menerapkan migrasi.
+- Tidak ada perubahan pada database target, tidak ada migrasi/seed dijalankan, dan seluruh perubahan kode masih belum di-commit.

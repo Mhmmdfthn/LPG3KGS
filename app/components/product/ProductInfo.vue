@@ -74,7 +74,7 @@ function handlePurchase(goToCart = false) {
     <div class="service-list">
       <div class="service-row">
         <span class="service-label">Pengambilan</span>
-        <span><strong>Ambil di pangkalan</strong><small>Jadwal pasokan Rabu &amp; Sabtu</small></span>
+        <span><strong>Antar atau ambil di pangkalan</strong><small>Pilih saat checkout</small></span>
       </div>
       <div class="service-row">
         <span class="service-label">Jaminan</span>
@@ -164,7 +164,7 @@ function handlePurchase(goToCart = false) {
     </div>
 
     <p class="stock-note">
-      *Stok penuh fisik yang belum dialokasikan untuk pesanan lain. Pengambilan dilakukan langsung di pangkalan.
+      *Stok penuh fisik yang belum dialokasikan untuk pesanan lain. Pengambilan dapat diantar pangkalan atau diambil langsung sesuai pilihan saat checkout.
     </p>
   </div>
 </template>

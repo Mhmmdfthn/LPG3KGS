@@ -12,7 +12,7 @@ export function useApi() {
     const headers = new Headers(options.headers || {})
     if (method !== 'GET' && method !== 'HEAD') {
       headers.set('Content-Type', 'application/json')
-      if (['POST', 'PATCH'].includes(method) && !path.includes('/auth/') && !path.includes('/retailer-registrations')) {
+      if (['POST', 'PATCH'].includes(method) && !path.includes('/auth/') && !path.includes('/retailer-registrations') && !headers.has('Idempotency-Key')) {
         headers.set('Idempotency-Key', crypto.randomUUID())
       }
     }

@@ -8,6 +8,7 @@ export interface User {
   business_name?: string
   contact: string
   email?: string
+  address?: string | null
   role: UserRole
   status: UserStatus
   rejection_reason?: string

@@ -4,16 +4,26 @@ import { lockProducts, move } from './inventory'
 
 type Item = { product_id: string; quantity: number; empty_returned?: number; product_name?: string; unit_price?: number; subtotal?: number }
 type Settlement = { payment_type: 'TUNAI' | 'BON'; amount_paid: number; method: string; note?: string; returns: { product_id: string; empty_returned: number }[] }
+type OrderSubmission = {
+  items: Item[]
+  delivery_method: 'DELIVERY' | 'PICKUP'
+  delivery_address?: string
+  delivery_note?: string
+  preferred_payment_method: 'TUNAI' | 'TRANSFER' | 'BON'
+  save_address?: boolean
+}
 export async function orderDetail(db: Connection, actor: Actor, orderId: string) {
-  const order = await one(db,'SELECT o.*,u.name AS retailer_name,u.business_name,u.contact AS retailer_contact FROM orders o JOIN users u ON u.id=o.retailer_id WHERE o.id=$1',[orderId])
+  const order = await one(db,'SELECT o.*,u.name AS retailer_name,u.business_name,u.contact AS retailer_contact,u.address AS retailer_address FROM orders o JOIN users u ON u.id=o.retailer_id WHERE o.id=$1',[orderId])
   own(actor,order.retailer_id)
   const items = (await db.query('SELECT * FROM order_items WHERE order_id=$1 ORDER BY product_id',[orderId])).rows
   const history = (await db.query('SELECT oh.*,au.name AS actor_name FROM order_history oh LEFT JOIN users au ON au.id=oh.actor_id WHERE oh.order_id=$1 ORDER BY oh.created_at,oh.id',[orderId])).rows
-  const sale = (await db.query('SELECT id,number FROM sales WHERE order_id=$1',[orderId])).rows[0] ?? null
+  const sale = (await db.query('SELECT id,number,paid,balance,payment_status FROM sale_balances WHERE order_id=$1',[orderId])).rows[0] ?? null
   return { ...order, items, history, sale }
 }
 export async function saleDetail(db: Connection, actor: Actor, saleId: string) {
-  const sale = await one(db,'SELECT * FROM sale_balances WHERE id=$1',[saleId])
+  const sale = await one(db,`SELECT s.*,u.name AS retailer_name,u.business_name,u.contact AS retailer_contact,
+    o.number AS order_number,o.delivery_method
+    FROM sale_balances s LEFT JOIN users u ON u.id=s.retailer_id LEFT JOIN orders o ON o.id=s.order_id WHERE s.id=$1`,[saleId])
   own(actor,sale.retailer_id)
   const items = (await db.query('SELECT * FROM sale_items WHERE sale_id=$1 ORDER BY product_id',[saleId])).rows
   const payments = (await db.query('SELECT * FROM payments WHERE sale_id=$1 ORDER BY paid_at,created_at,id',[saleId])).rows
@@ -22,7 +32,7 @@ export async function saleDetail(db: Connection, actor: Actor, saleId: string) {
 async function history(tx: Connection, actor: Actor, orderId: string, status: string, reason?: string) {
   await tx.query('INSERT INTO order_history (id,order_id,status,reason,actor_id) VALUES ($1,$2,$3,$4,$5)',[id(),orderId,status,reason ?? null,actor.id])
 }
-export async function submitOrder(tx: Connection, actor: Actor, body: { items: Item[] }) {
+export async function submitOrder(tx: Connection, actor: Actor, body: OrderSubmission) {
   const products = await lockProducts(tx,body.items.map(i => i.product_id))
   const items = body.items.map(item => {
     const p = products.get(item.product_id)!
@@ -31,10 +41,27 @@ export async function submitOrder(tx: Connection, actor: Actor, body: { items: I
     return { ...item, product_name: p.name, unit_price: p.price, subtotal: money(item.quantity * p.price) }
   })
   const orderId = id(), total = money(items.reduce((sum,item) => sum+item.subtotal,0))
-  await tx.query('INSERT INTO orders (id,number,retailer_id,total) VALUES ($1,$2,$3,$4)',[orderId,number('ORD'),actor.id,total])
+  const deliveryAddress = body.delivery_method === 'DELIVERY' ? body.delivery_address!.trim() : null
+  const deliveryNote = body.delivery_note?.trim() || null
+  await tx.query(`INSERT INTO orders (id,number,retailer_id,total,delivery_method,delivery_address,delivery_note,preferred_payment_method)
+    VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
+    [orderId,number('ORD'),actor.id,total,body.delivery_method,deliveryAddress,deliveryNote,body.preferred_payment_method])
   for (const item of items) await tx.query('INSERT INTO order_items (order_id,product_id,product_name,quantity,unit_price,subtotal) VALUES ($1,$2,$3,$4,$5,$6)',[orderId,item.product_id,item.product_name,item.quantity,item.unit_price,item.subtotal])
+  if (deliveryAddress) {
+    // Alamat tersimpan otomatis jika diminta pengecer atau profilnya belum punya alamat.
+    const current = (await tx.query('SELECT address FROM users WHERE id=$1 FOR UPDATE',[actor.id])).rows[0]
+    if (body.save_address || !current?.address) {
+      await tx.query('UPDATE users SET address=$2,updated_at=now() WHERE id=$1',[actor.id,deliveryAddress])
+    }
+  }
   await history(tx,actor,orderId,'MENUNGGU_KONFIRMASI')
-  await audit(tx,actor,'ORDER_SUBMITTED','order',orderId,null,{ total, items })
+  await audit(tx,actor,'ORDER_SUBMITTED','order',orderId,null,{
+    total, items,
+    delivery_method: body.delivery_method,
+    delivery_address: deliveryAddress,
+    delivery_note: deliveryNote,
+    preferred_payment_method: body.preferred_payment_method,
+  })
   return orderDetail(tx,actor,orderId)
 }
 export async function transitionOrder(tx: Connection, actor: Actor, orderId: string, action: 'confirm' | 'reject' | 'cancel', reason?: string) {

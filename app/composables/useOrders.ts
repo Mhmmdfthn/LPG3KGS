@@ -20,6 +20,14 @@ export interface CompleteOrderPayload {
   note?: string
 }
 
+export interface SubmitOrderPayload {
+  delivery_method: 'DELIVERY' | 'PICKUP'
+  delivery_address?: string
+  delivery_note?: string
+  preferred_payment_method: 'TUNAI' | 'TRANSFER' | 'BON'
+  save_address?: boolean
+}
+
 const CART_STORAGE_KEY = 'lpg3kgs_cart_v1'
 const LEGACY_CART_KEY = 'lpg3kgs_mock_cart_v1'
 
@@ -107,6 +115,7 @@ export function useOrders() {
     const result = await api<{ items: any[] }>(path)
     orders.value = result.items.map((item: any) => ({
       ...item,
+      sale: item.sale ?? null,
       sale_id: item.sale?.id,
       sale_number: item.sale?.number,
       items: (item.items || []).map((line: any) => ({ ...line, size_kg: products.value.find(p => p.id === line.product_id)?.size_kg || 0 })),
@@ -210,7 +219,7 @@ export function useOrders() {
   }
 
 // --- Order Actions ---
-  async function createOrder(): Promise<Order> {
+  async function createOrder(payload: SubmitOrderPayload): Promise<Order> {
     if (cart.value.length === 0) {
       throw new Error('Keranjang belanja kosong. Silakan pilih produk terlebih dahulu.')
     }
@@ -235,7 +244,14 @@ export function useOrders() {
 
     const order = await api<any>('/orders', {
       method: 'POST',
-      body: { items: cart.value.map(item => ({ product_id: item.product_id, quantity: item.quantity })) }
+      body: {
+        items: cart.value.map(item => ({ product_id: item.product_id, quantity: item.quantity })),
+        delivery_method: payload.delivery_method,
+        delivery_address: payload.delivery_method === 'DELIVERY' ? payload.delivery_address?.trim() : undefined,
+        delivery_note: payload.delivery_note?.trim() || undefined,
+        preferred_payment_method: payload.preferred_payment_method,
+        save_address: payload.delivery_method === 'DELIVERY' ? payload.save_address : undefined
+      }
     })
     const newOrder = {
       ...order,

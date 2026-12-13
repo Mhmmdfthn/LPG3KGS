@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { formatRupiah, formatQuantity, formatDateTime } from '~/composables/useFormatters'
+import type { Order } from '~/types/orders'
 
 definePageMeta({
   layout: 'retailer'
@@ -8,18 +9,38 @@ definePageMeta({
 const route = useRoute()
 const orderId = computed(() => String(route.params.id))
 
-const { orders } = useOrders()
+const { orders, refreshOrders } = useOrders()
 const { currentUser } = useAuth()
 
+// Muat langsung agar tautan detail tetap bekerja setelah halaman dimuat ulang.
+const isLoading = ref(true)
+onMounted(async () => {
+  await refreshOrders(true).catch(() => {})
+  isLoading.value = false
+})
+
 // Ambil data order berdasarkan ID atau number
-const order = computed(() => orders.value.find(item => item.id === orderId.value || item.number === orderId.value))
+const order = computed<Order | undefined>(() => orders.value.find(item => item.id === orderId.value || item.number === orderId.value))
 
 // Validasi hak akses kepemilikan pesanan (PRD Rule)
 const isAuthorized = computed(() => {
   if (!order.value) return false
-  const currentRetailerId = currentUser.value?.id ?? 'usr-ret-01'
+  const currentRetailerId = currentUser.value?.id
+  if (!currentRetailerId) return false
   return order.value.retailer_id === currentRetailerId
 })
+
+const deliveryLabel = computed(() =>
+  order.value?.delivery_method === 'DELIVERY' ? 'Dikirim dari Pihak Pangkalan' : 'Ambil Sendiri di Pangkalan'
+)
+
+const paymentPlanLabel = computed(() => ({
+  TUNAI: 'Tunai (saat serah-terima)',
+  TRANSFER: 'Transfer Bank Manual',
+  BON: 'Bon / Bayar Bertahap'
+}[order.value?.preferred_payment_method ?? 'TUNAI']))
+
+
 
 // Timeline Status helper
 const statusSteps = [
@@ -53,8 +74,14 @@ function getStepState(stepKey: string, currentStatus: string) {
       </NuxtLink>
     </div>
 
+    <!-- Loading State -->
+    <div v-if="isLoading" class="loading-wrapper">
+      <LoadingSkeleton type="rect" height="150px" />
+      <LoadingSkeleton :count="3" />
+    </div>
+
     <!-- Error State: Order Not Found or Unauthorized -->
-    <div v-if="!order || !isAuthorized" class="error-wrapper">
+    <div v-else-if="!order || !isAuthorized" class="error-wrapper">
       <ErrorState
         title="Pesanan Tidak Ditemukan"
         description="Pesanan tidak ditemukan atau Anda tidak memiliki hak akses untuk melihat rincian pesanan ini."
@@ -102,10 +129,19 @@ function getStepState(stepKey: string, currentStatus: string) {
 
           <div v-if="order.status === 'SELESAI' && order.sale_number" class="sale-completed-banner">
             <span class="sale-icon"><AppIcon name="receipt" /></span>
-            <div>
+            <div class="sale-banner-body">
               <div class="sale-lbl">Nomor Penjualan Resmi:</div>
               <strong class="sale-val">{{ order.sale_number }}</strong>
+              <div v-if="order.sale" class="sale-payment-meta">
+                <StatusBadge :status="order.sale.payment_status" size="sm" />
+                <span v-if="(order.sale.balance ?? 0) > 0" class="sale-balance-note">
+                  Sisa tagihan: {{ formatRupiah(order.sale.balance) }}
+                </span>
+              </div>
             </div>
+            <NuxtLink to="/retailer/transactions" class="sale-detail-link">
+              Lihat Transaksi <AppIcon name="arrow-right" size="13" />
+            </NuxtLink>
           </div>
 
           <!-- Timeline Stepper (Visual Progress) -->
@@ -217,6 +253,43 @@ function getStepState(stepKey: string, currentStatus: string) {
       <!-- Sidebar Column: Summary & Info -->
       <div class="detail-sidebar-col">
         <div class="summary-card">
+          <h2 class="card-section-title">Pengambilan &amp; Rencana Bayar</h2>
+
+          <div class="summary-lines">
+            <div class="summary-line">
+              <span class="lbl">Metode Pengambilan</span>
+              <span class="val text-right">{{ deliveryLabel }}</span>
+            </div>
+            <div v-if="order.delivery_method === 'DELIVERY'" class="delivery-detail-row">
+              <span class="lbl">Alamat Pengantaran</span>
+              <span class="delivery-detail-val">{{ order.delivery_address }}</span>
+            </div>
+            <div v-if="order.delivery_note" class="delivery-detail-row">
+              <span class="lbl">Catatan</span>
+              <span class="delivery-detail-val">{{ order.delivery_note }}</span>
+            </div>
+            <div class="summary-line">
+              <span class="lbl">Rencana Pembayaran</span>
+              <span class="val text-right">{{ paymentPlanLabel }}</span>
+            </div>
+          </div>
+
+          <div class="info-box">
+            <p class="delivery-helper">
+              <AppIcon name="info" size="14" />
+              <span v-if="order.delivery_method === 'DELIVERY'">
+                Petugas pangkalan akan mengantar pesanan ke alamat di atas. Siapkan tabung kosong
+                untuk ditukar saat serah-terima.
+              </span>
+              <span v-else>
+                Ambil pesanan langsung di pangkalan pada jam operasional. Bawa tabung kosong dalam
+                jumlah yang sesuai.
+              </span>
+            </p>
+          </div>
+        </div>
+
+        <div class="summary-card">
           <h2 class="card-section-title">Ringkasan Pembayaran</h2>
 
           <div class="summary-lines">
@@ -252,10 +325,16 @@ function getStepState(stepKey: string, currentStatus: string) {
 
           <!-- Guidance Note -->
           <div class="guidance-box">
-            <p class="guidance-title"><AppIcon name="info" /> Catatan Pengambilan Tabung:</p>
+            <p class="guidance-title"><AppIcon name="info" /> Catatan Serah-Terima Tabung:</p>
             <p class="guidance-text">
-              Serah-terima tabung gas dilakukan langsung di pangkalan resmi. Pastikan membawa tabung
-              kosong dalam jumlah yang cukup saat pengambilan barang.
+              <template v-if="order.delivery_method === 'DELIVERY'">
+                Pesanan diantar oleh petugas pangkalan. Siapkan tabung kosong untuk ditukar dan
+                konfirmasikan jumlahnya saat serah-terima.
+              </template>
+              <template v-else>
+                Serah-terima tabung gas dilakukan langsung di pangkalan resmi. Pastikan membawa tabung
+                kosong dalam jumlah yang cukup saat pengambilan barang.
+              </template>
             </p>
           </div>
         </div>
@@ -288,11 +367,18 @@ function getStepState(stepKey: string, currentStatus: string) {
   text-decoration: underline;
 }
 
-.error-wrapper {
+.error-wrapper,
+.loading-wrapper {
   background-color: var(--color-surface);
   border: 1px dashed var(--color-border);
   border-radius: var(--radius-xl);
   padding: var(--space-8) var(--space-4);
+}
+
+.loading-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
 }
 
 /* Layout Grid */
@@ -318,6 +404,9 @@ function getStepState(stepKey: string, currentStatus: string) {
 
 .detail-sidebar-col {
   width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
 }
 
 @media (min-width: 960px) {
@@ -486,6 +575,76 @@ function getStepState(stepKey: string, currentStatus: string) {
 .sale-val {
   font-size: var(--font-size-sm);
   color: var(--color-primary-800);
+}
+
+.sale-banner-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.sale-payment-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  margin-top: 5px;
+}
+
+.sale-balance-note {
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--color-danger);
+}
+
+.sale-detail-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  color: var(--color-primary-700);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.sale-detail-link:hover {
+  text-decoration: underline;
+}
+
+.delivery-detail-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: var(--font-size-sm);
+}
+
+.delivery-detail-val {
+  font-size: var(--font-size-xs);
+  color: var(--color-text);
+  background-color: var(--color-surface-subtle);
+  border-radius: var(--radius-sm);
+  padding: 7px 9px;
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+.delivery-helper {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  font-size: var(--font-size-xs);
+  line-height: 1.45;
+  color: var(--color-text-muted);
+}
+
+.delivery-helper :deep(svg) {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.text-right {
+  text-align: right;
 }
 
 .alert-title {

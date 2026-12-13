@@ -16,9 +16,9 @@ export async function createAccount(db: Database, data: z.infer<typeof account>,
   const passwordHash = await bcrypt.hash(data.password, 12)
   return db.transaction(async tx => {
     const userId = id()
-    const result = await tx.query(`INSERT INTO users (id,username,email,password_hash,name,business_name,contact,role,status)
-      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *`,
-    [userId, data.username, data.email ?? null, passwordHash, data.name, data.business_name ?? null, data.contact, role, actor ? 'ACTIVE' : 'PENDING'])
+    const result = await tx.query(`INSERT INTO users (id,username,email,password_hash,name,business_name,contact,address,role,status)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING *`,
+    [userId, data.username, data.email ?? null, passwordHash, data.name, data.business_name ?? null, data.contact, data.address ?? null, role, actor ? 'ACTIVE' : 'PENDING'])
     const user = safeUser(result.rows[0]!)
     await audit(tx, actor, actor ? 'ACCOUNT_CREATED' : 'RETAILER_REGISTERED', 'user', userId, null, user)
     return user

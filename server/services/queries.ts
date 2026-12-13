@@ -44,11 +44,13 @@ export async function orders(db: Connection, actor: Actor, f: Filters) {
   if (actor.role === 'pengecer') w.add('o.retailer_id=?',actor.id)
   else if (f.retailer_id) w.add('o.retailer_id=?',f.retailer_id)
   if (f.status) w.add('o.status=?',f.status)
+  if (f.delivery_method) w.add('o.delivery_method=?',f.delivery_method)
   if (f.q) w.add('o.number ILIKE ?', '%'+f.q+'%')
-  const columns = `o.*,u.name AS retailer_name,u.business_name,u.contact AS retailer_contact,
+  const columns = `o.*,u.name AS retailer_name,u.business_name,u.contact AS retailer_contact,u.address AS retailer_address,
     (SELECT COALESCE(json_agg(json_build_object('product_id',oi.product_id,'product_name',oi.product_name,'quantity',oi.quantity,'unit_price',oi.unit_price,'subtotal',oi.subtotal) ORDER BY oi.product_id),'[]'::json) FROM order_items oi WHERE oi.order_id=o.id) AS items,
     (SELECT COALESCE(json_agg(json_build_object('status',oh.status,'reason',oh.reason,'actor_name',au.name,'created_at',oh.created_at) ORDER BY oh.created_at,oh.id),'[]'::json) FROM order_history oh LEFT JOIN users au ON au.id=oh.actor_id WHERE oh.order_id=o.id) AS history,
-    (SELECT json_build_object('id',s.id,'number',s.number) FROM sales s WHERE s.order_id=o.id) AS sale`
+    (SELECT json_build_object('id',s.id,'number',s.number,'paid',s.paid,'balance',s.balance,'payment_status',s.payment_status)
+      FROM sale_balances s WHERE s.order_id=o.id) AS sale`
   return page(db,columns,'FROM orders o JOIN users u ON u.id=o.retailer_id',w,'o.created_at DESC,o.id',f)
 }
 export function salesWhere(actor: Actor, f: Filters, receivables = false) {
@@ -64,10 +66,12 @@ export function salesWhere(actor: Actor, f: Filters, receivables = false) {
   return w
 }
 export async function sales(db: Connection, actor: Actor, f: Filters, receivables = false) {
+  // Karyawan tetap tidak menerima kolom agregat saldo pada daftar /sales.
+  const shared = 'o.number AS order_number,o.delivery_method,u.name AS retailer_name,u.business_name,u.contact AS retailer_contact'
   const columns = actor.role === 'karyawan' && !receivables
-    ? 's.id,s.number,s.order_id,s.retailer_id,s.source,s.payment_type,s.total,s.actor_id,s.created_at'
-    : 's.*'
-  return page(db,columns,'FROM sale_balances s',salesWhere(actor,f,receivables),'s.created_at DESC,s.id',f)
+    ? `s.id,s.number,s.order_id,s.retailer_id,s.source,s.payment_type,s.total,s.actor_id,s.created_at,${shared}`
+    : `s.*,${shared}`
+  return page(db,columns,'FROM sale_balances s LEFT JOIN users u ON u.id=s.retailer_id LEFT JOIN orders o ON o.id=s.order_id',salesWhere(actor,f,receivables),'s.created_at DESC,s.id',f)
 }
 export function stockWhere(f: Filters) {
   const w = dates(new Where(),f,'m.created_at')
@@ -90,7 +94,14 @@ export async function payments(db: Connection, actor: Actor, f: Filters) {
   else if (f.retailer_id) w.add('s.retailer_id=?',f.retailer_id)
   if (f.q) w.add('(p.number ILIKE ? OR s.number ILIKE ?)', '%'+f.q+'%')
   if (f.payment_status) w.add('s.payment_status=?',f.payment_status)
-  return page(db,'p.*,s.number AS sale_number,s.retailer_id,s.payment_status','FROM payments p JOIN sale_balances s ON s.id=p.sale_id',w,'p.paid_at DESC,p.id',f)
+  return page(db,'p.*,s.number AS sale_number,s.retailer_id,s.payment_status,u.name AS retailer_name,u.business_name,au.name AS actor_name',
+    'FROM payments p JOIN sale_balances s ON s.id=p.sale_id LEFT JOIN users u ON u.id=s.retailer_id LEFT JOIN users au ON au.id=p.actor_id',
+    w,'p.paid_at DESC,p.id',f)
+}
+export async function retailerOptions(db: Connection, f: Filters) {
+  const w = new Where().add("u.role='pengecer'").add("u.status='ACTIVE'")
+  if (f.q) w.add('(u.name ILIKE ? OR u.business_name ILIKE ? OR u.contact ILIKE ?)','%'+f.q+'%')
+  return page(db,'u.id,u.name,u.business_name,u.contact','FROM users u',w,'u.name,u.id',f)
 }
 export async function dashboard(db: Connection) {
   const inventory = (await db.query(`SELECT p.id,p.name,i.full_qty,i.empty_qty,i.reserved_qty,i.full_qty-i.reserved_qty AS available_qty,

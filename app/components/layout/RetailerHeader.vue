@@ -241,6 +241,28 @@ onUnmounted(() => {
                 </NuxtLink>
 
                 <NuxtLink
+                  to="/retailer/transactions"
+                  class="dropdown-menu-item"
+                  active-class="is-active"
+                  role="menuitem"
+                  @click="closeDropdown"
+                >
+                  <AppIcon name="receipt" size="15" class="item-icon" />
+                  <span>Transaksi Saya</span>
+                </NuxtLink>
+
+                <NuxtLink
+                  to="/retailer/receivables"
+                  class="dropdown-menu-item"
+                  active-class="is-active"
+                  role="menuitem"
+                  @click="closeDropdown"
+                >
+                  <AppIcon name="wallet" size="15" class="item-icon" />
+                  <span>Bon Saya</span>
+                </NuxtLink>
+
+                <NuxtLink
                   to="/retailer/complaints"
                   class="dropdown-menu-item has-badge"
                   exact-active-class="is-active"

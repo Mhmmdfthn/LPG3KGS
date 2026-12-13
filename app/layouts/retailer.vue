@@ -38,9 +38,9 @@ const { activeOrdersCount } = useRetailerPortal()
         <span class="bottom-nav-label">Pesanan</span>
       </NuxtLink>
 
-      <NuxtLink to="/retailer/complaints" class="bottom-nav-item" exact-active-class="is-active">
-        <span class="bottom-nav-icon"><AppIcon name="chat" size="18" /></span>
-        <span class="bottom-nav-label">Komplain</span>
+      <NuxtLink to="/retailer/transactions" class="bottom-nav-item" active-class="is-active">
+        <span class="bottom-nav-icon"><AppIcon name="receipt" size="18" /></span>
+        <span class="bottom-nav-label">Transaksi</span>
       </NuxtLink>
 
       <NuxtLink to="/profile" class="bottom-nav-item" exact-active-class="is-active">

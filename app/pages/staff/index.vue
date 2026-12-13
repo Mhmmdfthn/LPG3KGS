@@ -4,7 +4,6 @@ definePageMeta({
   layout: 'staff'
 })
 
-const { showInfo } = useNotification()
 const { api } = useApi()
 const allOrders = ref<any[]>([])
 onMounted(async () => { allOrders.value = (await api<{ items: any[] }>('/orders?limit=100')).items })
@@ -52,11 +51,18 @@ const pendingOrders = computed(() => allOrders.value.filter(o => o.status === 'M
         <span class="task-action">Input pasokan <AppIcon name="arrow-right" size="13" /></span>
       </button>
 
-      <button type="button" class="task-card" @click="showInfo('Buka pencarian tagihan bon')">
+      <button type="button" class="task-card" @click="navigateTo('/staff/payments')">
         <span class="task-icon"><AppIcon name="wallet" size="18" /></span>
         <span class="task-title">Pencatatan Bon</span>
         <span class="task-desc">Cari nomor transaksi atau nama pengecer untuk mencatat pelunasan.</span>
         <span class="task-action">Cari tagihan <AppIcon name="arrow-right" size="13" /></span>
+      </button>
+
+      <button type="button" class="task-card" @click="navigateTo('/staff/sales/direct')">
+        <span class="task-icon"><AppIcon name="cart" size="18" /></span>
+        <span class="task-title">Penjualan Langsung</span>
+        <span class="task-desc">Catat penjualan tunai tanpa akun pengecer dan terima tabung kosong aktual.</span>
+        <span class="task-action">Catat penjualan <AppIcon name="arrow-right" size="13" /></span>
       </button>
     </div>
 
@@ -118,7 +124,11 @@ const pendingOrders = computed(() => allOrders.value.filter(o => o.status === 'M
 }
 
 @media (min-width: 768px) {
-  .task-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .task-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1200px) {
+  .task-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 .task-card {
