@@ -4,7 +4,7 @@ import type { StockMovement, MovementType } from '~/composables/useInventory'
 
 definePageMeta({ layout: 'admin' })
 
-const { movements, balances } = useInventory()
+const { movements, balances, fetchMovements } = useInventory()
 const { products } = useProducts()
 const { showSuccess, showError } = useNotification()
 
@@ -16,6 +16,9 @@ const dateFrom = ref('')
 const dateTo = ref('')
 const currentPage = ref(1)
 const pageSize = 15
+const pagination = ref({ page: 1, limit: pageSize, total: 0 })
+const loading = ref(true)
+const errorMessage = ref('')
 
 const movementTypeLabels: Record<MovementType, string> = {
   PENERIMAAN_PASOKAN: 'Penerimaan Pasokan',
@@ -39,41 +42,19 @@ function getProductName(productId: string): string {
   return products.value.find(p => p.id === productId)?.name ?? productId
 }
 
-const filteredMovements = computed(() => {
-  return movements.value.filter(m => {
-    if (productFilter.value !== 'ALL' && m.product_id !== productFilter.value) return false
-    if (typeFilter.value !== 'ALL' && m.type !== typeFilter.value) return false
-    if (dateFrom.value) {
-      const from = new Date(dateFrom.value)
-      from.setHours(0, 0, 0, 0)
-      if (new Date(m.created_at) < from) return false
-    }
-    if (dateTo.value) {
-      const to = new Date(dateTo.value)
-      to.setHours(23, 59, 59, 999)
-      if (new Date(m.created_at) > to) return false
-    }
-    if (searchQuery.value.trim()) {
-      const q = searchQuery.value.trim().toLowerCase()
-      return (
-        getProductName(m.product_id).toLowerCase().includes(q) ||
-        m.reason.toLowerCase().includes(q) ||
-        m.actor.toLowerCase().includes(q)
-      )
-    }
-    return true
-  })
-})
-
-const totalPages = computed(() => Math.ceil(filteredMovements.value.length / pageSize) || 1)
-const paginatedMovements = computed(() => {
-  const start = (currentPage.value - 1) * pageSize
-  return filteredMovements.value.slice(start, start + pageSize)
-})
-
-watch([searchQuery, productFilter, typeFilter, dateFrom, dateTo], () => {
-  currentPage.value = 1
-})
+const filteredMovements = computed(() => movements.value)
+const paginatedMovements = computed(() => movements.value)
+const totalPages = computed(() => Math.ceil(pagination.value.total / pageSize) || 1)
+async function load(target = 1) {
+  currentPage.value = target; loading.value = true; errorMessage.value = ''
+  try {
+    const result = await fetchMovements({ page: target, limit: pageSize, q: searchQuery.value.trim(), product_id: productFilter.value === 'ALL' ? '' : productFilter.value, type: typeFilter.value === 'ALL' ? '' : ({ PENERIMAAN_PASOKAN: 'RECEIPT', KOREKSI_STOK: 'ADJUSTMENT', ALOKASI_ORDER: 'RESERVE', PELEPASAN_ALOKASI: 'RELEASE', SERAH_TERIMA: 'SALE', PENJUALAN_LANGSUNG: 'SALE' } as Record<string, string>)[typeFilter.value], from: dateFrom.value, to: dateTo.value })
+    movements.value = result.items; pagination.value = result.pagination
+  } catch (error: any) { movements.value = []; errorMessage.value = error.message || 'Gagal memuat riwayat stok.' }
+  finally { loading.value = false }
+}
+watch([searchQuery, productFilter, typeFilter, dateFrom, dateTo], () => { load(1) })
+onMounted(() => load())
 
 // ─── Detail Modal ─────────────────────────────────────────────────
 const selectedMovement = ref<StockMovement | null>(null)
@@ -160,10 +141,8 @@ function resetFilters() {
     </div>
 
     <!-- Result Count -->
-    <p class="result-count">
-      Menampilkan {{ filteredMovements.length }} pergerakan
-      <span v-if="filteredMovements.length !== movements.length">(dari {{ movements.length }} total)</span>
-    </p>
+    <div v-if="errorMessage" class="notice notice-error">{{ errorMessage }}</div>
+    <p class="result-count">Menampilkan {{ pagination.total }} pergerakan</p>
 
     <!-- Desktop Table -->
     <div class="table-wrap hide-mobile">
@@ -258,7 +237,9 @@ function resetFilters() {
       v-if="totalPages > 1"
       :current-page="currentPage"
       :total-pages="totalPages"
-      @page-change="(p: number) => currentPage = p"
+      :total-items="pagination.total"
+      :page-size="pageSize"
+      @update:page="load"
     />
 
     <!-- Detail Modal -->
