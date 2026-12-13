@@ -650,6 +650,7 @@ async function handleConfirmReject() {
   display: flex;
   align-items: center;
   gap: var(--space-2);
+  min-width: 0;
 }
 
 .filter-label {
@@ -667,6 +668,18 @@ async function handleConfirmReject() {
   border-radius: var(--radius-md);
   background-color: var(--color-surface);
   color: var(--color-navy);
+}
+
+@media (max-width: 767px) {
+  .toolbar-filter {
+    width: 100%;
+  }
+
+  .filter-select {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 100%;
+  }
 }
 
 /* Table Card */

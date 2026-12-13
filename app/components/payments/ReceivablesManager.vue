@@ -611,8 +611,9 @@ onMounted(() => {
 
 .filter-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0 var(--space-3);
+  min-width: 0;
 }
 
 @media (min-width: 768px) {
@@ -623,18 +624,30 @@ onMounted(() => {
 
 @media (min-width: 1024px) {
   .filter-grid {
-    grid-template-columns: 1.2fr 1fr 1fr 1.4fr;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr);
   }
+}
+
+.filter-grid > * {
+  min-width: 0;
 }
 
 .filter-grid :deep(.form-group) {
   margin-bottom: var(--space-2);
+  min-width: 0;
 }
 
 .date-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-2);
+  min-width: 0;
+}
+
+@media (max-width: 359px) {
+  .date-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .filter-actions {

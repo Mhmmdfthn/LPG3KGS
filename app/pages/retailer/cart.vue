@@ -8,7 +8,6 @@ definePageMeta({
 const {
   cart,
   cartCount,
-  cartTotal,
   updateCartQty,
   removeFromCart,
   clearCart,
@@ -57,6 +56,19 @@ const paymentPlanLabel = computed(() => ({
 const isConfirmSubmitOpen = ref(false)
 const isConfirmClearOpen = ref(false)
 const isSubmittingOrder = ref(false)
+const selectedProductIds = ref<string[]>([])
+
+watch(cart, (items, previousItems = []) => {
+  const currentIds = new Set(items.map(item => item.product_id))
+  const previousIds = new Set(previousItems.map(item => item.product_id))
+  selectedProductIds.value = selectedProductIds.value.filter(id => currentIds.has(id))
+
+  for (const item of items) {
+    if (!previousIds.has(item.product_id) && !selectedProductIds.value.includes(item.product_id)) {
+      selectedProductIds.value.push(item.product_id)
+    }
+  }
+}, { deep: true, immediate: true })
 
 // Item keranjang dengan validasi stok terkini
 const cartItemsWithStock = computed(() => {
@@ -75,10 +87,35 @@ const cartItemsWithStock = computed(() => {
   })
 })
 
+const selectedCartItems = computed(() =>
+  cartItemsWithStock.value.filter(item => selectedProductIds.value.includes(item.product_id))
+)
+const selectedCartCount = computed(() =>
+  selectedCartItems.value.reduce((total, item) => total + item.quantity, 0)
+)
+const selectedCartTotal = computed(() =>
+  selectedCartItems.value.reduce((total, item) => total + item.subtotal, 0)
+)
+const allItemsSelected = computed(() =>
+  cartItemsWithStock.value.length > 0 && selectedCartItems.value.length === cartItemsWithStock.value.length
+)
+
 // Apakah ada item yang kuantitasnya melebihi stok yang tersedia saat ini
 const hasStockConflict = computed(() => {
-  return cartItemsWithStock.value.some(item => item.is_exceeded || item.is_out_of_stock || item.is_missing)
+  return selectedCartItems.value.some(item => item.is_exceeded || item.is_out_of_stock || item.is_missing)
 })
+
+function toggleSelectAll() {
+  selectedProductIds.value = allItemsSelected.value
+    ? []
+    : cartItemsWithStock.value.map(item => item.product_id)
+}
+
+function toggleItemSelection(productId: string) {
+  selectedProductIds.value = selectedProductIds.value.includes(productId)
+    ? selectedProductIds.value.filter(id => id !== productId)
+    : [...selectedProductIds.value, productId]
+}
 
 function handleQtyChange(productId: string, newQty: number, maxAvailable: number) {
   const row = cartItemsWithStock.value.find(item => item.product_id === productId)
@@ -115,12 +152,12 @@ function handleClearCartConfirm() {
 
 function openOrderConfirmation() {
   deliveryAddressError.value = ''
-  if (cart.value.length === 0) {
-    showError('Keranjang Anda masih kosong.')
+  if (selectedCartItems.value.length === 0) {
+    showError('Pilih minimal satu produk untuk melanjutkan.')
     return
   }
   if (hasStockConflict.value) {
-    showError('Terdapat produk yang melebihi stok tersedia. Sesuaikan kuantitas terlebih dahulu.')
+    showError('Ada produk terpilih yang melebihi stok tersedia. Sesuaikan kuantitas terlebih dahulu.')
     return
   }
   if (deliveryMethod.value === 'DELIVERY' && deliveryAddress.value.trim().length < 5) {
@@ -147,7 +184,7 @@ async function handleSubmitOrder() {
       delivery_note: deliveryNote.value.trim() || undefined,
       preferred_payment_method: paymentPlan.value,
       save_address: deliveryMethod.value === 'DELIVERY' ? saveAddress.value : undefined
-    })
+    }, selectedCartItems.value.map(item => item.product_id))
     isConfirmSubmitOpen.value = false
 
     showSuccess(
@@ -174,7 +211,7 @@ async function handleSubmitOrder() {
           <AppIcon name="arrow-left" size="18" />
         </NuxtLink>
         <div>
-          <h1 class="page-title"><AppIcon name="shopping-bag" /> Keranjang Pesanan</h1>
+        <h1 class="page-title"><AppIcon name="shopping-bag" /> Keranjang Saya <span class="cart-count-badge">{{ cartCount }}</span></h1>
           <p class="page-desc">
             Periksa kembali rincian tabung gas sebelum mengajukan pesanan ke pangkalan.
           </p>
@@ -208,14 +245,26 @@ async function handleSubmitOrder() {
         <div v-if="hasStockConflict" class="conflict-alert">
           <span class="alert-icon"><AppIcon name="alert-triangle" /></span>
           <div>
-            <strong>Peringatan Ketersediaan Stok:</strong> Beberapa item di keranjang melebihi stok
-            tersedia di pangkalan. Harap kurangi kuantitas agar dapat mengajukan pesanan.
+            <strong>Peringatan Ketersediaan Stok:</strong> Produk yang dipilih melebihi stok tersedia
+            di pangkalan. Harap sesuaikan kuantitas agar dapat mengajukan pesanan.
           </div>
         </div>
 
         <div class="items-card">
           <div class="card-header-row">
-            <h2 class="section-title">Daftar Produk ({{ cartItemsWithStock.length }} jenis)</h2>
+            <label class="select-all-control">
+              <input
+                type="checkbox"
+                :checked="allItemsSelected"
+                aria-label="Pilih semua produk"
+                @change="toggleSelectAll"
+              >
+              <span class="select-all-copy">
+                <span class="store-heading-mobile">Pangkalan LPG Berkah Jaya</span>
+                <span class="store-heading-desktop">Daftar Produk ({{ cartItemsWithStock.length }} jenis)</span>
+                <span class="selected-count">{{ selectedCartItems.length }} dari {{ cartItemsWithStock.length }} produk dipilih</span>
+              </span>
+            </label>
             <button
               type="button"
               class="clear-btn"
@@ -231,6 +280,14 @@ async function handleSubmitOrder() {
               :key="item.product_id"
               :class="['cart-item-row', { 'has-error': item.is_exceeded || item.is_out_of_stock || item.is_missing }]"
             >
+              <label class="item-select-control">
+                <input
+                  type="checkbox"
+                  :checked="selectedProductIds.includes(item.product_id)"
+                  :aria-label="`Pilih ${item.product_name}`"
+                  @change="toggleItemSelection(item.product_id)"
+                >
+              </label>
               <div class="item-main-group">
                 <NuxtLink :to="`/retailer/catalog/${item.product_id}`" class="item-thumb-wrap" :aria-label="item.product_name">
                   <img
@@ -428,11 +485,11 @@ async function handleSubmitOrder() {
           <div class="summary-rows">
             <div class="summary-row">
               <span class="row-label">Total Kuantitas</span>
-              <span class="row-value">{{ formatQuantity(cartCount) }}</span>
+              <span class="row-value">{{ formatQuantity(selectedCartCount) }}</span>
             </div>
             <div class="summary-row">
               <span class="row-label">Jumlah Jenis Produk</span>
-              <span class="row-value">{{ cart.length }} jenis</span>
+              <span class="row-value">{{ selectedCartItems.length }} jenis</span>
             </div>
             <div class="summary-row">
               <span class="row-label">Pemesan (Pengecer)</span>
@@ -454,7 +511,7 @@ async function handleSubmitOrder() {
             <hr class="summary-divider" />
             <div class="summary-row total-row">
               <span class="total-label">Total Pembayaran</span>
-              <span class="total-value">{{ formatRupiah(cartTotal) }}</span>
+              <span class="total-value">{{ formatRupiah(selectedCartTotal) }}</span>
             </div>
           </div>
 
@@ -472,7 +529,7 @@ async function handleSubmitOrder() {
             variant="primary"
             size="lg"
             class="submit-order-btn"
-            :disabled="hasStockConflict || cart.length === 0"
+            :disabled="hasStockConflict || selectedCartItems.length === 0"
             @click="openOrderConfirmation"
           >
             Lanjut ke Konfirmasi Pesanan
@@ -483,6 +540,25 @@ async function handleSubmitOrder() {
           </NuxtLink>
         </div>
       </div>
+    </div>
+
+    <div v-if="cart.length > 0" class="mobile-checkout-bar">
+      <label class="mobile-select-all">
+        <input type="checkbox" :checked="allItemsSelected" aria-label="Pilih semua produk" @change="toggleSelectAll">
+        <span>Semua</span>
+      </label>
+      <div class="mobile-total">
+        <strong>{{ formatRupiah(selectedCartTotal) }}</strong>
+        <small>{{ selectedCartCount }} unit dipilih</small>
+      </div>
+      <button
+        type="button"
+        class="mobile-checkout-btn"
+        :disabled="selectedCartItems.length === 0 || hasStockConflict || isSubmittingOrder"
+        @click="openOrderConfirmation"
+      >
+        Checkout ({{ selectedCartItems.length }})
+      </button>
     </div>
 
     <!-- Modal Konfirmasi Pengajuan Pesanan -->
@@ -500,7 +576,7 @@ async function handleSubmitOrder() {
 
           <div class="confirm-items-box">
             <div
-              v-for="item in cart"
+              v-for="item in selectedCartItems"
               :key="item.product_id"
               class="confirm-item-line"
             >
@@ -510,7 +586,7 @@ async function handleSubmitOrder() {
             <hr />
             <div class="confirm-total-line">
               <span>Total Pesanan</span>
-              <span class="text-primary fw-800">{{ formatRupiah(cartTotal) }}</span>
+              <span class="text-primary fw-800">{{ formatRupiah(selectedCartTotal) }}</span>
             </div>
           </div>
 
@@ -1276,6 +1352,305 @@ async function handleSubmitOrder() {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+.select-all-control {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  cursor: pointer;
+}
+
+.select-all-control input,
+.item-select-control input,
+.mobile-select-all input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: #059669;
+  flex: 0 0 auto;
+}
+
+.select-all-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.store-heading-mobile {
+  display: none;
+}
+
+.store-heading-desktop {
+  font-size: var(--font-size-md);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.selected-count {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.item-select-control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  cursor: pointer;
+  flex: 0 0 18px;
+}
+
+.cart-count-badge {
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  color: var(--color-primary-800);
+}
+
+.mobile-checkout-bar {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .retailer-cart-page {
+    min-height: calc(100vh - 60px);
+    gap: 0;
+    background: #f5f5f5;
+  }
+
+  .cart-header {
+    min-height: 60px;
+    padding: 10px 14px;
+    flex-direction: row;
+    align-items: center;
+    gap: 0;
+    background: #fff;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .cart-header-left {
+    width: 100%;
+    gap: 10px;
+  }
+
+  .back-icon-btn {
+    width: 36px;
+    height: 36px;
+    background: var(--color-surface-subtle);
+    border: 0;
+    text-decoration: none;
+  }
+
+  .page-title {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 18px;
+  }
+
+  .cart-count-badge {
+    font-size: 12px;
+    color: var(--color-text-muted);
+    font-weight: 600;
+  }
+
+  .page-desc,
+  .cart-header > a {
+    display: none;
+  }
+
+  .cart-layout {
+    gap: 12px;
+    padding: 12px 12px 0;
+  }
+
+  .cart-items-section {
+    gap: 12px;
+  }
+
+  .items-card {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .card-header-row {
+    min-height: 60px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: #fff;
+  }
+
+  .store-heading-mobile {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--color-text);
+  }
+
+  .store-heading-desktop {
+    display: none;
+  }
+
+  .clear-btn {
+    white-space: nowrap;
+    padding: 6px 4px 6px 8px;
+  }
+
+  .cart-items-list {
+    gap: 10px;
+  }
+
+  .cart-item-row,
+  .cart-item-row.has-error {
+    position: relative;
+    padding: 12px;
+    gap: 12px;
+    border: 1px solid var(--color-border);
+    border-radius: 14px;
+    background: #fff;
+  }
+
+  .cart-item-row.has-error {
+    border-color: var(--color-danger-border);
+    background: var(--color-danger-bg);
+  }
+
+  .item-select-control {
+    position: absolute;
+    top: 16px;
+    left: 12px;
+    z-index: 1;
+    align-self: auto;
+  }
+
+  .item-main-group {
+    gap: 10px;
+    padding-left: 28px;
+  }
+
+  .item-thumb-wrap {
+    width: 76px;
+    height: 76px;
+  }
+
+  .item-badge-title {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .item-name {
+    width: 100%;
+    font-size: 14px;
+    line-height: 1.35;
+  }
+
+  .item-price-unit {
+    margin: 3px 0;
+  }
+
+  .item-actions {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .qty-btn {
+    width: 32px;
+    height: 32px;
+  }
+
+  .qty-num {
+    width: 30px;
+  }
+
+  .subtotal-cell {
+    min-width: 0;
+    margin-left: auto;
+  }
+
+  .cart-summary-section {
+    display: none;
+  }
+
+  .mobile-checkout-bar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 55;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--color-border);
+    background: rgba(255, 255, 255, 0.98);
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
+  }
+
+  .mobile-select-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--color-text);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .mobile-select-all input {
+    width: 17px;
+    height: 17px;
+  }
+
+  .mobile-total {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    align-items: flex-end;
+  }
+
+  .mobile-total strong {
+    overflow: hidden;
+    max-width: 100%;
+    color: #059669;
+    font-size: 14px;
+    font-weight: 800;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mobile-total small {
+    color: var(--color-text-muted);
+    font-size: 10px;
+    white-space: nowrap;
+  }
+
+  .mobile-checkout-btn {
+    min-height: 42px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 10px;
+    background: #059669;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .mobile-checkout-btn:disabled {
+    background: #9ca3af;
+    cursor: not-allowed;
+  }
 }
 </style>
 

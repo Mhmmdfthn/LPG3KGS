@@ -15,6 +15,7 @@ const props = defineProps<{
 const { currentUser } = useAuth()
 const { addToCart } = useOrders()
 const { showSuccess, showError } = useNotification()
+const { getVisual, handleImageError } = useProductVisuals()
 
 const quantity = ref(1)
 const isAccessory = computed(() => props.product.size_kg === null)
@@ -27,6 +28,10 @@ watch(() => props.available, (next) => {
 
 function updateQty(delta: number) {
   quantity.value = Math.max(1, Math.min(props.available, quantity.value + delta))
+}
+
+function getVariantVisual(variant: Product) {
+  return getVisual(variant.size_kg, variant.name, variant.image_url)
 }
 
 function handlePurchase(goToCart = false) {
@@ -57,7 +62,7 @@ function handlePurchase(goToCart = false) {
           <span v-if="!isAccessory" class="meta-divider" />
           <span>{{ visual.category }}</span>
           <span class="meta-divider" />
-          <span>Stok {{ formatQuantity(available) }} {{ unitLabel }}</span>
+          <span>Stok {{ formatQuantity(available, unitLabel) }}</span>
         </div>
       </div>
       <div class="title-actions">
@@ -85,16 +90,30 @@ function handlePurchase(goToCart = false) {
     </div>
 
     <div v-if="!isAccessory" class="option-row">
-      <span class="option-label">Ukuran</span>
-      <div class="variant-list">
+      <span class="option-label">Variasi ukuran</span>
+      <div class="variant-list" role="group" aria-label="Pilih ukuran produk">
         <button
           v-for="variant in variants"
           :key="variant.id"
           type="button"
           :class="['option-button', { selected: variant.id === product.id }]"
+          :aria-label="`Pilih ${variant.name}`"
+          :aria-pressed="variant.id === product.id"
           @click="navigateTo(`/retailer/catalog/${variant.id}`)"
         >
-          {{ formatSizeKg(variant.size_kg) }}
+          <span class="variant-image-wrap">
+            <img
+              v-if="getVariantVisual(variant).image"
+              :src="getVariantVisual(variant).image"
+              alt=""
+              @error="handleImageError($event, variant)"
+            >
+            <span v-else>{{ getVariantVisual(variant).shortLabel }}</span>
+          </span>
+          <span class="variant-copy">
+            <strong>{{ formatSizeKg(variant.size_kg) }}</strong>
+            <small>{{ variant.name }}</small>
+          </span>
         </button>
       </div>
     </div>
@@ -103,7 +122,7 @@ function handlePurchase(goToCart = false) {
       <div class="fact">
         <span class="fact-label">Stok tersedia</span>
         <strong :class="['fact-value', { 'text-danger': isOutOfStock }]">
-          {{ formatQuantity(available) }} {{ unitLabel }}
+          {{ formatQuantity(available, unitLabel) }}
         </strong>
       </div>
       <div class="fact">
@@ -168,6 +187,27 @@ function handlePurchase(goToCart = false) {
     <p class="stock-note">
       *Stok penuh fisik yang belum dialokasikan untuk pesanan lain. Pengambilan dapat diantar pangkalan atau diambil langsung sesuai pilihan saat checkout.
     </p>
+
+    <div class="mobile-purchase-bar" aria-label="Aksi pembelian">
+      <button
+        type="button"
+        class="mobile-add-cart"
+        :disabled="isOutOfStock"
+        aria-label="Masukkan ke keranjang"
+        @click="handlePurchase()"
+      >
+        <AppIcon name="shopping-bag" size="19" />
+        <span>Keranjang</span>
+      </button>
+      <button
+        type="button"
+        class="mobile-buy-button"
+        :disabled="isOutOfStock"
+        @click="handlePurchase(true)"
+      >
+        {{ isOutOfStock ? 'Stok Habis' : 'Beli Sekarang' }}
+      </button>
+    </div>
   </div>
 </template>
 
@@ -293,12 +333,29 @@ function handlePurchase(goToCart = false) {
 }
 
 .option-button {
+  display: inline-flex;
+  align-items: center;
   padding: 8px 20px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   background: #fff;
   font-size: var(--font-size-sm);
   cursor: pointer;
+}
+
+.variant-image-wrap {
+  display: none;
+}
+
+.variant-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.variant-copy small {
+  display: none;
 }
 
 .option-button.selected {
@@ -425,7 +482,154 @@ function handlePurchase(goToCart = false) {
   margin: 0;
 }
 
+.mobile-purchase-bar {
+  display: none;
+}
+
 @media (max-width: 520px) {
+  .info-col {
+    gap: 14px;
+    padding: 16px 16px 24px;
+    border: 0;
+    border-top: 1px solid var(--color-border);
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .price-box {
+    order: 1;
+    padding: 0;
+    border: 0;
+  }
+
+  .price-value {
+    color: var(--color-primary-700);
+    font-size: 26px;
+  }
+
+  .title-row {
+    order: 2;
+  }
+
+  .product-name {
+    font-size: 19px;
+  }
+
+  .title-actions {
+    display: none;
+  }
+
+  .product-description {
+    order: 3;
+  }
+
+  .option-row {
+    order: 4;
+    align-items: stretch;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .option-label {
+    min-width: 0;
+    color: var(--color-text);
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+  }
+
+  .variant-list {
+    flex-wrap: nowrap;
+    width: 100%;
+    min-width: 0;
+    gap: 8px;
+    margin: 0;
+    overflow-x: auto;
+    padding: 2px 0 8px;
+    scrollbar-width: none;
+  }
+
+  .variant-list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .option-button {
+    flex: 0 0 86px;
+    min-width: 0;
+    flex-direction: column;
+    gap: 5px;
+    padding: 6px;
+    border-radius: var(--radius-md);
+  }
+
+  .variant-image-wrap {
+    display: flex;
+    width: 70px;
+    height: 58px;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-subtle);
+    color: var(--color-text-muted);
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .variant-image-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .variant-copy {
+    width: 100%;
+    text-align: center;
+  }
+
+  .variant-copy strong {
+    font-size: 12px;
+  }
+
+  .variant-copy small {
+    display: block;
+    overflow: hidden;
+    color: var(--color-text-muted);
+    font-size: 9px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .service-list {
+    order: 5;
+    padding: 0;
+    border: 0;
+  }
+
+  .service-row {
+    align-items: center;
+    min-height: 48px;
+    padding: 10px 0;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .facts-grid {
+    order: 6;
+  }
+
+  .buy-box {
+    order: 7;
+  }
+
+  .cta-row {
+    display: none;
+  }
+
+  .stock-note {
+    order: 8;
+  }
+
   .facts-grid {
     grid-template-columns: 1fr 1fr;
   }
@@ -439,8 +643,53 @@ function handlePurchase(goToCart = false) {
     flex-direction: column;
   }
 
-  .cta-row {
+  .mobile-purchase-bar {
+    position: fixed;
+    z-index: 60;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: grid;
+    grid-template-columns: 82px minmax(0, 1fr);
+    gap: 8px;
+    padding: 9px 12px calc(9px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--color-border);
+    background: rgba(255, 255, 255, 0.98);
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
+  }
+
+  .mobile-add-cart,
+  .mobile-buy-button {
+    display: inline-flex;
+    min-width: 0;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border: 0;
+    border-radius: var(--radius-md);
+    font: inherit;
+    font-weight: 800;
+  }
+
+  .mobile-add-cart {
     flex-direction: column;
+    background: var(--color-primary-100);
+    color: var(--color-primary-700);
+    font-size: 10px;
+  }
+
+  .mobile-buy-button {
+    padding: 0 12px;
+    background: var(--color-primary-600);
+    color: #ffffff;
+    font-size: var(--font-size-base);
+  }
+
+  .mobile-add-cart:disabled,
+  .mobile-buy-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
   }
 }
 </style>

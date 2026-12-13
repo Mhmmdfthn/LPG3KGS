@@ -22,7 +22,8 @@ const emit = defineEmits<{
   (e: 'update:modelValue', value: string): void
 }>()
 
-const textareaId = computed(() => props.id || `textarea-${Math.random().toString(36).substring(2, 9)}`)
+const generatedId = useId()
+const textareaId = computed(() => props.id || `textarea-${generatedId}`)
 
 function handleInput(event: Event) {
   const target = event.target as HTMLTextAreaElement

@@ -16,7 +16,8 @@ const emit = defineEmits<{
   (e: 'update:modelValue', value: boolean): void
 }>()
 
-const checkboxId = computed(() => props.id || `checkbox-${Math.random().toString(36).substring(2, 9)}`)
+const generatedId = useId()
+const checkboxId = computed(() => props.id || `checkbox-${generatedId}`)
 
 function handleChange(event: Event) {
   const target = event.target as HTMLInputElement

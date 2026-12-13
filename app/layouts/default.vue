@@ -175,6 +175,38 @@
   flex: 1 1 auto;
 }
 
+@media (max-width: 420px) {
+  .public-nav {
+    height: auto;
+  }
+
+  .nav-container {
+    height: auto;
+    min-height: var(--header-height);
+    flex-wrap: wrap;
+    row-gap: var(--space-2);
+    padding-top: var(--space-2);
+    padding-bottom: var(--space-2);
+  }
+
+  .nav-links {
+    width: 100%;
+    justify-content: flex-end;
+    gap: var(--space-1);
+  }
+
+  .nav-link {
+    padding-right: var(--space-2);
+    padding-left: var(--space-2);
+  }
+
+  .nav-btn {
+    padding-right: var(--space-3);
+    padding-left: var(--space-3);
+    white-space: nowrap;
+  }
+}
+
 .public-footer {
   padding: var(--space-6) 0;
   border-top: 1px solid var(--color-border);

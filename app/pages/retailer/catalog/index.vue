@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { formatRupiah, formatQuantity, formatSizeKg } from '~/composables/useFormatters'
-import type { Product } from '~/types/models'
 import type { CatalogSizeFilter, CatalogSortBy } from '~/composables/useRetailerPortal'
 
 definePageMeta({
@@ -8,9 +7,7 @@ definePageMeta({
 })
 
 const { products, loaded: productsLoaded, ensureLoaded, refresh: refreshProducts } = useProducts()
-const { cart, addToCart, getProductAvailableQty } = useOrders()
-const { currentUser } = useAuth()
-const { showSuccess, showError, showWarning } = useNotification()
+const { getProductAvailableQty } = useOrders()
 const { getVisual, handleImageError } = useProductVisuals()
 const { loadReviews } = useProductFeedback()
 const {
@@ -352,43 +349,6 @@ const catalogProducts = computed(() => {
 })
 
 // ─── Cart Quantity Controls ───────────────────────────────────────
-const quantities = reactive<Record<string, number>>({})
-
-watchEffect(() => {
-  products.value.forEach(p => {
-    if (!quantities[p.id]) {
-      quantities[p.id] = 1
-    }
-  })
-})
-
-function getCartQtyForProduct(productId: string): number {
-  return cart.value.find(c => c.product_id === productId)?.quantity ?? 0
-}
-
-function updateQty(productId: string, delta: number, maxAvailable: number) {
-  const current = quantities[productId] || 1
-  quantities[productId] = Math.max(1, Math.min(maxAvailable, current + delta))
-}
-
-function handleAddToCart(product: Product & { available_qty: number }) {
-  if (currentUser.value && currentUser.value.role !== 'pengecer') {
-    showWarning('Akun internal tidak membuat pesanan pengecer. Masuk sebagai Pengecer untuk memesan.')
-    return
-  }
-  const qty = quantities[product.id] || 1
-  try {
-    addToCart(product, qty)
-    showSuccess(
-      `${qty} ${product.size_kg === null ? 'unit' : 'tabung'} ${product.name} berhasil ditambahkan ke keranjang.`,
-      'Ditambahkan ke Keranjang'
-    )
-    quantities[product.id] = 1
-  } catch (e: unknown) {
-    showError(e instanceof Error ? e.message : 'Gagal menambahkan ke keranjang.')
-  }
-}
-
 function handleViewAllClick() {
   sizeFilter.value = 'ALL'
   searchQuery.value = ''
@@ -710,6 +670,11 @@ function handleViewAllClick() {
 
             <!-- Footer Kontrol Jumlah & Tombol Tambah -->
             <div class="card-footer">
+              <NuxtLink :to="`/retailer/catalog/${prod.id}`" class="detail-link-btn">
+                <span>Lihat Detail Produk</span>
+                <AppIcon name="arrow-right" size="14" />
+              </NuxtLink>
+              <!-- Legacy ordering controls are intentionally removed from the catalog card.
               <template v-if="!prod.is_out_of_stock">
                 <div class="qty-stepper" aria-label="Pilih jumlah barang">
                   <button
@@ -755,12 +720,13 @@ function handleViewAllClick() {
                     }}
                   </span>
                 </button>
-              </template>
+              </template> -->
 
-              <div v-else class="out-of-stock-note">
+              <div v-if="prod.is_out_of_stock" class="out-of-stock-note">
                 <AppIcon name="alert-triangle" size="14" />
                 <span>Stok kosong, tunggu pasokan</span>
               </div>
+
             </div>
           </article>
         </div>
@@ -1589,6 +1555,34 @@ function handleViewAllClick() {
   display: flex;
   flex-direction: column;
   gap: 7px;
+}
+
+/* Aksi pemesanan tersedia di halaman detail produk, bukan di kartu katalog. */
+.detail-link-btn {
+  width: 100%;
+  min-height: 36px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-primary-600);
+  border-radius: var(--radius-md);
+  color: var(--color-primary-700);
+  background-color: var(--color-primary-50);
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.detail-link-btn:hover {
+  color: #FFFFFF;
+  background-color: var(--color-primary-600);
+}
+
+.qty-stepper,
+.add-cart-btn {
+  display: none;
 }
 
 @media (min-width: 640px) {

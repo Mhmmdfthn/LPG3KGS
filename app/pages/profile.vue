@@ -1,5 +1,9 @@
 <script setup lang="ts">
+import type { Order } from '~/types/orders'
+
 const { currentUser, isAdmin, isStaff, changePassword, updateProfile, logout } = useAuth()
+const { orders, ordersLoaded } = useOrders()
+const { openComplaintsCount } = useRetailerPortal()
 const { showSuccess, showError } = useNotification()
 
 definePageMeta({
@@ -11,6 +15,37 @@ const currentLayout = computed(() => {
   if (isStaff.value) return 'staff'
   return 'retailer'
 })
+
+const retailerOrders = computed(() => currentUser.value?.role === 'pengecer'
+  ? orders.value.filter(order => order.retailer_id === currentUser.value?.id)
+  : [])
+
+const retailerActivityItems = computed(() => {
+  const countByStatus = (status: Order['status']) =>
+    retailerOrders.value.filter(order => order.status === status).length
+  const unpaidCount = retailerOrders.value.filter(order =>
+    order.sale?.payment_status === 'BELUM_DIBAYAR' ||
+    order.sale?.payment_status === 'DIBAYAR_SEBAGIAN'
+  ).length
+
+  return [
+    { label: 'Menunggu', icon: 'clock', count: ordersLoaded.value ? countByStatus('MENUNGGU_KONFIRMASI') : '–', to: '/retailer/orders?status=MENUNGGU_KONFIRMASI' },
+    { label: 'Diproses', icon: 'package', count: ordersLoaded.value ? countByStatus('DIKONFIRMASI') : '–', to: '/retailer/orders?status=DIKONFIRMASI' },
+    { label: 'Selesai', icon: 'check-double', count: ordersLoaded.value ? countByStatus('SELESAI') : '–', to: '/retailer/orders?status=SELESAI' },
+    { label: 'Tagihan', icon: 'wallet', count: ordersLoaded.value ? unpaidCount : '–', to: '/retailer/receivables' },
+    { label: 'Komplain', icon: 'chat', count: openComplaintsCount.value, to: '/retailer/complaints' }
+  ]
+})
+
+const retailerMenuItems = [
+  { label: 'Katalog LPG', icon: 'layout-grid', to: '/retailer/catalog' },
+  { label: 'Pesanan Saya', icon: 'package', to: '/retailer/orders' },
+  { label: 'Transaksi', icon: 'receipt', to: '/retailer/transactions' },
+  { label: 'Tagihan Bon', icon: 'wallet', to: '/retailer/receivables' },
+  { label: 'Komplain', icon: 'chat', to: '/retailer/complaints' },
+  { label: 'Data Akun', icon: 'user', to: '#account-details' },
+  { label: 'Keamanan', icon: 'lock', to: '#account-security' }
+]
 
 // State Edit Profil
 const isEditingProfile = ref(false)
@@ -125,7 +160,74 @@ function handleLogout() {
 <template>
   <NuxtLayout :name="currentLayout">
     <div v-if="currentUser" class="profile-page">
-      <div class="profile-top-bar mb-6">
+      <section v-if="currentUser.role === 'pengecer'" class="retailer-profile-home">
+        <div class="retailer-profile-hero">
+          <div class="retailer-profile-avatar">{{ currentUser.name.charAt(0).toUpperCase() }}</div>
+          <div class="retailer-profile-heading">
+            <h1>{{ currentUser.name }}</h1>
+            <p>{{ currentUser.business_name || 'Mitra Pengecer' }}</p>
+          </div>
+          <div class="retailer-profile-actions">
+            <NuxtLink to="#account-details" class="profile-round-action" aria-label="Pengaturan akun">
+              <AppIcon name="settings" size="21" />
+            </NuxtLink>
+            <button
+              type="button"
+              class="profile-round-action"
+              aria-label="Keluar akun"
+              @click="isLogoutModalOpen = true"
+            >
+              <AppIcon name="logout" size="19" />
+            </button>
+          </div>
+        </div>
+
+        <section class="profile-menu-section">
+          <div class="profile-menu-heading">
+            <h2>Transaksi</h2>
+            <NuxtLink to="/retailer/orders" aria-label="Lihat semua pesanan">
+              <AppIcon name="chevron-right" size="22" />
+            </NuxtLink>
+          </div>
+          <div class="transaction-shortcuts">
+            <NuxtLink
+              v-for="item in retailerActivityItems"
+              :key="item.label"
+              :to="item.to"
+              class="transaction-shortcut"
+            >
+              <span class="transaction-icon"><AppIcon :name="item.icon" size="25" /></span>
+              <strong>{{ item.count }}</strong>
+              <span>{{ item.label }}</span>
+            </NuxtLink>
+          </div>
+        </section>
+
+        <section class="profile-menu-section">
+          <div class="profile-menu-heading">
+            <h2>Menu lainnya</h2>
+          </div>
+          <div class="retailer-menu-grid">
+            <NuxtLink
+              v-for="item in retailerMenuItems"
+              :key="item.label"
+              :to="item.to"
+              class="retailer-menu-item"
+            >
+              <span class="retailer-menu-icon"><AppIcon :name="item.icon" size="24" /></span>
+              <span>{{ item.label }}</span>
+            </NuxtLink>
+          </div>
+        </section>
+      </section>
+
+      <div
+        :class="[
+          'profile-top-bar',
+          'mb-6',
+          { 'profile-top-bar--retailer': currentUser.role === 'pengecer' }
+        ]"
+      >
         <div>
           <div class="mb-2">
             <span class="badge badge-emerald">Akun Pangkalan LPG</span>
@@ -146,9 +248,16 @@ function handleLogout() {
         </div>
       </div>
 
+      <h2 v-if="currentUser.role === 'pengecer'" class="account-settings-heading">Pengaturan akun</h2>
+
       <div class="grid grid-cols-1 lg-grid-cols-3 gap-6">
         <!-- Account Info Card -->
-        <BaseCard title="Data Identitas Akun" subtitle="Informasi terdaftar pada sistem pangkalan" class="lg-span-1">
+        <BaseCard
+          id="account-details"
+          title="Data Identitas Akun"
+          subtitle="Informasi terdaftar pada sistem pangkalan"
+          class="lg-span-1 account-settings-card"
+        >
           <template #actions>
             <BaseButton
               v-if="!isEditingProfile"
@@ -160,7 +269,12 @@ function handleLogout() {
             </BaseButton>
           </template>
 
-          <div class="profile-avatar-wrap">
+          <div
+            :class="[
+              'profile-avatar-wrap',
+              { 'profile-avatar-wrap--retailer': currentUser.role === 'pengecer' }
+            ]"
+          >
             <div class="large-avatar">{{ currentUser.name.charAt(0) }}</div>
             <div class="profile-main-meta">
               <h3>{{ currentUser.name }}</h3>
@@ -239,7 +353,12 @@ function handleLogout() {
         </BaseCard>
 
         <!-- Change Password Form -->
-        <BaseCard title="Ubah Kata Sandi Akun" subtitle="Perbarui kata sandi untuk keamanan akses pangkalan" class="lg-span-2">
+        <BaseCard
+          id="account-security"
+          title="Ubah Kata Sandi Akun"
+          subtitle="Perbarui kata sandi untuk keamanan akses pangkalan"
+          class="lg-span-2 account-settings-card"
+        >
           <!-- Password Error Banner -->
           <div v-if="passError" class="pass-error-banner mb-4" role="alert">
             <span><AppIcon name="alert-triangle" /></span>
@@ -318,6 +437,11 @@ function handleLogout() {
 </template>
 
 <style scoped>
+.retailer-profile-home,
+.account-settings-heading {
+  display: none;
+}
+
 .profile-top-bar {
   display: flex;
   align-items: flex-start;
@@ -427,5 +551,233 @@ function handleLogout() {
   border-radius: var(--radius-md);
   color: var(--color-danger);
   font-size: var(--font-size-sm);
+}
+
+.account-settings-card {
+  scroll-margin-top: 20px;
+}
+
+@media (max-width: 767px) {
+  .profile-top-bar--retailer {
+    display: none;
+  }
+
+  .retailer-profile-home {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .retailer-profile-hero {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 4px 12px;
+  }
+
+  .retailer-profile-avatar {
+    display: flex;
+    width: 64px;
+    height: 64px;
+    flex: 0 0 64px;
+    align-items: center;
+    justify-content: center;
+    border: 3px solid #ffffff;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #34d399, #047857);
+    box-shadow: 0 2px 8px rgba(4, 120, 87, 0.2);
+    color: #ffffff;
+    font-size: 25px;
+    font-weight: 800;
+  }
+
+  .retailer-profile-heading {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .retailer-profile-heading h1 {
+    overflow: hidden;
+    color: var(--color-text);
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1.25;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .retailer-profile-heading p {
+    overflow: hidden;
+    margin-top: 3px;
+    color: var(--color-text-muted);
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .retailer-profile-actions {
+    display: flex;
+    align-self: flex-start;
+    gap: 7px;
+  }
+
+  .profile-round-action {
+    display: inline-flex;
+    width: 38px;
+    height: 38px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--color-border);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.82);
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .profile-menu-section {
+    overflow: hidden;
+    padding: 16px 14px;
+    border: 1px solid var(--color-border);
+    border-radius: 18px;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .profile-menu-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .profile-menu-heading h2 {
+    color: var(--color-text);
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1.25;
+  }
+
+  .profile-menu-heading a {
+    display: inline-flex;
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .transaction-shortcuts {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2px;
+  }
+
+  .transaction-shortcut {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 1px;
+    color: var(--color-text);
+    font-size: 10px;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+  }
+
+  .transaction-icon {
+    display: flex;
+    height: 30px;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-primary-700);
+  }
+
+  .transaction-shortcut strong {
+    min-height: 12px;
+    color: var(--color-text-muted);
+    font-size: 10px;
+    font-weight: 700;
+  }
+
+  .transaction-shortcut > span:last-child {
+    font-size: 9px;
+    white-space: nowrap;
+  }
+
+  .retailer-menu-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    row-gap: 16px;
+  }
+
+  .retailer-menu-item {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 2px;
+    color: var(--color-text);
+    font-size: 10px;
+    line-height: 1.25;
+    text-align: center;
+    text-decoration: none;
+  }
+
+  .retailer-menu-icon {
+    display: flex;
+    width: 42px;
+    height: 42px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    background: var(--color-primary-50);
+    color: var(--color-primary-700);
+  }
+
+  .account-settings-heading {
+    display: block;
+    margin: 20px 0 12px;
+    color: var(--color-text);
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  .profile-avatar-wrap--retailer {
+    display: none;
+  }
+
+  .profile-page > .grid {
+    gap: 14px;
+  }
+}
+
+@media (max-width: 360px) {
+  .retailer-profile-hero {
+    gap: 8px;
+    padding-right: 2px;
+    padding-left: 2px;
+  }
+
+  .retailer-profile-avatar {
+    width: 56px;
+    height: 56px;
+    flex-basis: 56px;
+    font-size: 22px;
+  }
+
+  .retailer-profile-heading h1 {
+    font-size: 17px;
+  }
+
+  .retailer-profile-actions {
+    gap: 5px;
+  }
+
+  .profile-round-action {
+    width: 34px;
+    height: 34px;
+  }
 }
 </style>

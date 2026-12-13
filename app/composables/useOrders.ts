@@ -232,16 +232,21 @@ export function useOrders() {
   }
 
 // --- Order Actions ---
-  async function createOrder(payload: SubmitOrderPayload): Promise<Order> {
-    if (cart.value.length === 0) {
-      throw new Error('Keranjang belanja kosong. Silakan pilih produk terlebih dahulu.')
+  async function createOrder(
+    payload: SubmitOrderPayload,
+    productIds: string[] = cart.value.map(item => item.product_id)
+  ): Promise<Order> {
+    const selectedProductIds = new Set(productIds)
+    const itemsToOrder = cart.value.filter(item => selectedProductIds.has(item.product_id))
+    if (itemsToOrder.length === 0) {
+      throw new Error('Pilih minimal satu produk untuk diajukan.')
     }
 
     // Pastikan master produk terbaru sudah dimuat sebelum validasi stok.
     await ensureLoaded().catch(() => {})
 
     // Validasi stok ulang sebelum submit
-    for (const item of cart.value) {
+    for (const item of itemsToOrder) {
       const prod = products.value.find(p => p.id === item.product_id)
       if (!prod || !prod.active) {
         throw new Error(`Produk "${item.product_name}" sedang tidak aktif dan tidak dapat dipesan.`)
@@ -258,7 +263,7 @@ export function useOrders() {
     const order = await api<any>('/orders', {
       method: 'POST',
       body: {
-        items: cart.value.map(item => ({ product_id: item.product_id, quantity: item.quantity })),
+        items: itemsToOrder.map(item => ({ product_id: item.product_id, quantity: item.quantity })),
         delivery_method: payload.delivery_method,
         delivery_address: payload.delivery_method === 'DELIVERY' ? payload.delivery_address?.trim() : undefined,
         delivery_note: payload.delivery_note?.trim() || undefined,
@@ -271,7 +276,8 @@ export function useOrders() {
       items: (order.items || []).map((item: any) => ({ ...item, size_kg: products.value.find(p => p.id === item.product_id)?.size_kg ?? null }))
     } as Order
     orders.value.unshift(newOrder)
-    clearCart()
+    cart.value = cart.value.filter(item => !selectedProductIds.has(item.product_id))
+    saveCart()
     return newOrder
   }
 

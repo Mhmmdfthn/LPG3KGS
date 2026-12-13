@@ -22,7 +22,7 @@ const unitLabel = computed(() => isAccessory.value ? 'unit' : 'tabung')
       <div class="spec-item"><dt>Harga Satuan</dt><dd>{{ formatRupiah(product.price) }} / {{ unitLabel }}</dd></div>
       <div class="spec-item"><dt>Satuan</dt><dd>{{ isAccessory ? 'Unit' : 'Tabung' }}</dd></div>
       <div class="spec-item"><dt>Status Stok</dt><dd>{{ statusLabel }}</dd></div>
-      <div class="spec-item"><dt>Stok Tersedia</dt><dd>{{ formatQuantity(available) }} {{ unitLabel }}</dd></div>
+      <div class="spec-item"><dt>Stok Tersedia</dt><dd>{{ formatQuantity(available, unitLabel) }}</dd></div>
       <div class="spec-item"><dt>Pengambilan</dt><dd>Ambil di pangkalan</dd></div>
       <div class="spec-item"><dt>Jadwal Pasokan</dt><dd>Rabu &amp; Sabtu</dd></div>
     </dl>

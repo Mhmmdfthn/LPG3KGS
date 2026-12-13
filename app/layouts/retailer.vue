@@ -1,12 +1,25 @@
 <script setup lang="ts">
+const route = useRoute()
 const { cartCount } = useOrders()
 const { activeOrdersCount } = useRetailerPortal()
+const isProductDetail = computed(() => route.path.startsWith('/retailer/catalog/'))
+const isAccountProfile = computed(() => route.path === '/profile')
+const isCartPage = computed(() => route.path === '/retailer/cart')
 </script>
 
 <template>
-  <div class="retailer-layout">
+  <div :class="[
+    'retailer-layout',
+    {
+      'retailer-layout--product-detail': isProductDetail,
+      'retailer-layout--profile': isAccountProfile,
+      'retailer-layout--cart': isCartPage
+    }
+  ]">
     <!-- Sticky Top Header E-Commerce (Shopee-style clean emerald + white) -->
-    <RetailerHeader />
+    <div class="retailer-header-wrap">
+      <RetailerHeader />
+    </div>
 
     <!-- Full-Width Content Container (Tanpa Sidebar Kiri) -->
     <main class="retailer-content">
@@ -16,7 +29,7 @@ const { activeOrdersCount } = useRetailerPortal()
     </main>
 
     <!-- Mobile Bottom Navigation Bar (Khusus layar kecil) -->
-    <nav class="bottom-nav-bar" aria-label="Navigasi bawah mobile pengecer">
+    <nav v-if="!isProductDetail && !isCartPage" class="bottom-nav-bar" aria-label="Navigasi bawah mobile pengecer">
       <NuxtLink to="/retailer/catalog" class="bottom-nav-item" active-class="is-active">
         <span class="bottom-nav-icon"><AppIcon name="layout-grid" size="18" /></span>
         <span class="bottom-nav-label">Katalog</span>
@@ -86,6 +99,44 @@ const { activeOrdersCount } = useRetailerPortal()
   width: 100%;
   max-width: var(--container-max-width);
   margin: 0 auto;
+}
+
+@media (max-width: 767px) {
+  .retailer-layout--product-detail {
+    background-color: #ffffff;
+  }
+
+  .retailer-layout--product-detail .retailer-header-wrap {
+    display: none;
+  }
+
+  .retailer-layout--product-detail .retailer-content {
+    padding: 0 0 calc(82px + env(safe-area-inset-bottom));
+  }
+
+  .retailer-layout--profile .retailer-header-wrap {
+    display: none;
+  }
+
+  .retailer-layout--profile .retailer-content {
+    padding-top: 0;
+  }
+
+  .retailer-layout--cart {
+    background-color: #f5f5f5;
+  }
+
+  .retailer-layout--cart .retailer-header-wrap {
+    display: none;
+  }
+
+  .retailer-layout--cart .retailer-content {
+    padding: 0 0 calc(88px + env(safe-area-inset-bottom));
+  }
+
+  .retailer-layout--cart .retailer-container {
+    max-width: none;
+  }
 }
 
 /* Mobile Bottom Navigation Bar */

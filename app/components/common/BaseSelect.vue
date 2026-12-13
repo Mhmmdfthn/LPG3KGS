@@ -26,7 +26,8 @@ const emit = defineEmits<{
   (e: 'update:modelValue', value: string | number): void
 }>()
 
-const selectId = computed(() => props.id || `select-${Math.random().toString(36).substring(2, 9)}`)
+const generatedId = useId()
+const selectId = computed(() => props.id || `select-${generatedId}`)
 
 function handleChange(event: Event) {
   const target = event.target as HTMLSelectElement

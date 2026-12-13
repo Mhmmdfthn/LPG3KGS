@@ -7,7 +7,7 @@ definePageMeta({
 
 const route = useRoute()
 const { products, ensureLoaded } = useProducts()
-const { cartCount, getProductAvailableQty } = useOrders()
+const { getProductAvailableQty } = useOrders()
 const { getVisual } = useProductVisuals()
 
 await ensureLoaded().catch(() => {})
@@ -97,7 +97,12 @@ useHead(() => ({
           </NuxtLink>
         </div>
 
-        <div class="related-grid">
+        <div
+          class="related-grid"
+          role="region"
+          aria-label="Produk lain yang bisa dipilih; geser ke samping"
+          tabindex="0"
+        >
           <NuxtLink
             v-for="item in relatedProducts"
             :key="item.id"
@@ -130,11 +135,6 @@ useHead(() => ({
         </div>
       </section>
 
-      <div class="detail-actions">
-        <NuxtLink to="/retailer/cart" class="cart-link">
-          <AppIcon name="shopping-bag" size="14" /> Keranjang ({{ cartCount }})
-        </NuxtLink>
-      </div>
     </div>
   </div>
 </template>
@@ -181,6 +181,7 @@ useHead(() => ({
   grid-template-columns: 1fr;
   gap: var(--space-5);
   align-items: start;
+  min-width: 0;
 }
 
 @media (min-width: 900px) {
@@ -359,7 +360,48 @@ useHead(() => ({
   }
 }
 
+@media (max-width: 767px) {
+  .related-grid {
+    grid-template-columns: none;
+    grid-auto-columns: minmax(240px, 82%);
+    grid-auto-flow: column;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    padding-bottom: 4px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .related-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .related-card {
+    scroll-snap-align: start;
+  }
+}
+
 @media (max-width: 520px) {
+  .product-detail-page {
+    gap: 0;
+  }
+
+  .breadcrumb {
+    display: none;
+  }
+
+  .detail-shell {
+    gap: var(--space-4);
+  }
+
+  .detail-grid {
+    gap: 0;
+  }
+
+  .detail-grid > * {
+    min-width: 0;
+  }
+
   .related-header {
     align-items: flex-end;
   }
@@ -376,22 +418,5 @@ useHead(() => ({
     align-items: flex-start;
     flex-direction: column;
   }
-}
-
-.cart-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.cart-link {
-  color: var(--color-text-muted);
-}
-
-.cart-link:hover {
-  text-decoration: underline;
 }
 </style>

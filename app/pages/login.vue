@@ -671,14 +671,6 @@ async function handleLogin() {
   }
 }
 
-@media (max-width: 1023px) {
-  .login-benefits,
-  .login-aside-meta,
-  .login-aside-help {
-    display: none;
-  }
-}
-
 .login-aside-desc {
   margin-top: 10px;
   font-size: 12.5px;
@@ -795,6 +787,14 @@ async function handleLogin() {
 .login-aside-help strong {
   color: #E4E4E7;
   font-weight: 700;
+}
+
+@media (max-width: 1023px) {
+  .login-benefits,
+  .login-aside-meta,
+  .login-aside-help {
+    display: none;
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -1216,6 +1216,24 @@ async function handleLogin() {
   margin-top: 6px;
   font-size: 10px;
   color: var(--login-muted-2);
+}
+
+@media (max-width: 639px) {
+  .login-aside {
+    display: none;
+  }
+
+  .login-header-action {
+    min-height: 44px;
+  }
+
+  .login-uat summary {
+    min-height: 44px;
+  }
+
+  .login-demo-grid :deep(.btn) {
+    min-height: 44px;
+  }
 }
 
 /* --------------------------------------------------------------------------

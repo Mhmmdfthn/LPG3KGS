@@ -6,20 +6,47 @@ definePageMeta({
   layout: 'retailer'
 })
 
+const route = useRoute()
 const { orders, refreshOrders, addToCart, getProductAvailableQty } = useOrders()
 const { products, ensureLoaded } = useProducts()
 const { currentUser } = useAuth()
 const { showSuccess, showWarning } = useNotification()
+const isLoading = ref(true)
+const loadError = ref('')
+const orderStatuses: Order['status'][] = [
+  'MENUNGGU_KONFIRMASI',
+  'DIKONFIRMASI',
+  'SELESAI',
+  'DITOLAK',
+  'DIBATALKAN'
+]
 
-onMounted(async () => {
-  await Promise.allSettled([ensureLoaded(), refreshOrders()])
-})
+function getStatusFilter(value: unknown): string {
+  return typeof value === 'string' && orderStatuses.some(status => status === value) ? value : 'ALL'
+}
+
+async function loadOrdersPage() {
+  isLoading.value = true
+  loadError.value = ''
+  const results = await Promise.allSettled([ensureLoaded(), refreshOrders(true)])
+  const failed = results.find(result => result.status === 'rejected')
+  if (failed && failed.status === 'rejected') {
+    loadError.value = failed.reason instanceof Error ? failed.reason.message : 'Gagal memuat riwayat pesanan.'
+  }
+  isLoading.value = false
+}
+
+onMounted(loadOrdersPage)
 
 // ─── Filter & Search States ───────────────────────────────────────
 const searchQuery = ref('')
-const statusFilter = ref<string>('ALL')
+const statusFilter = ref<string>(getStatusFilter(route.query.status))
 const currentPage = ref(1)
 const pageSize = 6
+
+watch(() => route.query.status, (value) => {
+  statusFilter.value = getStatusFilter(value)
+})
 
 // Pengecer HANYA boleh melihat pesanan miliknya sendiri (PRD Rule)
 const myOrders = computed(() => {
@@ -175,8 +202,17 @@ async function handleReorder(order: Order) {
       </div>
     </div>
 
+    <LoadingSkeleton v-if="isLoading" :count="3" />
+
+    <ErrorState
+      v-else-if="loadError"
+      title="Gagal Memuat Pesanan"
+      :description="loadError"
+      @retry="loadOrdersPage"
+    />
+
     <!-- Empty State -->
-    <div v-if="filteredOrders.length === 0" class="empty-state-card">
+    <div v-else-if="filteredOrders.length === 0" class="empty-state-card">
       <EmptyState
         title="Tidak Ada Pesanan Ditemukan"
         :description="
@@ -301,6 +337,7 @@ async function handleReorder(order: Order) {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+  margin-bottom: 0;
 }
 
 @media (min-width: 640px) {
@@ -370,6 +407,10 @@ async function handleReorder(order: Order) {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
+  }
+
+  .search-box {
+    flex: 1 1 260px;
   }
 }
 
@@ -631,5 +672,22 @@ async function handleReorder(order: Order) {
   font-size: var(--font-size-md);
   font-weight: 800;
   color: #09090B;
+}
+
+@media (max-width: 639px) {
+  .retailer-orders-page { gap: var(--space-4); }
+  .page-header-left { align-items: flex-start; }
+  .page-title { font-size: var(--font-size-xl); line-height: 1.2; }
+  .page-desc { line-height: 1.45; }
+  .page-header > a, .page-header > a :deep(button) { width: 100%; }
+  .search-box { max-width: none; flex: none; width: 100%; }
+  .status-chips { margin-inline: -2px; padding-inline: 2px; }
+  .order-card { padding: var(--space-3); }
+  .order-card-header { align-items: flex-start; }
+  .order-number { font-size: var(--font-size-xs); overflow-wrap: anywhere; }
+  .order-card-footer { align-items: stretch; flex-direction: column; gap: var(--space-3); }
+  .total-price-block { gap: 2px; }
+  .footer-actions { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+  .footer-actions > *, .footer-actions :deep(button) { width: 100%; }
 }
 </style>
