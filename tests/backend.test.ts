@@ -607,3 +607,47 @@ test('pengayaan transaksi/piutang/pembayaran dan lookup pengecer operasional',as
   assert.equal((await api('GET','/retailers/options','retailer')).status,403)
   assert.equal((await ok('GET','/retailers/options?q=other','admin')).items.length,1)
 })
+
+test('keranjang tersimpan di database, terisolasi per pengecer, validasi stok, dan terhapus saat order diajukan', async () => {
+  const p2 = (await ok('POST', '/products', 'admin', { name: 'Regulator', size_kg: null, price: 50000, minimum_stock: 1, active: true })).id
+  await ok('POST', '/stock-receipts', 'admin', { items: [{ product_id: p2, full_received: 3, empty_sent: 0 }], reason: 'Pasok regulator' })
+
+  // Karyawan tidak memakai endpoint cart pengecer
+  assert.equal((await api('GET', '/cart', 'staff')).status, 403)
+
+  const prodRow = (await ok('GET', '/products?product_id=' + product, 'retailer')).items[0]
+  const avail = Number(prodRow.available_qty)
+
+  // Tambah item ke cart
+  const afterAdd = await ok('POST', '/cart/items', 'retailer', { product_id: product, quantity: 2 })
+  assert.equal(afterAdd.items.length, 1)
+  assert.equal(afterAdd.items[0].quantity, 2)
+
+  // Tambah item yang sama -> kuantitas bertambah; melebihi stok ditolak
+  const afterAddMore = await ok('POST', '/cart/items', 'retailer', { product_id: product, quantity: 3 })
+  assert.equal(afterAddMore.items[0].quantity, 5)
+  assert.equal((await api('POST', '/cart/items', 'retailer', { product_id: product, quantity: avail - 4 })).status, 409)
+
+  // Isolasi antar pengecer
+  assert.equal((await ok('GET', '/cart', 'other')).items.length, 0)
+
+  // Update kuantitas & tambah produk kedua
+  await ok('POST', '/cart/items', 'retailer', { product_id: p2, quantity: 2 })
+  const afterPatch = await ok('PATCH', '/cart/items/' + product, 'retailer', { quantity: 3 })
+  assert.equal(afterPatch.items.find((i: any) => i.product_id === product).quantity, 3)
+
+  // Submit order hanya untuk product -> product terhapus dari cart_items, p2 tetap ada
+  await ok('POST', '/orders', 'retailer', { items: [{ product_id: product, quantity: 3 }], delivery_method: 'PICKUP', preferred_payment_method: 'TUNAI' })
+  const afterOrder = await ok('GET', '/cart', 'retailer')
+  assert.equal(afterOrder.items.length, 1)
+  assert.equal(afterOrder.items[0].product_id, p2)
+
+  // Hapus satu item & kosongkan cart
+  await ok('POST', '/cart/items', 'retailer', { product_id: product, quantity: 1 })
+  const afterDeleteOne = await ok('DELETE', '/cart/items/' + p2, 'retailer')
+  assert.equal(afterDeleteOne.items.length, 1)
+  assert.equal(afterDeleteOne.items[0].product_id, product)
+
+  await ok('DELETE', '/cart', 'retailer')
+  assert.equal((await ok('GET', '/cart', 'retailer')).items.length, 0)
+})

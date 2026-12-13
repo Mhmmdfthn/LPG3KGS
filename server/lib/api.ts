@@ -10,6 +10,7 @@ import * as stock from '../services/inventory'
 import * as commerce from '../services/commerce'
 import * as queries from '../services/queries'
 import * as feedback from '../services/feedback'
+import * as cart from '../services/cart'
 
 export interface BackendConfig { appOrigin: string; sessionHours: number; secureCookies: boolean; demoLogin?: boolean }
 type Context = { event: H3Event; actor: Actor; user: Row; token: string; params: Record<string,string>; body: any; filters: v.Filters; key: string }
@@ -101,6 +102,11 @@ export function createBackend(db: Database, config: BackendConfig) {
   route({ method:'GET',path:'/stock-movements',roles:internal,filters:true,handle:c => queries.movements(db,c.filters) })
   critical('POST','/stock-receipts',internal,v.receipt,(tx,c) => stock.receiveStock(tx,c.actor,c.body))
   critical('POST','/stock-adjustments',['admin'],v.adjustment,(tx,c) => stock.adjustStock(tx,c.actor,c.body))
+  route({ method:'GET',path:'/cart',roles:['pengecer'],handle:c => cart.getCart(db,c.actor) })
+  route({ method:'POST',path:'/cart/items',roles:['pengecer'],schema:v.cartAddItem,handle:c => db.transaction(tx => cart.addCartItem(tx,c.actor,c.body)) })
+  route({ method:'PATCH',path:'/cart/items/:id',roles:['pengecer'],schema:v.cartSetQty,handle:c => db.transaction(tx => cart.setCartItemQty(tx,c.actor,c.params.id!,c.body.quantity)) })
+  route({ method:'DELETE',path:'/cart/items/:id',roles:['pengecer'],handle:c => db.transaction(tx => cart.removeCartItem(tx,c.actor,c.params.id!)) })
+  route({ method:'DELETE',path:'/cart',roles:['pengecer'],handle:c => db.transaction(tx => cart.clearCart(tx,c.actor)) })
   critical('POST','/orders',['pengecer'],v.orderBody,(tx,c) => commerce.submitOrder(tx,c.actor,c.body))
   route({ method:'GET',path:'/orders',roles:internal,filters:true,handle:c => queries.orders(db,c.actor,c.filters) })
   route({ method:'GET',path:'/orders/my',roles:['pengecer'],filters:true,handle:c => queries.orders(db,c.actor,c.filters) })

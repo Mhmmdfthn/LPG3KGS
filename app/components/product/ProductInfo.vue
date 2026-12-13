@@ -34,15 +34,15 @@ function getVariantVisual(variant: Product) {
   return getVisual(variant.size_kg, variant.name, variant.image_url)
 }
 
-function handlePurchase(goToCart = false) {
+async function handlePurchase(goToCart = false) {
   if (!currentUser.value || currentUser.value.role !== 'pengecer') {
     navigateTo('/login')
     return
   }
   try {
-    addToCart(props.product, quantity.value)
+    await addToCart(props.product, quantity.value)
     if (goToCart) {
-      navigateTo('/retailer/cart')
+      await navigateTo('/retailer/cart')
       return
     }
     showSuccess(`${quantity.value} ${unitLabel.value} ${props.product.name} ditambahkan ke keranjang.`, 'Ditambahkan')

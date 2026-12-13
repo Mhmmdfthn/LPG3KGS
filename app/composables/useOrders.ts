@@ -33,6 +33,7 @@ const CART_STORAGE_KEY = 'lpg3kgs_cart_v1'
 const LEGACY_CART_KEY = 'lpg3kgs_mock_cart_v1'
 
 let inflightOrders: Promise<Order[]> | null = null
+let inflightCart: Promise<CartItem[]> | null = null
 
 export function useOrders() {
   const { products, ensureLoaded } = useProducts()
@@ -40,6 +41,7 @@ export function useOrders() {
 
 // --- Cart State (single reactive store) ---
   const cart = useState<CartItem[]>('lpg3kgs_cart', () => [])
+  const cartLoaded = useState<boolean>('api_cart_loaded', () => false)
 
 // --- Orders State (single reactive store) ---
   const orders = useState<Order[]>('api_orders', () => [])
@@ -63,17 +65,27 @@ export function useOrders() {
       } catch (e) {
         console.warn('[useOrders] Gagal memuat cache:', e)
       }
+      if (currentUser.value?.role === 'pengecer') {
+        refreshCart().catch(() => {})
+      }
     })
     onMounted(() => { refreshOrders().catch(() => {}) })
     // Harga/nama/ukuran di keranjang mengikuti data produk terbaru dari server.
     watch(products, () => syncCartWithProducts())
     // Data pesanan dan keranjang tidak boleh terbawa antar sesi pengguna.
     watch(() => currentUser.value?.id, (next, previous) => {
-      if (!previous || next === previous) return
-      orders.value = []
-      ordersLoaded.value = false
-      cart.value = []
-      saveCart()
+      if (next === previous) return
+      if (previous) {
+        orders.value = []
+        ordersLoaded.value = false
+        cart.value = []
+        cartLoaded.value = false
+        saveCart()
+      }
+      if (next && currentUser.value?.role === 'pengecer') {
+        refreshCart(true).catch(() => {})
+        refreshOrders(true).catch(() => {})
+      }
     })
   }
 
@@ -98,6 +110,21 @@ export function useOrders() {
       cart.value = next
       saveCart()
     }
+  }
+
+  async function refreshCart(force = false) {
+    if (currentUser.value?.role !== 'pengecer') return cart.value
+    if (cartLoaded.value && !force) return cart.value
+    if (inflightCart) return inflightCart
+    inflightCart = api<{ items: CartItem[] }>('/cart')
+      .then(result => {
+        cart.value = result.items
+        cartLoaded.value = true
+        saveCart()
+        return cart.value
+      })
+      .finally(() => { inflightCart = null })
+    return inflightCart
   }
 
   async function refreshOrders(force = false) {
@@ -163,7 +190,7 @@ export function useOrders() {
     return 0
   }
 
-  function addToCart(product: Pick<Product, 'id' | 'name' | 'size_kg' | 'price' | 'active'>, qty: number = 1) {
+  async function addToCart(product: Pick<Product, 'id' | 'name' | 'size_kg' | 'price' | 'active'>, qty: number = 1) {
     if (!product.active) {
       throw new Error(`Produk "${product.name}" sedang nonaktif dan tidak dapat dipesan.`)
     }
@@ -185,6 +212,17 @@ export function useOrders() {
       )
     }
 
+    if (currentUser.value?.role === 'pengecer') {
+      const result = await api<{ items: CartItem[] }>('/cart/items', {
+        method: 'POST',
+        body: { product_id: product.id, quantity: qty }
+      })
+      cart.value = result.items
+      cartLoaded.value = true
+      saveCart()
+      return
+    }
+
     if (existingItem) {
       existingItem.quantity = desiredTotalQty
     } else {
@@ -200,18 +238,31 @@ export function useOrders() {
     saveCart()
   }
 
-  function updateCartQty(productId: string, newQty: number) {
+  async function updateCartQty(productId: string, newQty: number) {
     const existingIndex = cart.value.findIndex(item => item.product_id === productId)
     if (existingIndex < 0) return
 
     if (newQty <= 0) {
-      removeFromCart(productId)
+      await removeFromCart(productId)
       return
     }
 
     const available = getProductAvailableQty(productId)
     if (newQty > available) {
-      throw new Error(`Kuantitas melebihi stok tersedia (${available} tabung).`)
+      const existingItem = cart.value[existingIndex]
+      const unit = existingItem?.size_kg === null ? 'unit' : 'tabung'
+      throw new Error(`Kuantitas melebihi stok tersedia (${available} ${unit}).`)
+    }
+
+    if (currentUser.value?.role === 'pengecer') {
+      const result = await api<{ items: CartItem[] }>(`/cart/items/${productId}`, {
+        method: 'PATCH',
+        body: { quantity: newQty }
+      })
+      cart.value = result.items
+      cartLoaded.value = true
+      saveCart()
+      return
     }
 
     const item = cart.value[existingIndex]
@@ -221,12 +272,28 @@ export function useOrders() {
     }
   }
 
-  function removeFromCart(productId: string) {
+  async function removeFromCart(productId: string) {
+    if (currentUser.value?.role === 'pengecer') {
+      const result = await api<{ items: CartItem[] }>(`/cart/items/${productId}`, {
+        method: 'DELETE'
+      })
+      cart.value = result.items
+      cartLoaded.value = true
+      saveCart()
+      return
+    }
     cart.value = cart.value.filter(item => item.product_id !== productId)
     saveCart()
   }
 
-  function clearCart() {
+  async function clearCart() {
+    if (currentUser.value?.role === 'pengecer') {
+      await api<{ items: CartItem[] }>('/cart', { method: 'DELETE' })
+      cart.value = []
+      cartLoaded.value = true
+      saveCart()
+      return
+    }
     cart.value = []
     saveCart()
   }
@@ -325,6 +392,7 @@ export function useOrders() {
     cartTotal,
     orders,
     ordersLoaded,
+    refreshCart,
     refreshOrders,
     fetchOrdersPage,
     addToCart,

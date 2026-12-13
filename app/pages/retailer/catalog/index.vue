@@ -371,14 +371,14 @@ function updateQty(productId: string, delta: number, maxAvailable: number) {
   quantities[productId] = Math.max(1, Math.min(maxAvailable, current + delta))
 }
 
-function handleAddToCart(product: Product & { available_qty: number }) {
+async function handleAddToCart(product: Product & { available_qty: number }) {
   if (currentUser.value && currentUser.value.role !== 'pengecer') {
     showWarning('Akun internal tidak membuat pesanan pengecer. Masuk sebagai Pengecer untuk memesan.')
     return
   }
   const qty = quantities[product.id] || 1
   try {
-    addToCart(product, qty)
+    await addToCart(product, qty)
     showSuccess(
       `${qty} ${product.size_kg === null ? 'unit' : 'tabung'} ${product.name} berhasil ditambahkan ke keranjang.`,
       'Ditambahkan ke Keranjang'

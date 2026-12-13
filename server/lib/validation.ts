@@ -29,6 +29,8 @@ const productFields = z.object({ name: z.string().trim().min(2).max(120), size_k
 export const product = productFields.extend({ minimum_stock: qty.default(0), active: z.boolean().default(true) })
 export const productPatch = productFields.partial().strict().refine(v => Object.keys(v).length > 0)
 export const orderItem = z.object({ product_id: uuid, quantity: qty.refine(v => v > 0) }).strict()
+export const cartAddItem = z.object({ product_id: uuid, quantity: qty.refine(v => v > 0) }).strict()
+export const cartSetQty = z.object({ quantity: qty }).strict()
 export const uniqueItems = <T extends { product_id: string }>(items: T[]) => new Set(items.map(i => i.product_id)).size === items.length
 export const orderBody = z.object({
   items: z.array(orderItem).min(1).max(50).refine(uniqueItems, 'Produk tidak boleh berulang.'),

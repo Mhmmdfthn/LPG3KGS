@@ -122,7 +122,7 @@ async function handleReorder(order: Order) {
     }
     try {
       const qtyToAdd = Math.min(item.quantity, available)
-      addToCart(prod, qtyToAdd)
+      await addToCart(prod, qtyToAdd)
       added += 1
     } catch {
       skipped += 1

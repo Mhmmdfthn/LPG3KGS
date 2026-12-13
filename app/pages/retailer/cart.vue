@@ -117,15 +117,19 @@ function toggleItemSelection(productId: string) {
     : [...selectedProductIds.value, productId]
 }
 
-function handleQtyChange(productId: string, newQty: number, maxAvailable: number) {
+async function handleQtyChange(productId: string, newQty: number, maxAvailable: number) {
   const row = cartItemsWithStock.value.find(item => item.product_id === productId)
   if (!row?.stock_known) {
     showWarning('Stok produk masih dimuat. Coba lagi sebentar.')
     return
   }
   if (newQty < 1) {
-    removeFromCart(productId)
-    showWarning('Produk dihapus dari keranjang.')
+    try {
+      await removeFromCart(productId)
+      showWarning('Produk dihapus dari keranjang.')
+    } catch (e: unknown) {
+      showError(e instanceof Error ? e.message : 'Gagal menghapus produk.')
+    }
     return
   }
   if (newQty > maxAvailable) {
@@ -133,21 +137,29 @@ function handleQtyChange(productId: string, newQty: number, maxAvailable: number
     return
   }
   try {
-    updateCartQty(productId, newQty)
+    await updateCartQty(productId, newQty)
   } catch (e: unknown) {
     showError(e instanceof Error ? e.message : 'Gagal memperbarui kuantitas.')
   }
 }
 
-function handleRemoveItem(productId: string, productName: string) {
-  removeFromCart(productId)
-  showSuccess(`${productName} dihapus dari keranjang.`)
+async function handleRemoveItem(productId: string, productName: string) {
+  try {
+    await removeFromCart(productId)
+    showSuccess(`${productName} dihapus dari keranjang.`)
+  } catch (e: unknown) {
+    showError(e instanceof Error ? e.message : 'Gagal menghapus produk dari keranjang.')
+  }
 }
 
-function handleClearCartConfirm() {
-  clearCart()
-  isConfirmClearOpen.value = false
-  showSuccess('Keranjang belanja berhasil dikosongkan.')
+async function handleClearCartConfirm() {
+  try {
+    await clearCart()
+    isConfirmClearOpen.value = false
+    showSuccess('Keranjang belanja berhasil dikosongkan.')
+  } catch (e: unknown) {
+    showError(e instanceof Error ? e.message : 'Gagal mengosongkan keranjang.')
+  }
 }
 
 function openOrderConfirmation() {

@@ -47,6 +47,7 @@ export async function submitOrder(tx: Connection, actor: Actor, body: OrderSubmi
     VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
     [orderId,number('ORD'),actor.id,total,body.delivery_method,deliveryAddress,deliveryNote,body.preferred_payment_method])
   for (const item of items) await tx.query('INSERT INTO order_items (order_id,product_id,product_name,quantity,unit_price,subtotal) VALUES ($1,$2,$3,$4,$5,$6)',[orderId,item.product_id,item.product_name,item.quantity,item.unit_price,item.subtotal])
+  await tx.query('DELETE FROM cart_items WHERE retailer_id=$1 AND product_id=ANY($2::uuid[])',[actor.id,items.map(i => i.product_id)])
   if (deliveryAddress) {
     // Alamat tersimpan otomatis jika diminta pengecer atau profilnya belum punya alamat.
     const current = (await tx.query('SELECT address FROM users WHERE id=$1 FOR UPDATE',[actor.id])).rows[0]
