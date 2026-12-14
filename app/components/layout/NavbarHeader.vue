@@ -38,9 +38,7 @@ const roleNameMap: Record<string, string> = {
       <!-- Brand link matching landing page -->
       <NuxtLink to="/" class="brand-link" title="Ke Beranda">
         <div class="brand-logo-box">
-          <svg xmlns="http://www.w3.org/2000/svg" class="flame-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
-          </svg>
+          <img src="/favicon.jpg" alt="Logo Pangkalan LPG" class="brand-logo-img" />
         </div>
         <div class="brand-text-col hide-mobile">
           <span class="brand-title">
@@ -167,8 +165,8 @@ const roleNameMap: Record<string, string> = {
   width: 30px;
   height: 30px;
   border-radius: 8px;
-  background-color: #059669;
-  color: #ffffff;
+  background-color: #ffffff;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -186,13 +184,14 @@ const roleNameMap: Record<string, string> = {
 }
 
 .brand-link:hover .brand-logo-box {
-  background-color: #047857;
+  transform: scale(1.03);
 }
 
-.flame-svg {
-  width: 18px;
-  height: 18px;
-  stroke: #ffffff;
+.brand-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .brand-text-col {

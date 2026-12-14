@@ -327,13 +327,13 @@ img, svg {
   border: 1px solid #E4E4E7;
 }
 
-/* Pertamina Flame Brand Logo */
+/* Brand Logo */
 .brand-logo-box {
   width: 32px;
   height: 32px;
   border-radius: 8px;
-  background-color: #059669;
-  color: #ffffff;
+  background-color: #ffffff;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -342,10 +342,11 @@ img, svg {
   flex-shrink: 0;
 }
 
-.flame-svg {
-  width: 17px;
-  height: 17px;
-  stroke: #ffffff;
+.brand-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 /* ==========================================================================

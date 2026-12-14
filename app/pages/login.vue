@@ -114,9 +114,7 @@ async function handleLogin() {
       <div class="login-header-inner">
         <NuxtLink to="/" class="login-brand" aria-label="Kembali ke beranda Pangkalan LPG Kebakalan">
           <span class="login-brand-logo" aria-hidden="true">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
-            </svg>
+            <img src="/favicon.jpg" alt="" class="login-brand-logo-img" />
           </span>
           <span class="login-brand-copy">
             <span class="login-brand-name">Pangkalan LPG <span class="login-brand-accent">Kebakalan</span></span>
@@ -443,15 +441,17 @@ async function handleLogin() {
   width: 32px;
   height: 32px;
   border-radius: 9px;
-  background-color: var(--login-emerald);
-  color: #FFFFFF;
-  box-shadow: 0 2px 8px rgba(5, 150, 105, 0.25);
+  background-color: #FFFFFF;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(5, 150, 105, 0.2);
   flex-shrink: 0;
 }
 
-.login-brand-logo svg {
-  width: 17px;
-  height: 17px;
+.login-brand-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 @media (min-width: 640px) {
@@ -459,11 +459,6 @@ async function handleLogin() {
     width: 36px;
     height: 36px;
     border-radius: 10px;
-  }
-
-  .login-brand-logo svg {
-    width: 19px;
-    height: 19px;
   }
 }
 
